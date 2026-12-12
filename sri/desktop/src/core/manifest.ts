@@ -1,0 +1,49 @@
+import { MANIFEST_VERSION, type Project } from './types';
+
+/** Serialise a project to its portable manifest JSON (sri-project.json). */
+export function serializeProject(p: Project): string {
+  return JSON.stringify(p, null, 2);
+}
+
+type Migration = (raw: Record<string, unknown>) => Record<string, unknown>;
+/** migrations[n] upgrades manifest version n -> n+1. */
+const migrations: Record<number, Migration> = {};
+
+export function parseProject(json: string): Project {
+  let raw = JSON.parse(json) as Record<string, unknown>;
+  if (typeof raw !== 'object' || raw === null) throw new Error('Project manifest must be an object');
+  let v = Number(raw.manifestVersion);
+  if (!Number.isInteger(v) || v < 1) throw new Error('Project manifest has no valid manifestVersion');
+  if (v > MANIFEST_VERSION) throw new Error(`Project was saved by a newer SRI (manifest v${v}); please update SRI.`);
+  while (v < MANIFEST_VERSION) {
+    const m = migrations[v];
+    if (!m) throw new Error(`No migration from manifest v${v}`);
+    raw = m(raw);
+    v++;
+    raw.manifestVersion = v;
+  }
+  validate(raw);
+  return raw as unknown as Project;
+}
+
+function validate(raw: Record<string, unknown>) {
+  const need = (cond: unknown, msg: string) => {
+    if (!cond) throw new Error(`Invalid project manifest: ${msg}`);
+  };
+  need(typeof raw.id === 'string', 'id');
+  need(typeof raw.name === 'string', 'name');
+  need(Number.isInteger(raw.sampleRate) && (raw.sampleRate as number) > 0, 'sampleRate');
+  need(Array.isArray(raw.assets), 'assets');
+  need(Array.isArray(raw.tracks), 'tracks');
+  const assetIds = new Set((raw.assets as { id: string }[]).map((a) => a.id));
+  for (const t of raw.tracks as { id: unknown; clips: unknown }[]) {
+    need(typeof t.id === 'string' && Array.isArray(t.clips), 'track');
+    for (const c of t.clips as Record<string, unknown>[]) {
+      need(typeof c.id === 'string', 'clip id');
+      need(assetIds.has(c.assetId as string), `clip ${String(c.id)} references unknown asset`);
+      for (const k of ['start', 'sourceOffset', 'length'])
+        need(Number.isInteger(c[k]) && (c[k] as number) >= 0, `clip ${String(c.id)}.${k}`);
+      need((c.length as number) > 0, `clip ${String(c.id)}.length must be > 0`);
+    }
+  }
+}

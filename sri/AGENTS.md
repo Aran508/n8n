@@ -1,0 +1,23 @@
+# AGENTS.md: rules for AI coding agents (Codex, Claude Code, others)
+
+## Project map
+- `desktop/src/core`: pure model and algorithms (timeline, render, wav, peaks, manifest). Mirror changes in `core/src/lib.rs`.
+- `desktop/src/engine`: audio engine interface plus the dev engine. The native engine will replace the implementation, not the interface.
+- `desktop/src/state/session.ts`: app state and commands. UI components call `session.*`.
+- `desktop/src/features.ts`: availability of every capability. This is the only place that decides what is "live".
+- Specs: PRD, ARCHITECTURE, DATABASE_SCHEMA, AUDIO_ENGINE_SPEC, AI_ENGINE_SPEC, IMPORT_EXPORT_SPEC, TESTING_STRATEGY.
+
+## Workflow
+1. Read the relevant spec and the roadmap phase.
+2. Make a small change on a feature branch.
+3. Add or adjust tests. Run `npm test && npm run build`, plus `cargo test` if you touched `core/`.
+4. Update docs if behaviour or architecture changed. Architecture changes need an ADR.
+5. Summarise what changed, what was tested, and what remains.
+
+## Hard rules
+- No placeholder waveforms, mock AI results or non-functional buttons.
+- No silent resampling, truncation or clipping. Report it.
+- No allocations, I/O or AI on the real-time audio thread (native engine).
+- No new dependency without a licence note. No paid API.
+- Don't mark incomplete work complete. Don't implement several phases at once.
+- Manifest changes: bump the version, add a migration, regenerate the contract fixture.
