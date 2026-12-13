@@ -11,6 +11,9 @@ export function Projects({ onNew }: { onNew: () => void }) {
       <header className="page-head">
         <h1>Projects</h1>
         <div className="head-actions">
+          <button className="btn glass" onClick={() => void session.loadDemo()}>
+            Demo session
+          </button>
           <button className="btn glass" onClick={pickFiles}>
             <IUpload /> Import audio
           </button>
@@ -54,9 +57,7 @@ export function Projects({ onNew }: { onNew: () => void }) {
                   <button
                     className="icon-btn"
                     title="Delete project"
-                    onClick={() => {
-                      if (confirm(`Delete “${p.name}” and its stored audio from this device? This cannot be undone.`)) void session.deleteProject(p);
-                    }}
+                    onClick={() => void session.deleteProject(p)}
                   >
                     <ITrash />
                   </button>

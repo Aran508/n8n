@@ -65,14 +65,24 @@ Use Chrome or Edge (Chromium) for development: they decode MP3, FLAC, OGG and AA
 | Key | Action |
 |---|---|
 | Space | Play / pause |
-| S | Split selected clip at playhead |
-| Ctrl+C / Ctrl+X / Ctrl+V | Copy / cut / paste clip at playhead |
-| Ctrl+D | Duplicate clip |
-| Delete / Backspace | Delete clip |
+| S | Split at range edges, or selected clips at the playhead |
+| Ctrl+C / Ctrl+X / Ctrl+V | Copy / cut / paste (clips or range) at the playhead |
+| Ctrl+D | Duplicate selection |
+| Ctrl+A | Select all clips |
+| J | Join contiguous clips |
+| L | Loop from selection / toggle loop |
+| M | Add marker at playhead |
+| [ / ] | Previous / next marker |
+| Delete / Backspace | Delete selection or range |
 | Ctrl+Z / Ctrl+Shift+Z (Ctrl+Y) | Undo / redo |
 | Home | Playhead to start |
 | + / − , Ctrl+wheel | Zoom (wheel zooms at the cursor) |
+| Alt+wheel | Track height |
+| Shift+drag on ruler | Set loop region |
+| Shift+click | Add a clip to the selection |
 | Alt while dragging | Bypass snap |
+
+Phase 2 e2e: `node e2e/phase2.mjs` (with the dev server running).
 
 ## Artwork
 

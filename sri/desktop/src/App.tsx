@@ -32,7 +32,9 @@ export function App() {
   const dragDepth = useRef(0);
 
   useEffect(() => {
-    void session.refreshLibrary();
+    void session.refreshLibrary().then(() => {
+      if (!session.state.persistent) session.toast('info', 'This browser view blocks local storage: projects work, but are not kept after you close or reload.');
+    });
   }, []);
 
   useEffect(() => {
@@ -141,6 +143,22 @@ export function App() {
       )}
 
       {newOpen && <NewProjectDialog onClose={() => setNewOpen(false)} />}
+
+      {s.confirm && (
+        <div className="modal-bg" onPointerDown={() => s.confirm!.resolve(false)}>
+          <div className="modal" role="alertdialog" aria-modal="true" onPointerDown={(e) => e.stopPropagation()}>
+            <p style={{ margin: 0 }}>{s.confirm.text}</p>
+            <div className="modal-actions">
+              <button className="btn ghost" onClick={() => s.confirm!.resolve(false)}>
+                Cancel
+              </button>
+              <button className="btn primary" autoFocus onClick={() => s.confirm!.resolve(true)}>
+                {s.confirm.ok}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       <div className="toasts" role="status">
         {s.jobs.map((j) => (

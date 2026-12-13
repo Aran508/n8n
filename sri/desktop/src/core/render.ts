@@ -3,7 +3,7 @@
  * export and for tests; the native engine must produce bit-comparable output
  * (within float tolerance) for the same project.
  */
-import { audibleTracks, projectLength } from './timeline';
+import { audibleTracks, fadeGain, projectLength } from './timeline';
 import type { Id, Project } from './types';
 
 export interface DecodedAsset {
@@ -69,15 +69,16 @@ export function renderProject(project: Project, assets: Map<Id, DecodedAsset>, o
         const si = clip.sourceOffset + (f - clip.start);
         if (si >= L.length) break;
         const o = f - from;
+        const fg = clip.fadeIn || clip.fadeOut ? g * fadeGain(clip, f - clip.start) : g;
         if (outCh === 1) {
-          out[0][o] += mono ? L[si] * g : ((L[si] + R[si]) / 2) * g;
+          out[0][o] += mono ? L[si] * fg : ((L[si] + R[si]) / 2) * fg;
         } else if (mono) {
-          out[0][o] += L[si] * g * pl;
-          out[1][o] += L[si] * g * pr;
+          out[0][o] += L[si] * fg * pl;
+          out[1][o] += L[si] * fg * pr;
         } else {
           // Stereo source: pan acts as a balance control (centre = unity, never boosts).
-          out[0][o] += L[si] * g * bl;
-          out[1][o] += R[si] * g * br;
+          out[0][o] += L[si] * fg * bl;
+          out[1][o] += R[si] * fg * br;
         }
       }
     }

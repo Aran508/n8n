@@ -1,5 +1,5 @@
 /**
- * SRI project model — manifest version 1.
+ * SRI project model — manifest version 2 (v1 files are migrated on load).
  * Mirrors sri/core (Rust) `ProjectManifest`. Any change here must be made in
  * both places and in IMPORT_EXPORT_SPEC.md / DATABASE_SCHEMA.md.
  *
@@ -7,7 +7,7 @@
  * seconds, so edits are exact and reproducible across platforms.
  */
 
-export const MANIFEST_VERSION = 1;
+export const MANIFEST_VERSION = 2;
 
 export type Id = string;
 
@@ -49,6 +49,10 @@ export interface Clip {
   length: number;
   /** Linear clip gain. */
   gain: number;
+  /** Linear fade-in length (frames), from clip start. Added in manifest v2. */
+  fadeIn: number;
+  /** Linear fade-out length (frames), to clip end. Added in manifest v2. */
+  fadeOut: number;
   name: string;
 }
 
@@ -72,6 +76,12 @@ export interface Marker {
   name: string;
 }
 
+export interface LoopRegion {
+  start: number;
+  end: number;
+  enabled: boolean;
+}
+
 export interface Project {
   manifestVersion: number;
   id: Id;
@@ -84,6 +94,8 @@ export interface Project {
   assets: AssetRef[];
   tracks: Track[];
   markers: Marker[];
+  /** Loop region (manifest v2). null = none defined. */
+  loop: LoopRegion | null;
 }
 
 export const TRACK_COLORS = [

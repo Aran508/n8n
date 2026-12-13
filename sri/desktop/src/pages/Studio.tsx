@@ -18,7 +18,7 @@ import {
   IZoomIn,
   IZoomOut,
 } from '../components/Icons';
-import { LANE_H, Timeline } from '../components/Timeline';
+import { RULER_H, Timeline } from '../components/Timeline';
 import * as tl from '../core/timeline';
 import type { Track } from '../core/types';
 import { session, useSession } from '../state/session';
@@ -27,34 +27,40 @@ import { fmtTime } from '../util';
 export function Studio({ onNew }: { onNew: () => void }) {
   const s = useSession();
   const [exportOpen, setExportOpen] = useState(false);
-  const [snap, setSnap] = useState(false);
+  const [markersOpen, setMarkersOpen] = useState(false);
   const laneScroll = useRef<HTMLDivElement>(null);
   const headers = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const tag = (e.target as HTMLElement).tagName;
-      if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') return;
+      if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA' || session.state.confirm) return;
       const mod = e.ctrlKey || e.metaKey;
       const k = e.key.toLowerCase();
-      if (k === ' ') {
+      const run = (fn: () => void) => {
         e.preventDefault();
-        session.togglePlay();
-      } else if (mod && k === 'z' && !e.shiftKey) {
-        e.preventDefault();
-        session.undo();
-      } else if (mod && (k === 'y' || (k === 'z' && e.shiftKey))) {
-        e.preventDefault();
-        session.redo();
-      } else if (mod && k === 'c') session.copySelected();
-      else if (mod && k === 'x') session.copySelected(true);
-      else if (mod && k === 'v') session.paste();
-      else if (mod && k === 'd') {
-        e.preventDefault();
-        session.duplicateSelected();
-      } else if (!mod && k === 's') session.splitSelected();
-      else if (k === 'delete' || k === 'backspace') session.deleteSelected();
-      else if (k === 'home') session.seek(0);
+        fn();
+      };
+      if (k === ' ') run(() => session.togglePlay());
+      else if (mod && k === 'z' && !e.shiftKey) run(() => session.undo());
+      else if (mod && (k === 'y' || (k === 'z' && e.shiftKey))) run(() => session.redo());
+      else if (mod && k === 'c') run(() => session.copy());
+      else if (mod && k === 'x') run(() => session.copy(true));
+      else if (mod && k === 'v') run(() => session.paste());
+      else if (mod && k === 'd') run(() => session.duplicate());
+      else if (mod && k === 'a') run(() => session.select(session.state.project!.tracks.flatMap((t) => t.clips.map((c) => c.id))));
+      else if (mod) return;
+      else if (k === 's') session.split();
+      else if (k === 'j') session.join();
+      else if (k === 'l') session.toggleLoop();
+      else if (k === 'm') session.addMarkerAtPlayhead();
+      else if (k === '[') session.jumpMarker(-1);
+      else if (k === ']') session.jumpMarker(1);
+      else if (k === 'escape') {
+        session.select([]);
+        session.setRange(null);
+      } else if (k === 'delete' || k === 'backspace') run(() => session.deleteSelection());
+      else if (k === 'home') session.seek(session.state.project?.loop?.enabled ? session.state.project.loop.start : 0);
       else if (k === '=' || k === '+') session.setZoom(session.state.zoom * 1.5);
       else if (k === '-') session.setZoom(session.state.zoom / 1.5);
     };
@@ -78,16 +84,16 @@ export function Studio({ onNew }: { onNew: () => void }) {
         <div className="empty-state">
           <img src="art/violin-robot.jpg" alt="" />
           <h2>No project open</h2>
-          <p>Create a project, open one from Projects, or drop audio files anywhere to start.</p>
+          <p>Create a project, open one from Projects, try the demo session, or drop audio files anywhere to start.</p>
           <div className="hero-actions">
             <button className="btn primary" onClick={pickFiles}>
               <IUpload /> Import audio
             </button>
+            <button className="btn glass" onClick={() => void session.loadDemo()}>
+              Try the demo session
+            </button>
             <button className="btn glass" onClick={onNew}>
               <IPlus /> New project
-            </button>
-            <button className="btn glass" onClick={() => session.go('projects')}>
-              Open project
             </button>
           </div>
         </div>
@@ -96,7 +102,9 @@ export function Studio({ onNew }: { onNew: () => void }) {
   }
 
   const p = s.project;
-  const sel = s.selectedClipId ? tl.findClip(p, s.selectedClipId) : undefined;
+  const sel = s.selected.map((id) => tl.findClip(p, id)).filter((x): x is NonNullable<typeof x> => !!x);
+  const hasSel = sel.length > 0 || !!s.range;
+  const sr = p.sampleRate;
 
   return (
     <div className="studio">
@@ -109,7 +117,7 @@ export function Studio({ onNew }: { onNew: () => void }) {
           aria-label="Project name"
         />
         <div className="tgroup">
-          <button className="icon-btn" title="Go to start (Home)" onClick={() => session.seek(0)}>
+          <button className="icon-btn" title="Go to start (Home)" onClick={() => session.seek(p.loop?.enabled ? p.loop.start : 0)}>
             <IBack />
           </button>
           <button className="play-btn" title="Play / Pause (Space)" onClick={() => session.togglePlay()}>
@@ -118,11 +126,38 @@ export function Studio({ onNew }: { onNew: () => void }) {
           <button className="icon-btn" title="Stop" onClick={() => session.stop()}>
             <IStop />
           </button>
+          <button className={`chip-btn ${p.loop?.enabled ? 'on' : ''}`} title="Loop on/off (L). Shift+drag the ruler to set the loop, or use Loop selection." onClick={() => session.toggleLoop()}>
+            ⟲ Loop
+          </button>
           <div className="clock" title="Playhead position">
-            {fmtTime(s.playhead / p.sampleRate)}
-            <small>{p.sampleRate / 1000} kHz · 32f</small>
+            {s.rulerBars ? barsBeats(s.playhead, p.tempo, p.timeSignature[0], sr) : fmtTime(s.playhead / sr)}
+            <small>
+              {s.rulerBars ? fmtTime(s.playhead / sr) : `${sr / 1000} kHz · 32f`}
+            </small>
           </div>
           <Meter />
+          <label className="mini" title="Tempo (BPM)">
+            <input
+              type="number"
+              min={20}
+              max={300}
+              step={0.5}
+              key={`t${p.tempo}`}
+              defaultValue={p.tempo}
+              onBlur={(e) => Number(e.target.value) !== p.tempo && session.commit(tl.setTempo(p, Number(e.target.value) || p.tempo))}
+            />
+            BPM
+          </label>
+          <select
+            className="mini-select"
+            title="Time signature"
+            value={p.timeSignature.join('/')}
+            onChange={(e) => session.commit(tl.setTempo(p, p.tempo, e.target.value.split('/').map(Number) as [number, number]))}
+          >
+            {['2/4', '3/4', '4/4', '5/4', '6/8', '7/8', '12/8'].map((ts) => (
+              <option key={ts}>{ts}</option>
+            ))}
+          </select>
         </div>
         <div className="tgroup">
           <button className="icon-btn" title="Undo (Ctrl+Z)" disabled={!s.canUndo} onClick={() => session.undo()}>
@@ -132,34 +167,34 @@ export function Studio({ onNew }: { onNew: () => void }) {
             <IRedo />
           </button>
           <span className="vsep" />
-          <button className="icon-btn" title="Split at playhead (S)" disabled={!sel} onClick={() => session.splitSelected()}>
+          <button className="icon-btn" title="Split at playhead, or at range edges (S)" onClick={() => session.split()}>
             <IScissors />
           </button>
-          <button className="icon-btn" title="Copy (Ctrl+C) — paste with Ctrl+V at the playhead" disabled={!sel} onClick={() => session.copySelected()}>
+          <button className="icon-btn" title="Copy clips or range (Ctrl+C). Paste with Ctrl+V at the playhead" disabled={!hasSel} onClick={() => session.copy()}>
             <ICopy />
           </button>
-          <button className="btn small ghost" title="Duplicate (Ctrl+D)" disabled={!sel} onClick={() => session.duplicateSelected()}>
-            Dup
-          </button>
-          <button className="btn small ghost" title="Paste at playhead (Ctrl+V)" disabled={!session.clipboard} onClick={() => session.paste()}>
+          <button className="btn small ghost" title="Paste at playhead (Ctrl+V)" disabled={!s.clipboardSize} onClick={() => session.paste()}>
             Paste
           </button>
-          <button className="icon-btn" title="Delete clip (Del)" disabled={!sel} onClick={() => session.deleteSelected()}>
+          <button className="btn small ghost" title="Duplicate selected clips (Ctrl+D)" disabled={!sel.length} onClick={() => session.duplicate()}>
+            Dup
+          </button>
+          <button className="btn small ghost" title="Join adjacent pieces of the same recording (J)" disabled={sel.length < 2} onClick={() => session.join()}>
+            Join
+          </button>
+          <button className="icon-btn" title="Delete clips or range content (Del)" disabled={!hasSel} onClick={() => session.deleteSelection()}>
             <ITrash />
           </button>
           <span className="vsep" />
-          <label className="toggle" title="Snap to beat grid (hold Alt to bypass)">
-            <input type="checkbox" checked={snap} onChange={(e) => setSnap(e.target.checked)} /> Snap
-          </label>
-          <button className="icon-btn" title="Zoom out (-)" onClick={() => session.setZoom(s.zoom / 1.5)}>
-            <IZoomOut />
-          </button>
-          <button className="icon-btn" title="Zoom in (+) — Ctrl+wheel zooms at cursor" onClick={() => session.setZoom(s.zoom * 1.5)}>
-            <IZoomIn />
-          </button>
+          <div className="menu-wrap">
+            <button className="btn small ghost" title="Markers: M adds one at the playhead, [ and ] jump" onClick={() => setMarkersOpen((v) => !v)}>
+              Markers {p.markers.length ? `(${p.markers.length})` : ''}
+            </button>
+            {markersOpen && <MarkerMenu onClose={() => setMarkersOpen(false)} />}
+          </div>
         </div>
         <div className="tgroup right">
-          <span className={`save-state ${s.saving ? 'busy' : ''}`}>{s.saving ? 'Saving…' : 'Saved'}</span>
+          <span className={`save-state ${s.saving ? 'busy' : ''}`}>{s.saving ? 'Saving…' : s.persistent ? 'Saved' : 'Not persisted'}</span>
           <button className="btn glass small" onClick={pickFiles}>
             <IUpload /> Import
           </button>
@@ -169,46 +204,217 @@ export function Studio({ onNew }: { onNew: () => void }) {
         </div>
       </header>
 
-      <div className="arrange">
-        <div className="headers" ref={headers}>
-          <div className="headers-top">
-            {p.tracks.length} track{p.tracks.length === 1 ? '' : 's'}
-          </div>
-          {p.tracks.map((t) => (
-            <TrackHeader key={t.id} track={t} />
-          ))}
-        </div>
-        <Timeline snap={snap} laneScrollRef={laneScroll} />
+      <div className="subbar">
+        <label className="toggle" title="Snap moves and trims to the beat grid (hold Alt to bypass)">
+          <input type="checkbox" checked={s.snapGrid} onChange={(e) => session.setPref('snapGrid', e.target.checked)} /> Snap to grid
+        </label>
+        <label className="toggle" title="Splits and trims land on the nearest zero crossing (±5 ms) to avoid clicks">
+          <input type="checkbox" checked={s.snapZero} onChange={(e) => session.setPref('snapZero', e.target.checked)} /> Zero-crossing
+        </label>
+        <label className="toggle" title="Ruler shows bars:beats instead of minutes:seconds">
+          <input type="checkbox" checked={s.rulerBars} onChange={(e) => session.setPref('rulerBars', e.target.checked)} /> Bars
+        </label>
+        <span className="vsep" />
+        <button className="icon-btn" title="Zoom out (-)" onClick={() => session.setZoom(s.zoom / 1.5)}>
+          <IZoomOut />
+        </button>
+        <button className="icon-btn" title="Zoom in (+). Ctrl+wheel zooms at cursor" onClick={() => session.setZoom(s.zoom * 1.5)}>
+          <IZoomIn />
+        </button>
+        <button
+          className="btn small ghost"
+          title="Zoom to fit the range, the selection or the whole song"
+          onClick={() => {
+            const el = laneScroll.current;
+            if (!el) return;
+            const cs = sel.map((x) => x.clip);
+            const [a, b] = s.range ? [s.range.start, s.range.end] : cs.length ? [Math.min(...cs.map((c) => c.start)), Math.max(...cs.map((c) => c.start + c.length))] : [0, tl.projectLength(p) || sr * 10];
+            session.setZoom(((el.clientWidth - 40) / (b - a)) * sr);
+            requestAnimationFrame(() => (el.scrollLeft = Math.max(0, a * (session.state.zoom / sr) - 20)));
+          }}
+        >
+          Fit
+        </button>
+        <label className="toggle" title="Track height (Alt+wheel)">
+          Height
+          <input type="range" min={56} max={220} value={s.trackHeight} onChange={(e) => session.setTrackHeight(Number(e.target.value))} />
+        </label>
+        <span className="vsep" />
+        <button className="btn small ghost" disabled={!hasSel} title="Set loop to the range or selected clips" onClick={() => session.loopFromSelection()}>
+          Loop selection
+        </button>
+        <button className="btn small ghost" title="Add a marker at the playhead (M)" onClick={() => session.addMarkerAtPlayhead()}>
+          + Marker
+        </button>
+        <button
+          className="btn small ghost"
+          title="Add an empty track"
+          onClick={() => session.commit(tl.addTrack(p, `Track ${p.tracks.length + 1}`).project)}
+        >
+          + Track
+        </button>
       </div>
 
-      <footer className="statusbar">
-        {sel ? (
-          <span>
-            <b>{sel.clip.name}</b> on {sel.track.name} · start {fmtTime(sel.clip.start / p.sampleRate)} · length {fmtTime(sel.clip.length / p.sampleRate)} · source offset{' '}
-            {fmtTime(sel.clip.sourceOffset / p.sampleRate)} ({sel.clip.length.toLocaleString()} samples)
-          </span>
-        ) : (
-          <span>Click a clip to select · drag to move (also between tracks) · drag edges to trim · click empty lane to place playhead · Ctrl+wheel to zoom</span>
-        )}
-        <span className="engine-note" title="See AUDIO_ENGINE_SPEC.md">
-          Dev engine: Web Audio · native JUCE engine planned
-        </span>
-      </footer>
+      <div className="arrange">
+        <div className="headers" ref={headers}>
+          <div className="headers-top" style={{ height: RULER_H }}>
+            {p.tracks.length} track{p.tracks.length === 1 ? '' : 's'}
+          </div>
+          {p.tracks.map((t, i) => (
+            <TrackHeader key={t.id} track={t} index={i} count={p.tracks.length} height={s.trackHeight} />
+          ))}
+        </div>
+        <Timeline laneScrollRef={laneScroll} />
+      </div>
+
+      <Inspector />
 
       {exportOpen && <ExportDialog onClose={() => setExportOpen(false)} />}
     </div>
   );
 }
 
-function TrackHeader({ track }: { track: Track }) {
-  const p = session.state.project!;
+function barsBeats(frame: number, tempo: number, perBar: number, sr: number) {
+  const beats = frame / ((60 / tempo) * sr);
+  const bar = Math.floor(beats / perBar) + 1;
+  const beat = Math.floor(beats % perBar) + 1;
+  const tick = Math.floor((beats % 1) * 1000);
+  return `${String(bar).padStart(3, ' ')}.${beat}.${String(tick).padStart(3, '0')}`;
+}
+
+/** Bottom panel: details for the selection, range or project. */
+function Inspector() {
+  const s = useSession();
+  const p = s.project!;
+  const sr = p.sampleRate;
+  const sel = s.selected.map((id) => tl.findClip(p, id)).filter((x): x is NonNullable<typeof x> => !!x);
+  const base = useRef<typeof p | null>(null);
+
+  if (s.range) {
+    const len = s.range.end - s.range.start;
+    return (
+      <footer className="inspector">
+        <b>Range</b>
+        <span>
+          {fmtTime(s.range.start / sr)} → {fmtTime(s.range.end / sr)} · {fmtTime(len / sr)} ({len.toLocaleString()} samples) · {s.range.trackIds.length} track
+          {s.range.trackIds.length > 1 ? 's' : ''}
+        </span>
+        <span className="insp-actions">
+          <button className="btn small ghost" onClick={() => session.split()}>
+            Extract to clips
+          </button>
+          <button className="btn small ghost" onClick={() => session.copy()}>
+            Copy
+          </button>
+          <button className="btn small ghost" onClick={() => session.loopFromSelection()}>
+            Loop
+          </button>
+          <button className="btn small ghost" onClick={() => session.deleteSelection()}>
+            Delete content
+          </button>
+        </span>
+      </footer>
+    );
+  }
+
+  if (sel.length === 1) {
+    const { clip, track } = sel[0];
+    const upd = (patch: tl.ClipPatch, transient = false) => session.commit(tl.updateClip(session.state.project!, clip.id, patch), { transient });
+    const db = clip.gain > 0 ? 20 * Math.log10(clip.gain) : -60;
+    return (
+      <footer className="inspector">
+        <input key={clip.id + clip.name} className="insp-name" defaultValue={clip.name} onBlur={(e) => e.target.value && e.target.value !== clip.name && upd({ name: e.target.value })} aria-label="Clip name" />
+        <span className="muted">on {track.name}</span>
+        <span>
+          start <b>{fmtTime(clip.start / sr)}</b> · length <b>{fmtTime(clip.length / sr)}</b> · source <b>{fmtTime(clip.sourceOffset / sr)}</b>
+        </span>
+        <label className="insp-field">
+          Gain {db >= 0 ? '+' : ''}
+          {db.toFixed(1)} dB
+          <input
+            type="range"
+            min={-60}
+            max={12}
+            step={0.1}
+            value={Math.max(-60, db)}
+            onPointerDown={() => (base.current = session.state.project!)}
+            onChange={(e) => upd({ gain: Number(e.target.value) <= -60 ? 0 : Math.pow(10, Number(e.target.value) / 20) }, true)}
+            onPointerUp={() => base.current && session.commitFrom(base.current)}
+            onDoubleClick={() => upd({ gain: 1 })}
+          />
+        </label>
+        <label className="insp-num">
+          Fade in
+          <input type="number" min={0} step={10} key={`fi${clip.fadeIn}`} defaultValue={Math.round((clip.fadeIn / sr) * 1000)} onBlur={(e) => upd({ fadeIn: (Number(e.target.value) / 1000) * sr })} />
+          ms
+        </label>
+        <label className="insp-num">
+          Fade out
+          <input type="number" min={0} step={10} key={`fo${clip.fadeOut}`} defaultValue={Math.round((clip.fadeOut / sr) * 1000)} onBlur={(e) => upd({ fadeOut: (Number(e.target.value) / 1000) * sr })} />
+          ms
+        </label>
+      </footer>
+    );
+  }
+
+  return (
+    <footer className="inspector muted">
+      {sel.length > 1 ? (
+        <span>
+          <b>{sel.length} clips selected</b> · drag to move together · Ctrl+D duplicate · J join · Del delete
+        </span>
+      ) : (
+        <span>
+          Click a clip to select (Shift+click for more) · drag empty lane space to select a range · drag the small squares on a selected clip to fade · Shift+drag the ruler to set a loop
+        </span>
+      )}
+      <span className="engine-note" title="See AUDIO_ENGINE_SPEC.md">
+        Dev engine: Web Audio · native JUCE engine planned
+      </span>
+    </footer>
+  );
+}
+
+function MarkerMenu({ onClose }: { onClose: () => void }) {
+  const s = useSession();
+  const p = s.project!;
+  return (
+    <div className="menu" onPointerDown={(e) => e.stopPropagation()}>
+      <div className="menu-head">
+        <b>Markers</b>
+        <button className="btn small ghost" onClick={() => session.addMarkerAtPlayhead()}>
+          + At playhead
+        </button>
+        <button className="icon-btn" onClick={onClose} title="Close">
+          ✕
+        </button>
+      </div>
+      {p.markers.length === 0 && <p className="hint">No markers yet. Press M while playing to drop one.</p>}
+      {p.markers.map((m) => (
+        <div className="menu-row" key={m.id}>
+          <button className="link strong" onClick={() => session.seek(m.frame)} title="Jump">
+            {fmtTime(m.frame / p.sampleRate)}
+          </button>
+          <input key={m.id + m.name} defaultValue={m.name} onBlur={(e) => e.target.value !== m.name && session.commit(tl.updateMarker(session.state.project!, m.id, { name: e.target.value || m.name }))} aria-label="Marker name" />
+          <button className="icon-btn" title="Delete marker" onClick={() => session.commit(tl.removeMarker(session.state.project!, m.id))}>
+            <ITrash width={14} height={14} />
+          </button>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function TrackHeader({ track, index, count, height }: { track: Track; index: number; count: number; height: number }) {
   const upd = (patch: tl.TrackPatch, transient = false) => session.commit(tl.updateTrack(session.state.project!, track.id, patch), { transient });
   const db = track.gain > 0 ? 20 * Math.log10(track.gain) : -Infinity;
-  const gainBase = useRef<typeof p | null>(null);
+  const base = useRef<ReturnType<typeof tl.createProject> | null>(null);
+  const compact = height < 76;
   return (
-    <div className="track-head" style={{ height: LANE_H, borderLeftColor: track.color }}>
+    <div className="track-head" style={{ height, borderLeftColor: track.color }}>
       <div className="th-row">
-        <input className="th-name" defaultValue={track.name} onBlur={(e) => e.target.value !== track.name && upd({ name: e.target.value || track.name })} aria-label="Track name" />
+        <input type="color" className="th-color" value={track.color} title="Track colour" onChange={(e) => upd({ color: e.target.value }, true)} onBlur={() => upd({ color: track.color })} />
+        <input className="th-name" defaultValue={track.name} key={track.id + track.name} onBlur={(e) => e.target.value !== track.name && upd({ name: e.target.value || track.name })} aria-label="Track name" />
         <button className={`ms ${track.mute ? 'on mute' : ''}`} title="Mute" onClick={() => upd({ mute: !track.mute })}>
           M
         </button>
@@ -219,48 +425,55 @@ function TrackHeader({ track }: { track: Track }) {
           <ILock width={12} height={12} />
         </button>
       </div>
-      <div className="th-row">
-        <label className="knob" title={`Gain ${isFinite(db) ? db.toFixed(1) : '-∞'} dB (double-click to reset)`}>
-          <span>{isFinite(db) ? `${db >= 0 ? '+' : ''}${db.toFixed(1)}` : '-∞'} dB</span>
-          <input
-            type="range"
-            min={-60}
-            max={12}
-            step={0.1}
-            value={isFinite(db) ? Math.max(-60, db) : -60}
-            onPointerDown={() => (gainBase.current = session.state.project!)}
-            onChange={(e) => {
-              const v = Number(e.target.value);
-              upd({ gain: v <= -60 ? 0 : Math.pow(10, v / 20) }, true);
+      {!compact && (
+        <div className="th-row">
+          <label className="knob" title={`Gain ${isFinite(db) ? db.toFixed(1) : '-∞'} dB (double-click to reset)`}>
+            <span>{isFinite(db) ? `${db >= 0 ? '+' : ''}${db.toFixed(1)}` : '-∞'} dB</span>
+            <input
+              type="range"
+              min={-60}
+              max={12}
+              step={0.1}
+              value={isFinite(db) ? Math.max(-60, db) : -60}
+              onPointerDown={() => (base.current = session.state.project!)}
+              onChange={(e) => upd({ gain: Number(e.target.value) <= -60 ? 0 : Math.pow(10, Number(e.target.value) / 20) }, true)}
+              onPointerUp={() => base.current && session.commitFrom(base.current)}
+              onDoubleClick={() => upd({ gain: 1 })}
+            />
+          </label>
+          <label className="knob pan" title="Pan (double-click to centre)">
+            <span>{track.pan === 0 ? 'C' : track.pan < 0 ? `L${Math.round(-track.pan * 100)}` : `R${Math.round(track.pan * 100)}`}</span>
+            <input
+              type="range"
+              min={-1}
+              max={1}
+              step={0.01}
+              value={track.pan}
+              onPointerDown={() => (base.current = session.state.project!)}
+              onChange={(e) => upd({ pan: Number(e.target.value) }, true)}
+              onPointerUp={() => base.current && session.commitFrom(base.current)}
+              onDoubleClick={() => upd({ pan: 0 })}
+            />
+          </label>
+          <div className="th-order">
+            <button className="ms" title="Move track up" disabled={index === 0} onClick={() => session.commit(tl.moveTrack(session.state.project!, track.id, -1))}>
+              ▲
+            </button>
+            <button className="ms" title="Move track down" disabled={index === count - 1} onClick={() => session.commit(tl.moveTrack(session.state.project!, track.id, 1))}>
+              ▼
+            </button>
+          </div>
+          <button
+            className="ms"
+            title="Delete track"
+            onClick={async () => {
+              if (track.clips.length === 0 || (await session.ask(`Delete track “${track.name}”? You can undo this.`))) session.commit(tl.removeTrack(session.state.project!, track.id));
             }}
-            onPointerUp={() => gainBase.current && session.commitFrom(gainBase.current)}
-            onDoubleClick={() => upd({ gain: 1 })}
-          />
-        </label>
-        <label className="knob pan" title="Pan (double-click to centre)">
-          <span>{track.pan === 0 ? 'C' : track.pan < 0 ? `L${Math.round(-track.pan * 100)}` : `R${Math.round(track.pan * 100)}`}</span>
-          <input
-            type="range"
-            min={-1}
-            max={1}
-            step={0.01}
-            value={track.pan}
-            onPointerDown={() => (gainBase.current = session.state.project!)}
-            onChange={(e) => upd({ pan: Number(e.target.value) }, true)}
-            onPointerUp={() => gainBase.current && session.commitFrom(gainBase.current)}
-            onDoubleClick={() => upd({ pan: 0 })}
-          />
-        </label>
-        <button
-          className="ms"
-          title="Delete track"
-          onClick={() => {
-            if (track.clips.length === 0 || confirm(`Delete track “${track.name}”? (Undo is available.)`)) session.commit(tl.removeTrack(session.state.project!, track.id));
-          }}
-        >
-          <ITrash width={12} height={12} />
-        </button>
-      </div>
+          >
+            <ITrash width={12} height={12} />
+          </button>
+        </div>
+      )}
     </div>
   );
 }

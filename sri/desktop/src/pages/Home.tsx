@@ -72,16 +72,16 @@ export function Home({ onNew }: { onNew: () => void }) {
         <section className="hero">
           <div className="hero-copy">
             <span className="pill">
-              <i className="dot live" /> Phase 1 · Foundation
+              <i className="dot live" /> Phase 2 · Professional timeline
             </span>
             <h2>SRI Studio</h2>
-            <p>Import a song, see its real waveform, cut, move and rearrange clips on independent tracks, and export studio-quality WAV — all non-destructive.</p>
+            <p>Import a song or open the demo, select any slice of time, then cut, fade, loop and rearrange clips on independent tracks. Export studio-quality WAV. Every edit is non-destructive.</p>
             <div className="hero-actions">
               <button className="btn primary" onClick={pickFiles}>
                 <IUpload /> Import audio
               </button>
-              <button className="btn glass" onClick={onNew}>
-                <IPlus /> New project
+              <button className="btn glass" onClick={() => void session.loadDemo()}>
+                <IPlay /> Try the demo
               </button>
             </div>
             <div className="hero-crew">
@@ -110,8 +110,8 @@ export function Home({ onNew }: { onNew: () => void }) {
           {/* Fill remaining slots with real actions so the panel is never a fake list. */}
           {[
             <QuickItem key="imp" img={CARD_ART[0]} title="Import a song" sub="WAV, MP3, FLAC, OGG, M4A" onClick={pickFiles} />,
-            <QuickItem key="new" img={CARD_ART[1]} title="Start a blank project" sub="44.1 – 96 kHz" onClick={onNew} />,
-            <QuickItem key="ai" img={CARD_ART[2]} title="AI stem separation" sub="Planned · Phase 3" onClick={() => session.go('ai')} />,
+            <QuickItem key="demo" img={CARD_ART[1]} title="Open the demo session" sub="4 synthesized stems to play with" onClick={() => void session.loadDemo()} />,
+            <QuickItem key="new" img={CARD_ART[2]} title="Start a blank project" sub="44.1 – 96 kHz" onClick={onNew} />,
           ].slice(0, 3 - recent.length)}
         </section>
 

@@ -7,7 +7,17 @@ export function serializeProject(p: Project): string {
 
 type Migration = (raw: Record<string, unknown>) => Record<string, unknown>;
 /** migrations[n] upgrades manifest version n -> n+1. */
-const migrations: Record<number, Migration> = {};
+const migrations: Record<number, Migration> = {
+  // v1 -> v2: clip fades and the project loop region were added.
+  1: (raw) => ({
+    ...raw,
+    loop: null,
+    tracks: (raw.tracks as Record<string, unknown>[]).map((t) => ({
+      ...t,
+      clips: (t.clips as Record<string, unknown>[]).map((c) => ({ ...c, fadeIn: 0, fadeOut: 0 })),
+    })),
+  }),
+};
 
 export function parseProject(json: string): Project {
   let raw = JSON.parse(json) as Record<string, unknown>;
@@ -44,6 +54,8 @@ function validate(raw: Record<string, unknown>) {
       for (const k of ['start', 'sourceOffset', 'length'])
         need(Number.isInteger(c[k]) && (c[k] as number) >= 0, `clip ${String(c.id)}.${k}`);
       need((c.length as number) > 0, `clip ${String(c.id)}.length must be > 0`);
+      for (const k of ['fadeIn', 'fadeOut']) need(Number.isInteger(c[k]) && (c[k] as number) >= 0, `clip ${String(c.id)}.${k}`);
+      need((c.fadeIn as number) + (c.fadeOut as number) <= (c.length as number), `clip ${String(c.id)} fades longer than clip`);
     }
   }
 }

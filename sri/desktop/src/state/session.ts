@@ -3,15 +3,18 @@
  * caches and the audio engine. UI components subscribe via `useSession()`.
  */
 import { useSyncExternalStore } from 'react';
+import { generateDemo } from '../core/demo';
 import { History } from '../core/history';
 import { computePeaks, type PeakCache } from '../core/peaks';
 import { renderProject, type DecodedAsset } from '../core/render';
 import * as tl from '../core/timeline';
-import type { Clip, Id, Project } from '../core/types';
+import type { Id, Project } from '../core/types';
 import { encodeWav, type WavBitDepth } from '../core/wav';
+import { nearestZeroCrossing } from '../core/zero';
+import { saveFiles } from '../download';
 import { WebAudioDevEngine } from '../engine/AudioEngine';
 import { decodeBytes, importFile, ImportError, sha256Hex } from '../import/importer';
-import { db, type ExportRecord } from '../storage/db';
+import { db, storageState, type ExportRecord } from '../storage/db';
 
 export type Page = 'home' | 'projects' | 'analysis' | 'studio' | 'mixer' | 'samples' | 'ai' | 'settings';
 
@@ -29,16 +32,28 @@ export interface Job {
   abort?: AbortController;
 }
 
+export interface ConfirmRequest {
+  text: string;
+  ok: string;
+  resolve: (v: boolean) => void;
+}
+
 interface State {
   page: Page;
   project?: Project;
   canUndo: boolean;
   canRedo: boolean;
-  selectedClipId?: Id;
+  /** Selected clips; the last one is the "primary" shown in the inspector. */
+  selected: Id[];
+  range: tl.TimeRange | null;
   playhead: number;
   playing: boolean;
   /** Pixels per second. */
   zoom: number;
+  trackHeight: number;
+  snapGrid: boolean;
+  snapZero: boolean;
+  rulerBars: boolean;
   toasts: Toast[];
   jobs: Job[];
   missingAssets: Id[];
@@ -46,7 +61,27 @@ interface State {
   exports: ExportRecord[];
   userName: string;
   saving: boolean;
+  confirm: ConfirmRequest | null;
+  persistent: boolean;
+  clipboardSize: number;
 }
+
+const ls = {
+  get(k: string) {
+    try {
+      return localStorage.getItem(k);
+    } catch {
+      return null;
+    }
+  },
+  set(k: string, v: string) {
+    try {
+      localStorage.setItem(k, v);
+    } catch {
+      /* storage blocked */
+    }
+  },
+};
 
 class Session {
   private listeners = new Set<() => void>();
@@ -54,22 +89,31 @@ class Session {
     page: 'home',
     canUndo: false,
     canRedo: false,
+    selected: [],
+    range: null,
     playhead: 0,
     playing: false,
     zoom: 60,
+    trackHeight: Number(ls.get('sri.trackHeight')) || 88,
+    snapGrid: false,
+    snapZero: ls.get('sri.snapZero') !== '0',
+    rulerBars: ls.get('sri.rulerBars') === '1',
     toasts: [],
     jobs: [],
     missingAssets: [],
     projects: [],
     exports: [],
-    userName: localStorage.getItem('sri.userName') || 'Producer',
+    userName: ls.get('sri.userName') || 'Producer',
     saving: false,
+    confirm: null,
+    persistent: true,
+    clipboardSize: 0,
   };
   private history?: History<Project>;
   decoded = new Map<Id, DecodedAsset>();
   peaks = new Map<Id, PeakCache>();
   engine?: WebAudioDevEngine;
-  clipboard?: Clip;
+  private clipboard: tl.ClipboardItem[] = [];
   private saveTimer?: number;
   private seq = 1;
 
@@ -77,7 +121,7 @@ class Session {
     this.listeners.add(fn);
     return () => this.listeners.delete(fn);
   };
-  private set(patch: Partial<State>) {
+  set(patch: Partial<State>) {
     this.state = { ...this.state, ...patch };
     this.listeners.forEach((l) => l());
   }
@@ -88,20 +132,33 @@ class Session {
   }
   toast(kind: Toast['kind'], text: string) {
     const t = { id: this.seq++, kind, text };
-    this.set({ toasts: [...this.state.toasts, t] });
+    this.set({ toasts: [...this.state.toasts, t].slice(-5) });
     window.setTimeout(() => this.set({ toasts: this.state.toasts.filter((x) => x.id !== t.id) }), kind === 'error' ? 9000 : 5000);
   }
+  /** In-app confirmation (window.confirm is blocked in sandboxed frames). */
+  ask(text: string, ok = 'Delete'): Promise<boolean> {
+    return new Promise((resolve) => this.set({ confirm: { text, ok, resolve: (v) => (this.set({ confirm: null }), resolve(v)) } }));
+  }
   setUserName(name: string) {
-    localStorage.setItem('sri.userName', name);
+    ls.set('sri.userName', name);
     this.set({ userName: name });
   }
   setZoom(z: number) {
-    this.set({ zoom: Math.min(4000, Math.max(2, z)) });
+    this.set({ zoom: Math.min(20000, Math.max(2, z)) });
+  }
+  setTrackHeight(h: number) {
+    const v = Math.min(220, Math.max(56, Math.round(h)));
+    ls.set('sri.trackHeight', String(v));
+    this.set({ trackHeight: v });
+  }
+  setPref(k: 'snapGrid' | 'snapZero' | 'rulerBars', v: boolean) {
+    if (k !== 'snapGrid') ls.set(k === 'snapZero' ? 'sri.snapZero' : 'sri.rulerBars', v ? '1' : '0');
+    this.set({ [k]: v } as Partial<State>);
   }
   async refreshLibrary() {
     try {
       const [projects, exports] = await Promise.all([db.listProjects(), db.listExports()]);
-      this.set({ projects, exports });
+      this.set({ projects, exports, persistent: storageState.persistent });
     } catch (e) {
       this.toast('error', `Could not read local library: ${(e as Error).message}`);
     }
@@ -113,7 +170,7 @@ class Session {
     this.engine?.dispose();
     this.engine = new WebAudioDevEngine(p.sampleRate, () => this.set({ playing: false, playhead: this.engine!.position() }));
     this.history = new History(p);
-    this.set({ project: p, canUndo: false, canRedo: false, selectedClipId: undefined, playhead: 0, missingAssets: [] });
+    this.set({ project: p, canUndo: false, canRedo: false, selected: [], range: null, playhead: 0, missingAssets: [] });
   }
 
   async newProject(name: string, sampleRate: number) {
@@ -159,18 +216,36 @@ class Session {
     this.engine?.dispose();
     this.engine = undefined;
     this.history = undefined;
-    this.set({ project: undefined, selectedClipId: undefined });
+    this.set({ project: undefined, selected: [], range: null });
   }
 
   async deleteProject(p: Project) {
+    if (!(await this.ask(`Delete “${p.name}” and its stored audio from this device? This cannot be undone.`))) return;
     if (this.state.project?.id === p.id) this.closeProject();
     await db.deleteProject(p);
     await this.refreshLibrary();
   }
 
+  /** Create a project from synthesized demo stems (clearly labelled as synthesized). */
+  async loadDemo() {
+    await this.newProject('Demo session (synthesized)', 48000);
+    const stems = generateDemo(48000);
+    const files = stems.map((s) => new File([encodeWav(s.channels, 48000, { bitDepth: 24, dither: false })], `${s.name}.wav`, { type: 'audio/wav' }));
+    await this.importFiles(files);
+    let p = this.state.project!;
+    p = tl.setTempo(p, 112);
+    const bar = Math.round((60 / 112) * 4 * 48000);
+    p = tl.addMarker(p, 0, 'Intro').project;
+    p = tl.addMarker(p, bar * 4, 'Lead in').project;
+    this.commit(p);
+    this.history!.reset(this.state.project!);
+    this.set({ canUndo: false, canRedo: false });
+    this.toast('info', 'Demo stems are synthesized by SRI for practice. They are not AI-separated audio.');
+  }
+
   // ---------- editing ----------
   /** Apply an edit as an undoable step. */
-  commit(next: Project, opts: { select?: Id; transient?: boolean } = {}) {
+  commit(next: Project, opts: { select?: Id[]; transient?: boolean } = {}) {
     if (!this.history) return;
     if (opts.transient) this.history.replace(next);
     else this.history.push(next);
@@ -180,17 +255,19 @@ class Session {
   commitFrom(base: Project) {
     if (!this.history) return;
     const cur = this.history.value;
+    if (cur === base) return;
     this.history.replace(base);
     this.history.push(cur);
     this.afterChange();
   }
-  private afterChange(select?: Id) {
+  private afterChange(select?: Id[]) {
     const p = this.history!.value;
+    const exists = (id: Id) => !!tl.findClip(p, id);
     this.set({
       project: p,
       canUndo: this.history!.canUndo,
       canRedo: this.history!.canRedo,
-      ...(select !== undefined ? { selectedClipId: select } : {}),
+      selected: (select ?? this.state.selected).filter(exists),
     });
     this.engine?.load(p, this.decoded);
     this.scheduleSave();
@@ -205,8 +282,15 @@ class Session {
     this.history.redo();
     this.afterChange();
   }
-  select(id?: Id) {
-    this.set({ selectedClipId: id });
+  select(ids: Id[]) {
+    this.set({ selected: ids });
+  }
+  toggleSelect(id: Id) {
+    const s = this.state.selected;
+    this.set({ selected: s.includes(id) ? s.filter((x) => x !== id) : [...s, id] });
+  }
+  setRange(r: tl.TimeRange | null) {
+    this.set({ range: r && r.end > r.start ? r : null });
   }
 
   private scheduleSave() {
@@ -226,39 +310,112 @@ class Session {
     }, 600);
   }
 
+  /** Optionally move a frame to the nearest zero crossing of the clip's source. */
+  snapToZero(clipId: Id, frame: number): number {
+    if (!this.state.snapZero || !this.state.project) return frame;
+    const f = tl.findClip(this.state.project, clipId);
+    const d = f && this.decoded.get(f.clip.assetId);
+    if (!f || !d) return frame;
+    const src = f.clip.sourceOffset + (frame - f.clip.start);
+    const radius = Math.round(this.state.project.sampleRate * 0.005); // ±5 ms
+    return f.clip.start + (nearestZeroCrossing(d.channels, src, radius) - f.clip.sourceOffset);
+  }
+
   // clip commands used by toolbar + shortcuts
-  splitSelected() {
-    const { project, selectedClipId, playhead } = this.state;
-    if (!project || !selectedClipId) return this.toast('info', 'Select a clip, place the playhead inside it, then split (S).');
-    const r = tl.splitClip(project, selectedClipId, playhead);
-    if (!r) return this.toast('info', 'Playhead is not inside the selected clip.');
-    this.commit(r.project, { select: r.rightId });
+  split() {
+    const { project, selected, playhead, range } = this.state;
+    if (!project) return;
+    if (range) {
+      const r = tl.splitAtRange(project, range);
+      this.commit(r.project, { select: r.insideIds });
+      return;
+    }
+    const targets = selected.length ? selected : project.tracks.flatMap((t) => t.clips.filter((c) => playhead > c.start && playhead < c.start + c.length).map((c) => c.id));
+    if (!targets.length) return this.toast('info', 'Place the playhead over a clip (or select a range) to split.');
+    let p = project;
+    const right: Id[] = [];
+    for (const id of targets) {
+      const at = this.snapToZero(id, playhead);
+      const r = tl.findClip(p, id) && tl.splitClip(p, id, at);
+      if (r) {
+        p = r.project;
+        right.push(r.rightId);
+      }
+    }
+    if (p === project) return this.toast('info', 'Playhead is not inside the selected clip.');
+    this.commit(p, { select: right });
   }
-  deleteSelected() {
-    const { project, selectedClipId } = this.state;
-    if (!project || !selectedClipId) return;
-    this.commit(tl.deleteClip(project, selectedClipId), { select: undefined });
-    this.set({ selectedClipId: undefined });
+  deleteSelection() {
+    const { project, selected, range } = this.state;
+    if (!project) return;
+    if (range) {
+      this.commit(tl.deleteRange(project, range), { select: [] });
+      this.setRange(null);
+    } else if (selected.length) this.commit(tl.deleteClips(project, selected), { select: [] });
   }
-  duplicateSelected() {
-    const { project, selectedClipId } = this.state;
-    if (!project || !selectedClipId) return;
-    const r = tl.duplicateClip(project, selectedClipId);
-    this.commit(r.project, { select: r.clipId });
+  duplicate() {
+    const { project, selected } = this.state;
+    if (!project || !selected.length) return;
+    const r = tl.duplicateClips(project, selected);
+    this.commit(r.project, { select: r.clipIds });
   }
-  copySelected(cut = false) {
-    const { project, selectedClipId } = this.state;
-    if (!project || !selectedClipId) return;
-    this.clipboard = tl.findClip(project, selectedClipId)?.clip;
-    if (cut) this.deleteSelected();
+  copy(cut = false) {
+    const { project, selected, range } = this.state;
+    if (!project) return;
+    this.clipboard = range ? tl.copyRange(project, range) : selected.length ? tl.copyClips(project, selected) : [];
+    this.set({ clipboardSize: this.clipboard.length });
+    if (!this.clipboard.length) return this.toast('info', 'Nothing to copy: select clips or drag a range on empty lane space.');
+    if (cut) this.deleteSelection();
+    else this.toast('info', `Copied ${this.clipboard.length} clip${this.clipboard.length > 1 ? 's' : ''}. Paste with Ctrl+V at the playhead.`);
   }
   paste() {
-    const { project, selectedClipId, playhead } = this.state;
-    if (!project || !this.clipboard) return;
-    const trackId = (selectedClipId && tl.findClip(project, selectedClipId)?.track.id) || project.tracks[0]?.id;
+    const { project, selected, playhead, range } = this.state;
+    if (!project || !this.clipboard.length) return;
+    const trackId = (selected.length && tl.findClip(project, selected[selected.length - 1])?.track.id) || range?.trackIds[0] || project.tracks[0]?.id;
     if (!trackId) return;
-    const r = tl.pasteClip(project, trackId, this.clipboard, playhead);
-    this.commit(r.project, { select: r.clipId });
+    const r = tl.pasteItems(project, trackId, this.clipboard, playhead);
+    this.commit(r.project, { select: r.clipIds });
+  }
+  join() {
+    const { project, selected } = this.state;
+    if (!project) return;
+    const r = tl.joinClips(project, selected);
+    if ('error' in r) return this.toast('info', r.error);
+    this.commit(r.project, { select: [r.clipId] });
+  }
+  loopFromSelection() {
+    const { project, range, selected } = this.state;
+    if (!project) return;
+    let s: number | undefined;
+    let e: number | undefined;
+    if (range) [s, e] = [range.start, range.end];
+    else if (selected.length) {
+      const cs = selected.map((id) => tl.findClip(project, id)!.clip);
+      s = Math.min(...cs.map((c) => c.start));
+      e = Math.max(...cs.map((c) => c.start + c.length));
+    }
+    if (s === undefined || e === undefined) return this.toast('info', 'Select a range or clips first, then loop.');
+    this.commit(tl.setLoop(project, { start: s, end: e, enabled: true }));
+    this.seek(s);
+  }
+  toggleLoop() {
+    const p = this.state.project;
+    if (!p) return;
+    if (!p.loop) return this.loopFromSelection();
+    this.commit(tl.setLoop(p, { ...p.loop, enabled: !p.loop.enabled }));
+  }
+  addMarkerAtPlayhead() {
+    const p = this.state.project;
+    if (!p) return;
+    this.commit(tl.addMarker(p, this.state.playhead).project);
+  }
+  jumpMarker(dir: -1 | 1) {
+    const p = this.state.project;
+    if (!p) return;
+    const ph = this.state.playhead;
+    const list = [0, ...p.markers.map((m) => m.frame), tl.projectLength(p)].sort((a, b) => a - b);
+    const target = dir > 0 ? list.find((f) => f > ph + 1) : [...list].reverse().find((f) => f < ph - 1);
+    if (target !== undefined) this.seek(target);
   }
 
   // ---------- import ----------
@@ -305,15 +462,18 @@ class Session {
   async play() {
     if (!this.engine || !this.state.project) return;
     if (tl.projectLength(this.state.project) === 0) return this.toast('info', 'Import audio to play.');
-    await this.engine.play(this.state.playhead);
-    this.set({ playing: true });
+    try {
+      await this.engine.play(this.state.playhead);
+      this.set({ playing: true });
+    } catch (e) {
+      this.toast('error', `Playback could not start: ${(e as Error).message}`);
+    }
   }
   stop() {
     if (!this.engine) return;
     const wasPlaying = this.engine.playing;
     this.engine.stop();
-    if (wasPlaying) this.set({ playing: false, playhead: this.engine.position() });
-    else this.set({ playing: false });
+    this.set(wasPlaying ? { playing: false, playhead: this.engine.position() } : { playing: false });
   }
   togglePlay() {
     if (this.state.playing) this.stop();
@@ -333,28 +493,32 @@ class Session {
   }
 
   // ---------- export ----------
-  async exportWav(opts: { bitDepth: WavBitDepth; channels: 1 | 2; trackIds?: Id[]; stems: boolean }) {
+  async exportWav(opts: { bitDepth: WavBitDepth; channels: 1 | 2; stems: boolean; scope: 'all' | 'loop' | 'range' }) {
     const p = this.state.project;
     if (!p) return;
     if (this.state.missingAssets.length) return this.toast('error', 'Some media is offline; relink or remove those clips before exporting.');
-    const targets = opts.stems ? p.tracks.filter((t) => !opts.trackIds || opts.trackIds.includes(t.id)).map((t) => [t.id]) : [opts.trackIds];
-    const end = tl.projectLength(p);
-    for (const ids of targets) {
-      // Stems keep the project's full timeline so they line up when re-imported.
-      const r = renderProject(opts.stems ? { ...p, tracks: p.tracks.map((t) => ({ ...t, solo: false, mute: false })) } : p, this.decoded, {
-        trackIds: ids,
-        outputChannels: opts.channels,
-        to: end,
-      });
-      const wav = encodeWav(r.channels, r.sampleRate, { bitDepth: opts.bitDepth });
+    let from = 0;
+    let to = tl.projectLength(p);
+    if (opts.scope === 'loop' && p.loop) [from, to] = [p.loop.start, p.loop.end];
+    if (opts.scope === 'range' && this.state.range) [from, to] = [this.state.range.start, this.state.range.end];
+    const groups = opts.stems ? p.tracks.map((t) => [t.id]) : [undefined];
+    const files: { name: string; data: Uint8Array }[] = [];
+    const records: ExportRecord[] = [];
+    let clippedTotal = 0;
+    for (const ids of groups) {
+      // Stems ignore mute/solo and share the same start so they line up when re-imported.
+      const src = opts.stems ? { ...p, tracks: p.tracks.map((t) => ({ ...t, solo: false, mute: false })) } : p;
+      const r = renderProject(src, this.decoded, { trackIds: ids, outputChannels: opts.channels, from, to });
+      const wav = new Uint8Array(encodeWav(r.channels, r.sampleRate, { bitDepth: opts.bitDepth }));
       const suffix = opts.stems ? `_${p.tracks.find((t) => t.id === ids![0])!.name}` : '';
-      const fileName = `${p.name}${suffix}_${r.sampleRate / 1000}k_${opts.bitDepth}${opts.bitDepth === 32 ? 'f' : ''}.wav`.replace(/[\\/:*?"<>|]/g, '_');
-      download(new Blob([wav], { type: 'audio/wav' }), fileName);
-      await db.addExport({
+      const name = `${p.name}${suffix}_${r.sampleRate / 1000}k_${opts.bitDepth}${opts.bitDepth === 32 ? 'f' : ''}.wav`.replace(/[\\/:*?"<>|]/g, '_');
+      files.push({ name, data: wav });
+      if (opts.bitDepth !== 32) clippedTotal += r.clippedSamples;
+      records.push({
         id: tl.newId('exp'),
         projectId: p.id,
         projectName: p.name,
-        fileName,
+        fileName: name,
         format: 'wav',
         sampleRate: r.sampleRate,
         bitDepth: opts.bitDepth,
@@ -364,29 +528,25 @@ class Session {
         clippedSamples: r.clippedSamples,
         createdAt: new Date().toISOString(),
       });
-      if (r.clippedSamples > 0 && opts.bitDepth !== 32)
-        this.toast('error', `${fileName}: ${r.clippedSamples} samples exceeded 0 dBFS and were clipped. Lower track gain or export 32-bit float.`);
-      else this.toast('success', `Exported ${fileName} (peak ${(20 * Math.log10(r.peak || 1e-9)).toFixed(1)} dBFS)`);
     }
+    const label = await saveFiles(files, `${p.name.replace(/[\\/:*?"<>|]/g, '_')}_${opts.stems ? 'stems' : 'mix'}`);
+    for (const rec of records) await db.addExport(rec);
+    if (clippedTotal > 0) this.toast('error', `${clippedTotal} samples went over 0 dBFS and were clipped. Lower the track gain or export 32-bit float.`);
+    const pk = Math.max(...records.map((x) => x.peak));
+    this.toast('success', `Exported ${label} · peak ${(20 * Math.log10(pk || 1e-9)).toFixed(1)} dBFS`);
     await this.refreshLibrary();
   }
 
-  exportManifest() {
+  async exportManifest() {
     const p = this.state.project;
     if (!p) return;
-    download(new Blob([JSON.stringify(p, null, 2)], { type: 'application/json' }), `${p.name}.sri-project.json`);
+    try {
+      const name = await saveFiles([{ name: `${p.name}.sri-project.json`, data: new TextEncoder().encode(JSON.stringify(p, null, 2)) }], p.name);
+      this.toast('success', `Saved ${name}`);
+    } catch (e) {
+      this.toast('error', (e as Error).message);
+    }
   }
-}
-
-function download(blob: Blob, name: string) {
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = name;
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-  window.setTimeout(() => URL.revokeObjectURL(url), 10_000);
 }
 
 export const session = new Session();

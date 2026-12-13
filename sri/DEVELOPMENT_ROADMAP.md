@@ -17,9 +17,20 @@ Built: app shell, dashboard, project browser, new-project dialog, import (WAV/MP
 
 **Known limits:** browser storage quotas, files over 2 GB refused, no audio device selection, platform decoder resamples non-matching rates, no sub-clip range selection, no Tauri packaging yet.
 
-## Phase 2: Professional timeline
-Range selection inside clips (select very short sections), join, loop, region and loop markers, track groups, folders, colours, tempo/time-signature editing, snap to zero crossing, vertical zoom, a clip gain envelope, multi-select. **Tauri shell + project folders + SQLite.**
-Gate: moving a clip never alters other tracks or source files (property-based tests). 10,000-step undo fuzz. 60 fps at 50 tracks × 3 min.
+## Phase 2: Professional timeline  ·  *status: web part implemented; desktop shell open*
+Planned scope: range selection inside clips (select very short sections), join, loop, region and loop markers, track groups, folders, colours, tempo/time-signature editing, snap to zero crossing, vertical zoom, a clip gain envelope, multi-select. **Tauri shell + project folders + SQLite.**
+
+Built: range selection across tracks (split, delete, copy, cut, paste, loop from a range), multi-select and group drag across tracks, locked-track protection, duplicate, join (contiguous pieces of one source only), clip fades and gain, loop region with gapless looped playback, named markers, tempo and time-signature editing with a bars:beats ruler, snap to grid and to zero crossings, vertical zoom, track colour and reordering, manifest v2 with v1 migration (TypeScript and Rust), demo session of synthesized stems, multi-file export as .zip.
+
+| Gate | Result |
+|---|---|
+| Moving a clip never alters other tracks or source files | ✅ unit tests (example-based; property-based fuzz still open) |
+| 10,000-step undo fuzz | ❌ open |
+| 60 fps at 50 tracks × 3 min | ❌ not measured |
+| Manifest v1 → v2 migration | ✅ TS + Rust tests, e2e |
+| Range edit, multi-select, fades, markers, loop | ✅ unit + `e2e/phase2.mjs` (14 checks) |
+
+**Not built yet:** track groups and folders, clip gain envelope (single gain only), time stretching, joining non-contiguous clips (needs a render), Tauri shell, project folders and SQLite (needs a Windows build host).
 
 ## Phase 3: Basic AI separation
 Python worker (local), Demucs-class 4-stem model, job queue with progress, cancel and GPU/CPU, stems land on new synchronised tracks, stem export.

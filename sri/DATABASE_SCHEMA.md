@@ -18,6 +18,7 @@ A global `library.db` holds the project list, the sample library and settings.
 ## Manifest (v1)
 See `core/src/lib.rs` and `desktop/src/core/types.ts`. They are kept identical by the contract test `core/fixtures/ts-manifest-v1.json`. Rules:
 - `manifestVersion` must be an integer. Readers refuse newer versions and run stepwise migrations `n → n+1` for older ones.
+- Version history: v1 (Phase 1); v2 adds clip `fadeIn`/`fadeOut` and project `loop` (ADR 0004).
 - All time values are integer frames at `sampleRate`.
 - Each clip must reference an existing asset, and `sourceOffset + length ≤ asset.frames`.
 

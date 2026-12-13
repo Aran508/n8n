@@ -7,7 +7,7 @@
 
 use serde::{Deserialize, Serialize};
 
-pub const MANIFEST_VERSION: u32 = 1;
+pub const MANIFEST_VERSION: u32 = 2;
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -32,6 +32,10 @@ pub struct Clip {
     pub source_offset: u64,
     pub length: u64,
     pub gain: f32,
+    /// Linear fade-in length in frames (manifest v2).
+    pub fade_in: u64,
+    /// Linear fade-out length in frames (manifest v2).
+    pub fade_out: u64,
     pub name: String,
 }
 
@@ -59,6 +63,14 @@ pub struct Marker {
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
+pub struct LoopRegion {
+    pub start: u64,
+    pub end: u64,
+    pub enabled: bool,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub struct Project {
     pub manifest_version: u32,
     pub id: String,
@@ -71,6 +83,8 @@ pub struct Project {
     pub assets: Vec<AssetRef>,
     pub tracks: Vec<Track>,
     pub markers: Vec<Marker>,
+    /// Loop region (manifest v2); `null` when none is defined.
+    pub r#loop: Option<LoopRegion>,
 }
 
 #[derive(Debug, PartialEq)]
@@ -92,15 +106,47 @@ impl std::error::Error for CoreError {}
 
 /// Parse and validate a manifest. Newer versions are refused, never guessed.
 pub fn parse_project(json: &str) -> Result<Project, CoreError> {
-    let v: serde_json::Value = serde_json::from_str(json).map_err(|e| CoreError::Json(e.to_string()))?;
+    let mut v: serde_json::Value = serde_json::from_str(json).map_err(|e| CoreError::Json(e.to_string()))?;
     let ver = v.get("manifestVersion").and_then(|x| x.as_u64()).ok_or_else(|| CoreError::Invalid("manifestVersion".into()))? as u32;
     if ver > MANIFEST_VERSION {
         return Err(CoreError::NewerVersion(ver));
     }
-    // Future: run migrations ver -> MANIFEST_VERSION here.
+    if ver < 1 {
+        return Err(CoreError::Invalid("manifestVersion".into()));
+    }
+    let mut cur = ver;
+    while cur < MANIFEST_VERSION {
+        migrate(&mut v, cur)?;
+        cur += 1;
+    }
     let p: Project = serde_json::from_value(v).map_err(|e| CoreError::Json(e.to_string()))?;
     validate(&p)?;
     Ok(p)
+}
+
+/// Upgrade a raw manifest from version `from` to `from + 1` (mirrors desktop/src/core/manifest.ts).
+fn migrate(v: &mut serde_json::Value, from: u32) -> Result<(), CoreError> {
+    match from {
+        1 => {
+            let obj = v.as_object_mut().ok_or_else(|| CoreError::Invalid("manifest".into()))?;
+            obj.insert("loop".into(), serde_json::Value::Null);
+            if let Some(tracks) = obj.get_mut("tracks").and_then(|t| t.as_array_mut()) {
+                for t in tracks {
+                    if let Some(clips) = t.get_mut("clips").and_then(|c| c.as_array_mut()) {
+                        for c in clips {
+                            if let Some(c) = c.as_object_mut() {
+                                c.insert("fadeIn".into(), 0.into());
+                                c.insert("fadeOut".into(), 0.into());
+                            }
+                        }
+                    }
+                }
+            }
+            obj.insert("manifestVersion".into(), 2.into());
+            Ok(())
+        }
+        n => Err(CoreError::Invalid(format!("no migration from v{n}"))),
+    }
 }
 
 pub fn serialize_project(p: &Project) -> String {
@@ -119,6 +165,9 @@ pub fn validate(p: &Project) -> Result<(), CoreError> {
             }
             if c.source_offset + c.length > a.frames {
                 return Err(CoreError::Invalid(format!("clip {} exceeds source", c.id)));
+            }
+            if c.fade_in + c.fade_out > c.length {
+                return Err(CoreError::Invalid(format!("clip {} fades longer than clip", c.id)));
             }
         }
     }
@@ -166,8 +215,9 @@ pub fn split_clip(p: &Project, clip_id: &str, at: u64, right_id: &str) -> Result
     }
     let left_len = at - c.start;
     let mut out = p.clone();
-    let left = Clip { length: left_len, ..c.clone() };
-    let right = Clip { id: right_id.into(), start: at, source_offset: c.source_offset + left_len, length: c.length - left_len, ..c.clone() };
+    let right_len = c.length - left_len;
+    let left = Clip { length: left_len, fade_in: c.fade_in.min(left_len), fade_out: 0, ..c.clone() };
+    let right = Clip { id: right_id.into(), start: at, source_offset: c.source_offset + left_len, length: right_len, fade_in: 0, fade_out: c.fade_out.min(right_len), ..c.clone() };
     out.tracks[ti].clips.splice(ci..=ci, [left, right]);
     Ok(out)
 }
@@ -182,10 +232,10 @@ mod tests {
 
     fn sample() -> Project {
         let asset = |id: &str, frames| AssetRef { id: id.into(), file_name: format!("{id}.wav"), sha256: "x".into(), format: "wav".into(), byte_length: 0, channels: 1, sample_rate: 48000, frames, imported_at: String::new() };
-        let clip = |id: &str, a: &str, start, len| Clip { id: id.into(), asset_id: a.into(), start, source_offset: 0, length: len, gain: 1.0, name: id.into() };
+        let clip = |id: &str, a: &str, start, len| Clip { id: id.into(), asset_id: a.into(), start, source_offset: 0, length: len, gain: 1.0, fade_in: 0, fade_out: 0, name: id.into() };
         let track = |id: &str, clips| Track { id: id.into(), name: id.into(), color: "#fff".into(), gain: 1.0, pan: 0.0, mute: false, solo: false, locked: false, clips };
         Project {
-            manifest_version: 1,
+            manifest_version: 2,
             id: "p".into(),
             name: "Test".into(),
             created_at: String::new(),
@@ -196,6 +246,7 @@ mod tests {
             assets: vec![asset("vox", 10000), asset("vln", 8000)],
             tracks: vec![track("t1", vec![clip("c1", "vox", 0, 10000)]), track("t2", vec![clip("c2", "vln", 1000, 8000)])],
             markers: vec![],
+            r#loop: None,
         }
     }
 
@@ -227,7 +278,7 @@ mod tests {
     fn manifest_round_trip_and_validation() {
         let p = sample();
         assert_eq!(parse_project(&serialize_project(&p)).unwrap(), p);
-        let newer = serialize_project(&p).replace("\"manifestVersion\": 1", "\"manifestVersion\": 9");
+        let newer = serialize_project(&p).replace("\"manifestVersion\": 2", "\"manifestVersion\": 9");
         assert_eq!(parse_project(&newer), Err(CoreError::NewerVersion(9)));
         let mut bad = p.clone();
         bad.tracks[0].clips[0].length = 20000;
@@ -235,11 +286,33 @@ mod tests {
         assert_eq!(project_length(&p), 10000);
     }
 
-    /// The TypeScript app's manifest must parse here (cross-language contract).
+    /// The TypeScript app's current manifest must parse and re-serialise identically.
     #[test]
-    fn parses_typescript_manifest_fixture() {
-        let json = include_str!("../fixtures/ts-manifest-v1.json");
+    fn parses_typescript_manifest_v2_fixture() {
+        let json = include_str!("../fixtures/ts-manifest-v2.json");
         let p = parse_project(json).unwrap();
         assert_eq!(p.tracks.len(), 2);
+        assert_eq!(p.r#loop, None);
+        // Same data after a Rust round trip (JSON number spelling like 1 vs 1.0 may differ).
+        assert_eq!(parse_project(&serialize_project(&p)).unwrap(), p);
+        assert_eq!(p.tracks[0].clips[1].source_offset, 48000);
+    }
+
+    /// Old (v1) files written by Phase 1 are migrated, exactly like the TS migration.
+    #[test]
+    fn migrates_v1_manifest() {
+        let p = parse_project(include_str!("../fixtures/ts-manifest-v1.json")).unwrap();
+        assert_eq!(p.manifest_version, 2);
+        assert!(p.tracks.iter().flat_map(|t| &t.clips).all(|c| c.fade_in == 0 && c.fade_out == 0));
+    }
+
+    #[test]
+    fn split_carries_fades() {
+        let mut p = sample();
+        p.tracks[0].clips[0].fade_in = 2000;
+        p.tracks[0].clips[0].fade_out = 2000;
+        let s = split_clip(&p, "c1", 1000, "r").unwrap();
+        let c = &s.tracks[0].clips;
+        assert_eq!((c[0].fade_in, c[0].fade_out, c[1].fade_in, c[1].fade_out), (1000, 0, 0, 2000));
     }
 }

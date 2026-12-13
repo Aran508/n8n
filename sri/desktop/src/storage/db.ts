@@ -1,11 +1,14 @@
 /**
- * Local storage (Phase 1): IndexedDB.
+ * Local storage (Phase 1–2): IndexedDB, with an in-memory fallback when the
+ * browser blocks storage (private windows, sandboxed frames). In fallback
+ * mode nothing persists across reloads and the UI says so.
  * - `projects`: project manifests (the same JSON as sri-project.json).
  * - `assets`: ORIGINAL imported bytes, stored unmodified, keyed by asset id.
  * - `exports`: export history (for the dashboard).
  * The native desktop build replaces this with the project folder + SQLite
  * described in DATABASE_SCHEMA.md; the interface below stays the same.
  */
+import { parseProject } from '../core/manifest';
 import type { Project } from '../core/types';
 
 const DB_NAME = 'sri';
@@ -33,57 +36,83 @@ export interface ExportRecord {
   createdAt: string;
 }
 
-let dbPromise: Promise<IDBDatabase> | undefined;
+type StoreName = 'projects' | 'assets' | 'exports';
 
-function open(): Promise<IDBDatabase> {
-  dbPromise ??= new Promise((resolve, reject) => {
-    const req = indexedDB.open(DB_NAME, DB_VERSION);
-    req.onupgradeneeded = () => {
-      const db = req.result;
-      if (!db.objectStoreNames.contains('projects')) db.createObjectStore('projects', { keyPath: 'id' });
-      if (!db.objectStoreNames.contains('assets')) db.createObjectStore('assets', { keyPath: 'id' });
-      if (!db.objectStoreNames.contains('exports')) {
-        const s = db.createObjectStore('exports', { keyPath: 'id' });
-        s.createIndex('createdAt', 'createdAt');
-      }
-    };
-    req.onsuccess = () => resolve(req.result);
-    req.onerror = () => reject(req.error);
+let dbPromise: Promise<IDBDatabase | null> | undefined;
+const memory: Record<StoreName, Map<string, unknown>> = { projects: new Map(), assets: new Map(), exports: new Map() };
+export const storageState = { persistent: true };
+
+function open(): Promise<IDBDatabase | null> {
+  dbPromise ??= new Promise<IDBDatabase | null>((resolve) => {
+    try {
+      const req = indexedDB.open(DB_NAME, DB_VERSION);
+      req.onupgradeneeded = () => {
+        const db = req.result;
+        if (!db.objectStoreNames.contains('projects')) db.createObjectStore('projects', { keyPath: 'id' });
+        if (!db.objectStoreNames.contains('assets')) db.createObjectStore('assets', { keyPath: 'id' });
+        if (!db.objectStoreNames.contains('exports')) db.createObjectStore('exports', { keyPath: 'id' }).createIndex('createdAt', 'createdAt');
+      };
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => resolve(null);
+      req.onblocked = () => resolve(null);
+    } catch {
+      resolve(null);
+    }
+  }).then((db) => {
+    if (!db) storageState.persistent = false;
+    return db;
   });
   return dbPromise;
 }
 
-function tx<T>(store: string, mode: IDBTransactionMode, fn: (s: IDBObjectStore) => IDBRequest<T>): Promise<T> {
-  return open().then(
-    (db) =>
-      new Promise<T>((resolve, reject) => {
-        const t = db.transaction(store, mode);
-        const r = fn(t.objectStore(store));
-        t.oncomplete = () => resolve(r.result);
-        t.onerror = () => reject(t.error);
-        t.onabort = () => reject(t.error ?? new Error('Transaction aborted'));
-      }),
-  );
+async function run<T>(store: StoreName, mode: IDBTransactionMode, idb: (s: IDBObjectStore) => IDBRequest<T>, mem: (m: Map<string, unknown>) => T): Promise<T> {
+  const db = await open();
+  if (!db) return mem(memory[store]);
+  return new Promise<T>((resolve, reject) => {
+    const t = db.transaction(store, mode);
+    const r = idb(t.objectStore(store));
+    t.oncomplete = () => resolve(r.result);
+    t.onerror = () => reject(t.error);
+    t.onabort = () => reject(t.error ?? new Error('Transaction aborted (storage full?)'));
+  });
+}
+
+const put = (store: StoreName, v: { id: string }) =>
+  run(store, 'readwrite', (s) => s.put(v), (m) => (m.set(v.id, v), v.id as IDBValidKey)).then(() => undefined);
+const get = <T>(store: StoreName, id: string) => run<T | undefined>(store, 'readonly', (s) => s.get(id), (m) => m.get(id) as T | undefined);
+const all = <T>(store: StoreName) => run<T[]>(store, 'readonly', (s) => s.getAll(), (m) => [...m.values()] as T[]);
+const del = (store: StoreName, id: string) => run(store, 'readwrite', (s) => s.delete(id), (m) => void m.delete(id)).then(() => undefined);
+
+/** Upgrade projects saved by older SRI versions (manifest migrations). */
+function upgrade(p: Project): Project {
+  return p.manifestVersion === undefined ? p : parseProject(JSON.stringify(p));
 }
 
 export const db = {
-  saveProject: (p: Project) => tx('projects', 'readwrite', (s) => s.put(p)).then(() => undefined),
-  getProject: (id: string) => tx<Project | undefined>('projects', 'readonly', (s) => s.get(id)),
+  ready: () => open().then(() => storageState.persistent),
+  saveProject: (p: Project) => put('projects', p),
+  getProject: async (id: string) => {
+    const p = await get<Project>('projects', id);
+    return p && upgrade(p);
+  },
   listProjects: async () => {
-    const all = await tx<Project[]>('projects', 'readonly', (s) => s.getAll());
-    return all.sort((a, b) => b.modifiedAt.localeCompare(a.modifiedAt));
+    const ps = (await all<Project>('projects')).flatMap((p) => {
+      try {
+        return [upgrade(p)];
+      } catch {
+        return [];
+      }
+    });
+    return ps.sort((a, b) => b.modifiedAt.localeCompare(a.modifiedAt));
   },
   deleteProject: async (p: Project) => {
-    await tx('projects', 'readwrite', (s) => s.delete(p.id));
+    await del('projects', p.id);
     // Remove assets no other project references.
     const others = (await db.listProjects()).flatMap((x) => x.assets.map((a) => a.id));
-    for (const a of p.assets) if (!others.includes(a.id)) await tx('assets', 'readwrite', (s) => s.delete(a.id));
+    for (const a of p.assets) if (!others.includes(a.id)) await del('assets', a.id);
   },
-  putAsset: (a: StoredAsset) => tx('assets', 'readwrite', (s) => s.put(a)).then(() => undefined),
-  getAsset: (id: string) => tx<StoredAsset | undefined>('assets', 'readonly', (s) => s.get(id)),
-  addExport: (e: ExportRecord) => tx('exports', 'readwrite', (s) => s.put(e)).then(() => undefined),
-  listExports: async () => {
-    const all = await tx<ExportRecord[]>('exports', 'readonly', (s) => s.getAll());
-    return all.sort((a, b) => b.createdAt.localeCompare(a.createdAt));
-  },
+  putAsset: (a: StoredAsset) => put('assets', a),
+  getAsset: (id: string) => get<StoredAsset>('assets', id),
+  addExport: (e: ExportRecord) => put('exports', e),
+  listExports: async () => (await all<ExportRecord>('exports')).sort((a, b) => b.createdAt.localeCompare(a.createdAt)),
 };

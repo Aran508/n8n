@@ -1,0 +1,98 @@
+{
+  "manifestVersion": 2,
+  "id": "prj_1",
+  "name": "Contract",
+  "createdAt": "2026-01-01T00:00:00.000Z",
+  "modifiedAt": "2026-01-01T00:00:00.000Z",
+  "sampleRate": 48000,
+  "tempo": 120,
+  "timeSignature": [
+    4,
+    4
+  ],
+  "assets": [
+    {
+      "id": "ast_vox",
+      "fileName": "ast_vox.wav",
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+      "format": "wav",
+      "byteLength": 192044,
+      "channels": 1,
+      "sampleRate": 48000,
+      "frames": 96000,
+      "importedAt": "2026-01-01T00:00:00.000Z"
+    },
+    {
+      "id": "ast_vln",
+      "fileName": "ast_vln.wav",
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+      "format": "wav",
+      "byteLength": 96044,
+      "channels": 1,
+      "sampleRate": 48000,
+      "frames": 48000,
+      "importedAt": "2026-01-01T00:00:00.000Z"
+    }
+  ],
+  "tracks": [
+    {
+      "id": "trk_2",
+      "name": "Vocals",
+      "color": "#ff6b5a",
+      "gain": 1,
+      "pan": 0,
+      "mute": false,
+      "solo": false,
+      "locked": false,
+      "clips": [
+        {
+          "id": "clp_3",
+          "assetId": "ast_vox",
+          "start": 0,
+          "sourceOffset": 0,
+          "length": 48000,
+          "gain": 1,
+          "fadeIn": 0,
+          "fadeOut": 0,
+          "name": "ast_vox"
+        },
+        {
+          "id": "clp_4",
+          "assetId": "ast_vox",
+          "start": 48000,
+          "sourceOffset": 48000,
+          "length": 48000,
+          "gain": 1,
+          "fadeIn": 0,
+          "fadeOut": 0,
+          "name": "ast_vox"
+        }
+      ]
+    },
+    {
+      "id": "trk_5",
+      "name": "Violin",
+      "color": "#f2a65a",
+      "gain": 1,
+      "pan": 0,
+      "mute": false,
+      "solo": false,
+      "locked": false,
+      "clips": [
+        {
+          "id": "clp_6",
+          "assetId": "ast_vln",
+          "start": 24000,
+          "sourceOffset": 0,
+          "length": 48000,
+          "gain": 1,
+          "fadeIn": 0,
+          "fadeOut": 0,
+          "name": "ast_vln"
+        }
+      ]
+    }
+  ],
+  "markers": [],
+  "loop": null
+}

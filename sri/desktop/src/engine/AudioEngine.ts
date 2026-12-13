@@ -1,7 +1,7 @@
 /**
  * Audio engine boundary. The UI talks only to this interface.
  *
- * Phase 1 ships `WebAudioDevEngine`, a development engine running in the
+ * Phase 1–2 ship `WebAudioDevEngine`, a development engine running in the
  * webview. It is NOT the production engine: the native C++/JUCE engine
  * (AUDIO_ENGINE_SPEC.md) will implement this same interface over Tauri IPC,
  * with device selection, ASIO/WASAPI, buffer-size control and a real-time-safe
@@ -9,7 +9,7 @@
  */
 import { audibleTracks, projectLength } from '../core/timeline';
 import { balanceGains, panGains, type DecodedAsset } from '../core/render';
-import type { Id, Project } from '../core/types';
+import type { Clip, Id, Project } from '../core/types';
 
 export interface AudioEngine {
   readonly name: string;
@@ -25,21 +25,34 @@ export interface AudioEngine {
   dispose(): void;
 }
 
+/** A contiguous stretch of timeline scheduled at a context time. */
+interface Segment {
+  ctxStart: number;
+  from: number;
+  to: number;
+}
+
+const LOOKAHEAD = 1.0; // seconds: schedule the next loop pass this early
+
 export class WebAudioDevEngine implements AudioEngine {
   readonly name = 'Web Audio development engine';
   private ctx: AudioContext;
   private project?: Project;
-  private assets = new Map<Id, DecodedAsset>();
   private buffers = new Map<Id, AudioBuffer>();
-  private sources: AudioBufferSourceNode[] = [];
+  private assetRefs = new Map<Id, DecodedAsset>();
+  private nodes: AudioScheduledSourceNode[] = [];
   private master: GainNode;
   private analysers: [AnalyserNode, AnalyserNode];
-  private startCtxTime = 0;
+  private segments: Segment[] = [];
   private startFrame = 0;
   private _playing = false;
+  private timer?: number;
   private onEnded?: () => void;
 
-  constructor(readonly sampleRate: number, onEnded?: () => void) {
+  constructor(
+    readonly sampleRate: number,
+    onEnded?: () => void,
+  ) {
     this.ctx = new AudioContext({ sampleRate, latencyHint: 'interactive' });
     this.master = this.ctx.createGain();
     const split = this.ctx.createChannelSplitter(2);
@@ -59,8 +72,8 @@ export class WebAudioDevEngine implements AudioEngine {
   load(project: Project, assets: Map<Id, DecodedAsset>): void {
     this.project = project;
     for (const [id, a] of assets) {
-      if (this.assets.get(id) === a && this.buffers.has(id)) continue;
-      this.assets.set(id, a);
+      if (this.assetRefs.get(id) === a && this.buffers.has(id)) continue;
+      this.assetRefs.set(id, a);
       const b = this.ctx.createBuffer(a.channels.length, a.channels[0].length, a.sampleRate);
       a.channels.forEach((ch, i) => b.copyToChannel(ch as Float32Array<ArrayBuffer>, i));
       this.buffers.set(id, b);
@@ -68,43 +81,93 @@ export class WebAudioDevEngine implements AudioEngine {
     if (this._playing) {
       // Re-schedule so edits during playback are heard immediately.
       const pos = this.position();
-      this.stopSources();
-      this.schedule(pos);
+      this.halt();
+      this.begin(pos);
     }
   }
 
   async play(fromFrame: number): Promise<void> {
     if (!this.project) return;
     await this.ctx.resume();
-    this.stopSources();
-    this.schedule(fromFrame);
-    this._playing = true;
+    this.halt();
+    this.begin(fromFrame);
   }
 
-  private schedule(fromFrame: number) {
+  private activeLoop() {
+    const l = this.project?.loop;
+    return l && l.enabled && l.end > l.start ? l : null;
+  }
+
+  private begin(fromFrame: number) {
+    this._playing = true;
+    this.startFrame = fromFrame;
+    const t0 = this.ctx.currentTime + 0.03;
+    const loop = this.activeLoop();
+    if (loop && fromFrame < loop.end) {
+      this.scheduleRange(fromFrame, loop.end, t0);
+      this.pump();
+    } else {
+      const end = projectLength(this.project!);
+      this.scheduleRange(fromFrame, Math.max(fromFrame, end), t0);
+      this.scheduleEnd(t0 + Math.max(0, end - fromFrame) / this.sampleRate);
+    }
+  }
+
+  /** Keep looping: schedule the next pass when the current one is about to end. */
+  private pump = () => {
+    if (!this._playing) return;
+    const loop = this.activeLoop();
+    const last = this.segments[this.segments.length - 1];
+    if (!loop || !last) return;
+    const lastEnd = last.ctxStart + (last.to - last.from) / this.sampleRate;
+    if (lastEnd - this.ctx.currentTime < LOOKAHEAD) this.scheduleRange(loop.start, loop.end, lastEnd);
+    // Drop finished segments, keep the list short.
+    this.segments = this.segments.filter((s) => s.ctxStart + (s.to - s.from) / this.sampleRate > this.ctx.currentTime - 1);
+    this.timer = window.setTimeout(this.pump, 200);
+  };
+
+  private scheduleEnd(at: number) {
+    const sentinel = this.ctx.createConstantSource();
+    sentinel.offset.value = 0;
+    sentinel.connect(this.master);
+    sentinel.onended = () => {
+      if (this._playing && this.nodes.includes(sentinel)) {
+        this.startFrame = this.position();
+        this._playing = false;
+        this.halt();
+        this.onEnded?.();
+      }
+    };
+    sentinel.start();
+    sentinel.stop(at);
+    this.nodes.push(sentinel);
+  }
+
+  /** Schedule timeline frames [from, to) to start sounding at context time `when`. */
+  private scheduleRange(from: number, to: number, when: number) {
     const p = this.project!;
     const sr = this.sampleRate;
-    const t0 = this.ctx.currentTime + 0.03;
-    this.startCtxTime = t0;
-    this.startFrame = fromFrame;
-    const end = projectLength(p);
+    this.segments.push({ ctxStart: when, from, to });
     for (const track of audibleTracks(p)) {
       const [pl, pr] = panGains(track.pan);
       const [bl, br] = balanceGains(track.pan);
       for (const clip of track.clips) {
         const buf = this.buffers.get(clip.assetId);
         if (!buf) continue;
-        const clipEnd = clip.start + clip.length;
-        if (clipEnd <= fromFrame) continue;
+        const cs = Math.max(clip.start, from);
+        const ce = Math.min(clip.start + clip.length, to);
+        if (ce <= cs) continue;
         const src = this.ctx.createBufferSource();
         src.buffer = buf;
         const gain = this.ctx.createGain();
-        gain.gain.value = track.gain * clip.gain;
+        const g = track.gain * clip.gain;
+        const at = when + (cs - from) / sr;
+        this.automateFades(gain.gain, clip, g, cs, ce, at);
+        const mono = buf.numberOfChannels === 1;
         const split = this.ctx.createChannelSplitter(2);
         const merge = this.ctx.createChannelMerger(2);
         const gl = this.ctx.createGain();
         const gr = this.ctx.createGain();
-        const mono = buf.numberOfChannels === 1;
         gl.gain.value = mono ? pl : bl;
         gr.gain.value = mono ? pr : br;
         src.connect(gain);
@@ -114,51 +177,63 @@ export class WebAudioDevEngine implements AudioEngine {
         gl.connect(merge, 0, 0);
         gr.connect(merge, 0, 1);
         merge.connect(this.master);
-        const skip = Math.max(0, fromFrame - clip.start);
-        const when = t0 + Math.max(0, clip.start - fromFrame) / sr;
-        src.start(when, (clip.sourceOffset + skip) / sr, (clip.length - skip) / sr);
-        this.sources.push(src);
+        src.start(at, (clip.sourceOffset + (cs - clip.start)) / sr, (ce - cs) / sr);
+        this.nodes.push(src);
       }
     }
-    // End-of-project detection.
-    const remaining = Math.max(0, end - fromFrame) / sr;
-    const sentinel = this.ctx.createBufferSource();
-    sentinel.buffer = this.ctx.createBuffer(1, 1, sr);
-    sentinel.connect(this.ctx.destination);
-    sentinel.onended = () => {
-      if (this._playing && this.sources.includes(sentinel)) {
-        this._playing = false;
-        this.stopSources();
-        this.onEnded?.();
-      }
-    };
-    sentinel.start(t0 + remaining);
-    this.sources.push(sentinel);
   }
 
-  private stopSources() {
-    const s = this.sources;
-    this.sources = [];
-    for (const n of s) {
-      n.onended = null;
+  /** Linear fades matching core/timeline.fadeGain, for the part [cs, ce) starting at ctx time `at`. */
+  private automateFades(param: AudioParam, c: Clip, g: number, cs: number, ce: number, at: number) {
+    const sr = this.sampleRate;
+    const fg = (f: number) => {
+      const i = f - c.start;
+      let v = 1;
+      if (c.fadeIn > 0 && i < c.fadeIn) v = i / c.fadeIn;
+      if (c.fadeOut > 0 && c.length - i <= c.fadeOut) v = Math.min(v, (c.length - i) / c.fadeOut);
+      return v * g;
+    };
+    const t = (f: number) => at + (f - cs) / sr;
+    param.setValueAtTime(fg(cs), at);
+    const inEnd = c.start + c.fadeIn;
+    const outStart = c.start + c.length - c.fadeOut;
+    if (c.fadeIn > 0 && cs < inEnd && inEnd <= ce) param.linearRampToValueAtTime(fg(inEnd), t(inEnd));
+    if (c.fadeOut > 0) {
+      if (outStart > cs && outStart < ce) param.setValueAtTime(fg(outStart), t(outStart));
+      if (ce > Math.max(cs, outStart)) param.linearRampToValueAtTime(fg(ce), t(ce));
+    }
+  }
+
+  private halt() {
+    window.clearTimeout(this.timer);
+    const n = this.nodes;
+    this.nodes = [];
+    this.segments = [];
+    for (const node of n) {
+      node.onended = null;
       try {
-        n.stop();
+        node.stop();
       } catch {
         /* not started */
       }
-      n.disconnect();
+      node.disconnect();
     }
   }
 
   stop(): void {
     this.startFrame = this.position();
     this._playing = false;
-    this.stopSources();
+    this.halt();
   }
 
   position(): number {
     if (!this._playing) return this.startFrame;
-    return Math.max(this.startFrame, this.startFrame + Math.round((this.ctx.currentTime - this.startCtxTime) * this.sampleRate));
+    const now = this.ctx.currentTime;
+    let pos = this.startFrame;
+    for (const s of this.segments) {
+      if (now >= s.ctxStart) pos = Math.min(s.to, s.from + Math.round((now - s.ctxStart) * this.sampleRate));
+    }
+    return pos;
   }
 
   seek(frame: number) {
@@ -176,7 +251,7 @@ export class WebAudioDevEngine implements AudioEngine {
   }
 
   dispose(): void {
-    this.stopSources();
+    this.halt();
     void this.ctx.close();
   }
 }

@@ -10,7 +10,7 @@ import { serializeProject } from './manifest';
 import { addAsset, addClipFromAsset, addTrack, createProject, splitClip } from './timeline';
 import type { Project } from './types';
 
-const FIXTURE = resolve(__dirname, '../../../core/fixtures/ts-manifest-v1.json');
+const FIXTURE = resolve(__dirname, '../../../core/fixtures/ts-manifest-v2.json');
 
 function deterministic(): Project {
   let p = createProject('Contract', 48000);

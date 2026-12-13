@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import type { WavBitDepth } from '../core/wav';
+import { hosted } from '../download';
 import { session, useSession } from '../state/session';
 
 export function ExportDialog({ onClose }: { onClose: () => void }) {
@@ -8,18 +9,19 @@ export function ExportDialog({ onClose }: { onClose: () => void }) {
   const [bitDepth, setBitDepth] = useState<WavBitDepth>(24);
   const [channels, setChannels] = useState<1 | 2>(2);
   const [mode, setMode] = useState<'mix' | 'stems'>('mix');
+  const [scope, setScope] = useState<'all' | 'loop' | 'range'>(s.range ? 'range' : 'all');
   const [busy, setBusy] = useState(false);
 
   return (
-    <div className="modal-bg" onMouseDown={onClose}>
+    <div className="modal-bg" onPointerDown={onClose}>
       <form
         className="modal wide"
-        onMouseDown={(e) => e.stopPropagation()}
+        onPointerDown={(e) => e.stopPropagation()}
         onSubmit={async (e) => {
           e.preventDefault();
           setBusy(true);
           try {
-            await session.exportWav({ bitDepth, channels, stems: mode === 'stems' });
+            await session.exportWav({ bitDepth, channels, stems: mode === 'stems', scope });
             onClose();
           } catch (err) {
             session.toast('error', `Export failed: ${(err as Error).message}`);
@@ -57,21 +59,29 @@ export function ExportDialog({ onClose }: { onClose: () => void }) {
               <option value={1}>Mono</option>
             </select>
           </label>
-          <label className="span2">
-            What to export
+          <label>
+            What
             <select value={mode} onChange={(e) => setMode(e.target.value as 'mix' | 'stems')}>
-              <option value="mix">Full mix (audible tracks, honours mute/solo)</option>
-              <option value="stems">Stems — one file per track, all aligned to 0:00</option>
+              <option value="mix">Full mix (honours mute/solo)</option>
+              <option value="stems">Stems: one file per track, aligned</option>
+            </select>
+          </label>
+          <label>
+            Time span
+            <select value={scope} onChange={(e) => setScope(e.target.value as 'all' | 'loop' | 'range')}>
+              <option value="all">Whole project</option>
+              {p.loop && <option value="loop">Loop region</option>}
+              {s.range && <option value="range">Selected range</option>}
             </select>
           </label>
         </div>
         <p className="hint">
-          Only options that work today are shown. MP3, FLAC, AAC/M4A, AIFF, OGG/Opus and other sample rates need the native FFmpeg + resampler pipeline (Phase 6 — see IMPORT_EXPORT_SPEC.md).
-          Clipping is reported, never hidden.
+          {hosted() ? 'In this hosted view, WAV files are delivered inside a .zip (uncompressed, audio unchanged). ' : mode === 'stems' ? 'Stems are bundled into one .zip. ' : ''}
+          Only options that work today are shown. MP3, FLAC, AAC/M4A, AIFF, OGG/Opus and other sample rates need the native FFmpeg + resampler pipeline (Phase 6). Clipping is reported, never hidden.
         </p>
         <div className="modal-actions">
-          <button type="button" className="btn ghost" onClick={() => session.exportManifest()}>
-            Save project manifest (.json)
+          <button type="button" className="btn ghost" onClick={() => void session.exportManifest()}>
+            Save project file (.json)
           </button>
           <span style={{ flex: 1 }} />
           <button type="button" className="btn ghost" onClick={onClose}>

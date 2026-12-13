@@ -61,11 +61,9 @@ await page.mouse.down();
 await page.mouse.move(box.x + 160, box.y + 50, { steps: 4 });
 await page.mouse.move(box.x + 220, box.y + 50, { steps: 4 });
 await page.mouse.up();
-const status1 = await page.locator('.statusbar').innerText();
+const status1 = await page.locator('.inspector').innerText();
 if (/start 00:02\.0/.test(status1)) ok('drag moved violin clip to ~2.0 s');
 else fail('drag did not move clip: ' + status1);
-const vocalStatus = await page.evaluate(() => 0);
-void vocalStatus;
 
 // Split the vocal clip at 3 s.
 const lane0 = page.locator('canvas.lane').nth(0);
@@ -75,8 +73,8 @@ await page.locator('canvas.ruler').click({ position: { x: 180, y: 10 } }); // pl
 await page.mouse.click(b0.x + 30, b0.y + 50); // reselect (ruler click keeps selection, but be explicit)
 await page.locator('canvas.ruler').click({ position: { x: 180, y: 10 } });
 await page.keyboard.press('s');
-const status2 = await page.locator('.statusbar').innerText();
-if (/start 00:03\.000/.test(status2) && /source offset 00:03\.000/.test(status2)) ok('split at playhead created right half at 3.000 s');
+const status2 = await page.locator('.inspector').innerText();
+if (/start 00:03\.000/.test(status2) && /source 00:03\.000/.test(status2)) ok('split at playhead created right half at 3.000 s');
 else fail('split failed: ' + status2);
 
 // Undo split, redo split.
