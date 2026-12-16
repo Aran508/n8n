@@ -10,6 +10,8 @@ npm test             # Vitest (unit + contract)
 npm run build        # tsc + vite build
 node e2e/smoke.mjs   # needs dev server running + Playwright
 cd sri/core && cargo test
+cd sri/ai && .venv/bin/python -m pytest   # AI worker (setup: see README)
+node e2e/phase3.mjs  # separation end to end, starts the worker
 ```
 
 ## Must follow

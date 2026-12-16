@@ -12,10 +12,16 @@
 | Soak | (Phase 6) | manual + scripted | 2 h playback with an AI job running, zero dropouts |
 | AI quality | (Phase 3+) | eval harness | SDR per stem, event F1, stored per model version |
 
-## Current results (Phase 1)
-- `npm test`: 17 tests pass (16 core + 1 contract).
-- `cargo test`: 5 tests pass.
-- `node e2e/smoke.mjs`: 11 checks pass, no console errors.
+## Current results (Phase 3)
+- `npm test`: 42 tests pass (core, Phase 2, Phase 3, contract).
+- `cargo test`: 9 tests pass (incl. the v3 contract fixture and v1/v2 migrations).
+- `cd ai && python -m pytest`: 13 tests pass. 12 use a stand-in model that returns the true stems, so the pipeline is tested exactly; 1 runs the real htdemucs model.
+- `node e2e/smoke.mjs`: 11 checks pass. `node e2e/phase2.mjs`: 14 checks pass. `node e2e/phase3.mjs`: 23 checks pass with the real worker and model. No console errors.
+
+## AI evaluation
+- `python -m sri_ai.evaluate --musdb <MUSDB18-HQ test dir>` writes `ai/reports/<model>-<version>-musdb18hq.json` (median SDR of 1 s frames per stem). This is the Phase 3 gate. It has not been run yet because the dataset is not in the build environment.
+- `--synthetic` runs on generated songs with known stems. This only proves the pipeline works; synthetic audio says little about real-music quality.
+- The quality label shown in the app is a reference-free estimate (stems re-adding to the mix, near-silent stems). It is never presented as SDR.
 
 ## Objective audio checks
 - 32-bit float WAV round trip is **bit-exact**.

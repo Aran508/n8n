@@ -40,7 +40,10 @@ desktop/src
 ├── state/       Session store (useSyncExternalStore): project, history, decoded audio, peaks, jobs
 └── pages/, components/   UI
 core/ (Rust)     sri-core: manifest types, validation, move/split; contract test vs TS fixture
+ai/ (Python)     sri_ai worker process: HTTP on 127.0.0.1 → job queue thread → Demucs (PyTorch, CPU or CUDA)
 ```
+
+**Phase 3 AI path.** `desktop/src/ai/client.ts` talks to the worker. `state/ai.ts` sends the exact region a clip plays as 32-bit float WAV, polls the job, then downloads the stems, checks their length and rate, stores them as new assets with a `derivation` record, and places them with the pure `core/separation.ts`. The worker is a separate OS process at lower priority, using half the CPU cores by default, so inference never runs on the UI or audio thread (ADR 0005).
 
 **Why a webview dev engine first?** It lets Phase 1 deliver real import, edit, playback and export through the same `AudioEngine` interface the native engine will implement. The renderer in `core/render.ts` is the reference mixdown. The native engine must match its output within float tolerance (TESTING_STRATEGY.md). The dev engine is labelled in the UI and is not a production component (ADR-0002).
 

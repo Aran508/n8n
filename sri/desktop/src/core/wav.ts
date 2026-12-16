@@ -15,6 +15,8 @@ export interface EncodeOptions {
   random?: () => number;
 }
 
+const LITTLE_ENDIAN = new Uint8Array(new Uint32Array([1]).buffer)[0] === 1;
+
 export function encodeWav(channels: Float32Array[], sampleRate: number, opts: EncodeOptions): ArrayBuffer {
   const nCh = channels.length;
   const frames = channels[0]?.length ?? 0;
@@ -43,6 +45,15 @@ export function encodeWav(channels: Float32Array[], sampleRate: number, opts: En
   const rnd = opts.random ?? Math.random;
   const dither = !isFloat && (opts.dither ?? opts.bitDepth === 16);
   let o = 44;
+  if (isFloat && LITTLE_ENDIAN) {
+    // Fast path: interleave straight into a typed view (WAV is little-endian, like every SRI target).
+    const out = new Float32Array(buf, 44, frames * nCh);
+    for (let c = 0; c < nCh; c++) {
+      const src = channels[c];
+      for (let f = 0, i = c; f < frames; f++, i += nCh) out[i] = src[f];
+    }
+    return buf;
+  }
   if (isFloat) {
     for (let f = 0; f < frames; f++)
       for (let c = 0; c < nCh; c++) {

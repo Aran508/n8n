@@ -17,6 +17,8 @@ const migrations: Record<number, Migration> = {
       clips: (t.clips as Record<string, unknown>[]).map((c) => ({ ...c, fadeIn: 0, fadeOut: 0 })),
     })),
   }),
+  // v2 -> v3: assets may carry an optional `derivation` (AI-separated stems). Nothing to change.
+  2: (raw) => ({ ...raw }),
 };
 
 export function parseProject(json: string): Project {
@@ -46,6 +48,18 @@ function validate(raw: Record<string, unknown>) {
   need(Array.isArray(raw.assets), 'assets');
   need(Array.isArray(raw.tracks), 'tracks');
   const assetIds = new Set((raw.assets as { id: string }[]).map((a) => a.id));
+  for (const a of raw.assets as Record<string, unknown>[]) {
+    need(typeof a.id === 'string', 'asset id');
+    const d = a.derivation as Record<string, unknown> | undefined;
+    if (d === undefined) continue;
+    need(typeof d === 'object' && d !== null && d.kind === 'separation', `asset ${String(a.id)} derivation kind`);
+    need(assetIds.has(d.sourceAssetId as string) && d.sourceAssetId !== a.id, `asset ${String(a.id)} derivation source`);
+    need(Number.isInteger(d.sourceOffset) && (d.sourceOffset as number) >= 0, `asset ${String(a.id)} derivation.sourceOffset`);
+    need(Number.isInteger(d.length) && (d.length as number) > 0, `asset ${String(a.id)} derivation.length`);
+    for (const k of ['stem', 'model', 'modelVersion', 'jobId', 'createdAt']) need(typeof d[k] === 'string', `asset ${String(a.id)} derivation.${k}`);
+    const q = d.quality as Record<string, unknown> | undefined;
+    need(q && ['good', 'fair', 'poor', 'silent'].includes(q.rating as string), `asset ${String(a.id)} derivation.quality`);
+  }
   for (const t of raw.tracks as { id: unknown; clips: unknown }[]) {
     need(typeof t.id === 'string' && Array.isArray(t.clips), 'track');
     for (const c of t.clips as Record<string, unknown>[]) {

@@ -1,3 +1,4 @@
+import { ratingLabel, STEM_LABELS, trackDerivation } from '../core/separation';
 import { useEffect, useRef, useState } from 'react';
 import { pickFiles } from '../App';
 import { ExportDialog } from '../components/ExportDialog';
@@ -353,6 +354,7 @@ function Inspector() {
           <input type="number" min={0} step={10} key={`fo${clip.fadeOut}`} defaultValue={Math.round((clip.fadeOut / sr) * 1000)} onBlur={(e) => upd({ fadeOut: (Number(e.target.value) / 1000) * sr })} />
           ms
         </label>
+        <ClipSource clipId={clip.id} assetId={clip.assetId} />
       </footer>
     );
   }
@@ -372,6 +374,31 @@ function Inspector() {
         Dev engine: Web Audio · native JUCE engine planned
       </span>
     </footer>
+  );
+}
+
+/** AI provenance of a clip, or the way to separate it. */
+function ClipSource({ clipId, assetId }: { clipId: string; assetId: string }) {
+  const p = session.state.project!;
+  const d = p.assets.find((a) => a.id === assetId)?.derivation;
+  if (d)
+    return (
+      <span className={`ai-badge rate-${d.quality.rating}`} title={`${d.model} ${d.modelVersion}. ${d.quality.note} This is an estimate, not a measurement.`}>
+        AI stem · {STEM_LABELS[d.stem] ?? d.stem} · {ratingLabel(d.quality.rating)}
+      </span>
+    );
+  return (
+    <button
+      className="btn small glass"
+      data-testid="separate-clip"
+      title="Split this clip into vocals, drums, bass and other with the local AI worker"
+      onClick={() => {
+        session.set({ aiSource: clipId });
+        session.go('ai');
+      }}
+    >
+      Separate stems…
+    </button>
   );
 }
 
@@ -410,10 +437,16 @@ function TrackHeader({ track, index, count, height }: { track: Track; index: num
   const db = track.gain > 0 ? 20 * Math.log10(track.gain) : -Infinity;
   const base = useRef<ReturnType<typeof tl.createProject> | null>(null);
   const compact = height < 76;
+  const derived = trackDerivation(session.state.project!, track);
   return (
     <div className="track-head" style={{ height, borderLeftColor: track.color }}>
       <div className="th-row">
         <input type="color" className="th-color" value={track.color} title="Track colour" onChange={(e) => upd({ color: e.target.value }, true)} onBlur={() => upd({ color: track.color })} />
+        {derived && (
+          <span className={`ai-badge th-ai rate-${derived.quality.rating}`} data-testid="stem-badge" title={`Separated by ${derived.model} ${derived.modelVersion}. Quality estimate: ${ratingLabel(derived.quality.rating)}. ${derived.quality.note}`}>
+            AI
+          </span>
+        )}
         <input className="th-name" defaultValue={track.name} key={track.id + track.name} onBlur={(e) => e.target.value !== track.name && upd({ name: e.target.value || track.name })} aria-label="Track name" />
         <button className={`ms ${track.mute ? 'on mute' : ''}`} title="Mute" onClick={() => upd({ mute: !track.mute })}>
           M

@@ -2,9 +2,9 @@
 
 SRI is a music production environment (DAW) that adds AI music deconstruction: import a song, find its instruments, separate its layers, rearrange them on independent tracks, mix, and export.
 
-> **Status: Phase 1 (Foundation): working, with known limits.** AI features (separation, instrument recognition) are **planned** and the app labels them that way. See [DEVELOPMENT_ROADMAP.md](DEVELOPMENT_ROADMAP.md).
+> **Status: Phases 1–2 working; Phase 3 (AI stem separation) working as an experimental feature.** Separation runs on your own computer with Demucs v4. Its quality has not yet been measured on the MUSDB18-HQ benchmark, so it is labelled *Beta*. Instrument recognition and later features are **planned**, and the app labels them that way. See [DEVELOPMENT_ROADMAP.md](DEVELOPMENT_ROADMAP.md).
 
-## What works today (Phase 1)
+## What works today
 
 | Capability | State | Notes |
 |---|---|---|
@@ -17,7 +17,9 @@ SRI is a music production environment (DAW) that adds AI music deconstruction: i
 | Export WAV 16-bit (TPDF dither) / 24-bit / 32-bit float, mono/stereo, full mix or aligned stems | ✅ | Clipping is reported, not hidden |
 | MP3/FLAC/AAC/OGG/AIFF export, other export sample rates | ⏳ Phase 6 | Needs the FFmpeg + resampler pipeline. Not offered in the UI |
 | AIFF / WMA / MIDI import | ⏳ | Native FFmpeg decoder (AIFF/WMA), MIDI importer (Phase 6) |
-| Stem separation, instrument recognition, sample library, mixer FX | ⏳ Phases 3–6 | Shown as *Planned* |
+| Range editing, multi-select, join, fades, loop, markers, tempo grid (Phase 2) | ✅ | See the shortcuts below |
+| AI stem separation: vocals, drums, bass, other, instrumental (Phase 3) | 🧪 Beta | Local Python worker + Demucs v4 (`htdemucs`), background jobs with progress and cancel, stems on synchronised tracks with provenance and a quality estimate. Needs the worker running (see below) |
+| Instrument recognition, single-instrument separation, sample library, mixer FX | ⏳ Phases 4–6 | Shown as *Planned* |
 
 ## Repository layout
 
@@ -31,6 +33,10 @@ sri/
 │   ├── src/pages/      Home (dashboard), Projects, Arrangement Studio, Settings, Planned
 │   ├── public/art/     Robot crew artwork (generated with Canva)
 │   └── e2e/            Playwright smoke test + fixtures
+├── ai/                 Python AI worker (FastAPI + PyTorch + Demucs), runs locally on 127.0.0.1
+│   ├── sri_ai/         models (registry/router), separate, jobs, server, evaluate, synth
+│   ├── tests/          pytest (fast tests use a stand-in model; one test runs the real model)
+│   └── reports/        evaluation reports per model version
 ├── core/               Rust crate `sri-core`: shared manifest + timeline ops (desktop + Android)
 └── docs/adr/           Architecture decision records
 ```
@@ -57,6 +63,25 @@ cd sri/desktop
 npm run dev &                       # keep running
 node e2e/smoke.mjs                  # imports, edits, exports, reloads, plays
 ```
+
+### AI worker (stem separation)
+
+Requirements: Python 3.10+. About 1 GB of disk for CPU PyTorch, plus 80 MB for the model on first use.
+
+```bash
+cd sri/ai
+python -m venv .venv
+.venv\Scripts\activate                      # macOS/Linux: source .venv/bin/activate
+pip install torch torchaudio --index-url https://download.pytorch.org/whl/cpu
+pip install -r requirements-dev.txt
+pip install demucs==4.1.0 --no-deps
+python -m sri_ai.server                     # http://127.0.0.1:8765, audio never leaves this computer
+python -m pytest                            # worker tests
+```
+
+With an NVIDIA GPU, install the CUDA build of PyTorch instead; the worker uses the GPU automatically. In the app, open **AI Tools** (or select a clip and press **Separate stems…**). End-to-end test: `node e2e/phase3.mjs` (starts the worker itself).
+
+The hosted web preview cannot reach a worker on your computer, so separation only works when you run the app yourself.
 
 Use Chrome or Edge (Chromium) for development: they decode MP3, FLAC, OGG and AAC. Tauri on Windows uses WebView2, which is Chromium too.
 

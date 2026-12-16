@@ -1,0 +1,109 @@
+{
+  "model": "htdemucs",
+  "model_version": "4.0 \u00b7 955717e8",
+  "dataset": "synthetic (sri_ai.synth, 3 x 20 s) \u2014 proxy only, not a quality claim",
+  "metric": "SDR (dB), plain, median of 1 s frames",
+  "device": {
+    "device": "cpu",
+    "gpu": null,
+    "torch": "2.15.0+cpu",
+    "threads": 4,
+    "cpu_count": 4
+  },
+  "summary": {
+    "median_sdr_by_stem": {
+      "drums": 15.09,
+      "bass": 6.0,
+      "other": -3.84,
+      "vocals": 0.0
+    },
+    "realtime_factor": 0.398
+  },
+  "tracks": [
+    {
+      "track": "synthetic-1",
+      "seconds": 20.0,
+      "elapsed": 7.9,
+      "stems": {
+        "drums": {
+          "sdr": 12.83,
+          "sdr_median_1s": 12.78,
+          "rating": "good"
+        },
+        "bass": {
+          "sdr": 3.56,
+          "sdr_median_1s": 5.1,
+          "rating": "good"
+        },
+        "other": {
+          "sdr": -5.39,
+          "sdr_median_1s": -4.41,
+          "rating": "good"
+        },
+        "vocals": {
+          "sdr": 0.0,
+          "sdr_median_1s": 0.0,
+          "rating": "silent"
+        }
+      },
+      "reconstruction_residual_db": -30.74
+    },
+    {
+      "track": "synthetic-2",
+      "seconds": 20.0,
+      "elapsed": 7.6,
+      "stems": {
+        "drums": {
+          "sdr": 15.65,
+          "sdr_median_1s": 15.71,
+          "rating": "good"
+        },
+        "bass": {
+          "sdr": 6.21,
+          "sdr_median_1s": 6.0,
+          "rating": "good"
+        },
+        "other": {
+          "sdr": -5.17,
+          "sdr_median_1s": -3.84,
+          "rating": "good"
+        },
+        "vocals": {
+          "sdr": 0.0,
+          "sdr_median_1s": 0.0,
+          "rating": "silent"
+        }
+      },
+      "reconstruction_residual_db": -31.15
+    },
+    {
+      "track": "synthetic-3",
+      "seconds": 20.0,
+      "elapsed": 8.35,
+      "stems": {
+        "drums": {
+          "sdr": 15.04,
+          "sdr_median_1s": 15.09,
+          "rating": "good"
+        },
+        "bass": {
+          "sdr": 6.17,
+          "sdr_median_1s": 6.19,
+          "rating": "good"
+        },
+        "other": {
+          "sdr": -4.39,
+          "sdr_median_1s": -0.65,
+          "rating": "good"
+        },
+        "vocals": {
+          "sdr": 0.0,
+          "sdr_median_1s": 0.0,
+          "rating": "silent"
+        }
+      },
+      "reconstruction_residual_db": -30.49
+    }
+  ],
+  "created": "2026-12-16T13:15:36Z"
+}

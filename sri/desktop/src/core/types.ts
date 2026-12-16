@@ -1,5 +1,5 @@
 /**
- * SRI project model — manifest version 2 (v1 files are migrated on load).
+ * SRI project model — manifest version 3 (v1 and v2 files are migrated on load).
  * Mirrors sri/core (Rust) `ProjectManifest`. Any change here must be made in
  * both places and in IMPORT_EXPORT_SPEC.md / DATABASE_SCHEMA.md.
  *
@@ -7,7 +7,7 @@
  * seconds, so edits are exact and reproducible across platforms.
  */
 
-export const MANIFEST_VERSION = 2;
+export const MANIFEST_VERSION = 3;
 
 export type Id = string;
 
@@ -26,6 +26,38 @@ export interface AssetRef {
   /** Length of the working representation in frames. */
   frames: number;
   importedAt: string;
+  /** Set when this asset was produced by SRI from another asset (manifest v3). */
+  derivation?: Derivation;
+}
+
+export type QualityRating = 'good' | 'fair' | 'poor' | 'silent';
+
+/**
+ * Provenance of a generated asset, e.g. an AI-separated stem. Keeps the link to
+ * the original recording and the exact region that was processed.
+ */
+export interface Derivation {
+  kind: 'separation';
+  /** The asset that was processed. Its bytes are never modified. */
+  sourceAssetId: Id;
+  /** Region of the source asset that was processed (frames). */
+  sourceOffset: number;
+  length: number;
+  /** Stem name as produced by the model (vocals, drums, bass, other, instrumental). */
+  stem: string;
+  model: string;
+  modelVersion: string;
+  /** Worker job id, for support and logs. */
+  jobId: string;
+  /** Reference-free quality proxy from the worker. Not an SDR measurement. */
+  quality: {
+    rating: QualityRating;
+    note: string;
+    shareDb: number;
+    rmsDbfs: number;
+    residualDb: number | null;
+  };
+  createdAt: string;
 }
 
 export type AudioFormat =

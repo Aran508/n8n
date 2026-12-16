@@ -1,3 +1,4 @@
+import { MANIFEST_VERSION } from './types';
 import { execFileSync } from 'node:child_process';
 import { mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -196,7 +197,7 @@ describe('manifest migration', () => {
       tracks: [{ id: 't', name: 't', color: '#fff', gain: 1, pan: 0, mute: false, solo: false, locked: false, clips: [{ id: 'c', assetId: 'a', start: 0, sourceOffset: 0, length: 100, gain: 1, name: 'c' }] }],
     };
     const p = parseProject(JSON.stringify(v1));
-    expect(p.manifestVersion).toBe(2);
+    expect(p.manifestVersion).toBe(MANIFEST_VERSION);
     expect(p.loop).toBeNull();
     expect(p.tracks[0].clips[0].fadeIn).toBe(0);
   });

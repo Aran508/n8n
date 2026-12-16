@@ -7,7 +7,7 @@
 
 use serde::{Deserialize, Serialize};
 
-pub const MANIFEST_VERSION: u32 = 2;
+pub const MANIFEST_VERSION: u32 = 3;
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -21,6 +21,34 @@ pub struct AssetRef {
     pub sample_rate: u32,
     pub frames: u64,
     pub imported_at: String,
+    /// Provenance of generated audio such as AI-separated stems (manifest v3).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub derivation: Option<Derivation>,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Derivation {
+    pub kind: String,
+    pub source_asset_id: String,
+    pub source_offset: u64,
+    pub length: u64,
+    pub stem: String,
+    pub model: String,
+    pub model_version: String,
+    pub job_id: String,
+    pub quality: Quality,
+    pub created_at: String,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Quality {
+    pub rating: String,
+    pub note: String,
+    pub share_db: f64,
+    pub rms_dbfs: f64,
+    pub residual_db: Option<f64>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -145,6 +173,12 @@ fn migrate(v: &mut serde_json::Value, from: u32) -> Result<(), CoreError> {
             obj.insert("manifestVersion".into(), 2.into());
             Ok(())
         }
+        // v2 -> v3: assets may carry an optional `derivation`. Nothing to change.
+        2 => {
+            let obj = v.as_object_mut().ok_or_else(|| CoreError::Invalid("manifest".into()))?;
+            obj.insert("manifestVersion".into(), 3.into());
+            Ok(())
+        }
         n => Err(CoreError::Invalid(format!("no migration from v{n}"))),
     }
 }
@@ -156,6 +190,16 @@ pub fn serialize_project(p: &Project) -> String {
 pub fn validate(p: &Project) -> Result<(), CoreError> {
     if p.sample_rate == 0 {
         return Err(CoreError::Invalid("sampleRate".into()));
+    }
+    for a in &p.assets {
+        if let Some(d) = &a.derivation {
+            if d.kind != "separation" || d.length == 0 || d.source_asset_id == a.id || !p.assets.iter().any(|x| x.id == d.source_asset_id) {
+                return Err(CoreError::Invalid(format!("asset {} derivation", a.id)));
+            }
+            if !["good", "fair", "poor", "silent"].contains(&d.quality.rating.as_str()) {
+                return Err(CoreError::Invalid(format!("asset {} derivation.quality", a.id)));
+            }
+        }
     }
     for t in &p.tracks {
         for c in &t.clips {
@@ -231,11 +275,11 @@ mod tests {
     use super::*;
 
     fn sample() -> Project {
-        let asset = |id: &str, frames| AssetRef { id: id.into(), file_name: format!("{id}.wav"), sha256: "x".into(), format: "wav".into(), byte_length: 0, channels: 1, sample_rate: 48000, frames, imported_at: String::new() };
+        let asset = |id: &str, frames| AssetRef { id: id.into(), file_name: format!("{id}.wav"), sha256: "x".into(), format: "wav".into(), byte_length: 0, channels: 1, sample_rate: 48000, frames, imported_at: String::new(), derivation: None };
         let clip = |id: &str, a: &str, start, len| Clip { id: id.into(), asset_id: a.into(), start, source_offset: 0, length: len, gain: 1.0, fade_in: 0, fade_out: 0, name: id.into() };
         let track = |id: &str, clips| Track { id: id.into(), name: id.into(), color: "#fff".into(), gain: 1.0, pan: 0.0, mute: false, solo: false, locked: false, clips };
         Project {
-            manifest_version: 2,
+            manifest_version: MANIFEST_VERSION,
             id: "p".into(),
             name: "Test".into(),
             created_at: String::new(),
@@ -278,7 +322,7 @@ mod tests {
     fn manifest_round_trip_and_validation() {
         let p = sample();
         assert_eq!(parse_project(&serialize_project(&p)).unwrap(), p);
-        let newer = serialize_project(&p).replace("\"manifestVersion\": 2", "\"manifestVersion\": 9");
+        let newer = serialize_project(&p).replace("\"manifestVersion\": 3", "\"manifestVersion\": 9");
         assert_eq!(parse_project(&newer), Err(CoreError::NewerVersion(9)));
         let mut bad = p.clone();
         bad.tracks[0].clips[0].length = 20000;
@@ -288,21 +332,44 @@ mod tests {
 
     /// The TypeScript app's current manifest must parse and re-serialise identically.
     #[test]
-    fn parses_typescript_manifest_v2_fixture() {
-        let json = include_str!("../fixtures/ts-manifest-v2.json");
+    fn parses_typescript_manifest_v3_fixture() {
+        let json = include_str!("../fixtures/ts-manifest-v3.json");
         let p = parse_project(json).unwrap();
-        assert_eq!(p.tracks.len(), 2);
+        assert_eq!(p.tracks.len(), 3);
         assert_eq!(p.r#loop, None);
         // Same data after a Rust round trip (JSON number spelling like 1 vs 1.0 may differ).
         assert_eq!(parse_project(&serialize_project(&p)).unwrap(), p);
         assert_eq!(p.tracks[0].clips[1].source_offset, 48000);
+        assert!(p.tracks[0].mute, "source track is muted after separation");
+        let d = p.assets.iter().find_map(|a| a.derivation.as_ref()).expect("derived stem");
+        assert_eq!((d.stem.as_str(), d.source_asset_id.as_str(), d.length), ("vocals", "ast_vox", 48000));
+        assert_eq!(d.quality.residual_db, Some(-28.5));
+    }
+
+    /// Phase 2 (v2) files are migrated to v3 unchanged.
+    #[test]
+    fn migrates_v2_manifest() {
+        let p = parse_project(include_str!("../fixtures/ts-manifest-v2.json")).unwrap();
+        assert_eq!(p.manifest_version, 3);
+        assert!(p.assets.iter().all(|a| a.derivation.is_none()));
+    }
+
+    #[test]
+    fn rejects_derivation_with_unknown_source() {
+        let mut v: serde_json::Value = serde_json::from_str(include_str!("../fixtures/ts-manifest-v3.json")).unwrap();
+        for a in v["assets"].as_array_mut().unwrap() {
+            if a.get("derivation").is_some() {
+                a["derivation"]["sourceAssetId"] = "nope".into();
+            }
+        }
+        assert!(parse_project(&v.to_string()).is_err());
     }
 
     /// Old (v1) files written by Phase 1 are migrated, exactly like the TS migration.
     #[test]
     fn migrates_v1_manifest() {
         let p = parse_project(include_str!("../fixtures/ts-manifest-v1.json")).unwrap();
-        assert_eq!(p.manifest_version, 2);
+        assert_eq!(p.manifest_version, 3);
         assert!(p.tracks.iter().flat_map(|t| &t.clips).all(|c| c.fade_in == 0 && c.fade_out == 0));
     }
 

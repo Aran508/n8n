@@ -48,7 +48,7 @@ The UI offers only combinations the encoder supports (for example, MP3 never sho
 Rate conversion uses the high-quality resampler. Dither applies when reducing word length, with noise shaping as an option.
 
 ### Stem metadata
-Every stem export writes `stems.json` with the source song hash, model version, target, quality score and notes. Example: "AI-separated; may contain bleed from piano".
+Implemented (Phase 3): when exported stems contain AI-separated audio, the bundle includes `SEPARATION-NOTES.txt`: per track, the stem, the model and version, the source file and the exact source region, the quality estimate and its note, plus the limits of separation and the rights notice. Planned: a machine-readable `stems.json` alongside it, with the source hash.
 
 ## Copyright
 Exports of material derived from imported songs carry a notice in the export dialog: extracting audio does not grant rights to reuse it. Sample licence status is copied into export metadata.

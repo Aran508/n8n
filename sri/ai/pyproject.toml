@@ -1,0 +1,9 @@
+[project]
+name = "sri-ai"
+version = "0.3.0"
+description = "SRI local AI worker (source separation)"
+requires-python = ">=3.10"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["model: runs the real htdemucs model (downloads ~80 MB the first time)"]

@@ -4,6 +4,7 @@ import { CREW, PLANNED_PAGES } from './features';
 import { IAI, IAnalysis, IFolder, IHome, IMixer, IPlus, ISamples, ISettings, IStudio, IX } from './components/Icons';
 import { Home } from './pages/Home';
 import { Planned } from './pages/Planned';
+import { AiTools } from './pages/AiTools';
 import { Projects } from './pages/Projects';
 import { Settings } from './pages/Settings';
 import { Studio } from './pages/Studio';
@@ -101,6 +102,7 @@ export function App() {
           {s.page === 'projects' && <Projects onNew={() => setNewOpen(true)} />}
           {s.page === 'studio' && <Studio onNew={() => setNewOpen(true)} />}
           {s.page === 'settings' && <Settings />}
+          {s.page === 'ai' && <AiTools />}
           {PLANNED_PAGES[s.page] && <Planned page={s.page} />}
         </main>
 
@@ -188,10 +190,11 @@ export function App() {
 
 function CrewAvatar({ c }: { c: (typeof CREW)[number] }) {
   return (
-    <button className="crew-av" onClick={() => session.go(c.page)} title={`${c.name} — ${c.role}\n${c.status === 'available' ? 'Available now' : `Planned · Phase ${c.phase}`}`}>
+    <button className="crew-av" onClick={() => session.go(c.page)} title={`${c.name} — ${c.role}\n${c.status === 'available' ? 'Available now' : c.status === 'experimental' ? `Experimental · Phase ${c.phase}` : `Planned · Phase ${c.phase}`}`}>
       <img src={c.avatar} alt={c.name} />
       <i className={`status st-${c.status}`} />
       {c.status === 'available' && <span className="tag">Live</span>}
+      {c.status === 'experimental' && <span className="tag exp">Beta</span>}
     </button>
   );
 }

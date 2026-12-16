@@ -20,7 +20,7 @@ export interface CrewMember {
 export const CREW: CrewMember[] = [
   { id: 'wave', name: 'Wavey', role: 'Import, waveform & editing', avatar: 'art/avatar-1.jpg', status: 'available', phase: 1, page: 'studio' },
   { id: 'export', name: 'Bitrate', role: 'WAV & stem export', avatar: 'art/avatar-8.jpg', status: 'available', phase: 1, page: 'studio' },
-  { id: 'split', name: 'Splitter', role: 'Vocal / drums / bass / other separation', avatar: 'art/avatar-7.jpg', status: 'planned', phase: 3, page: 'ai' },
+  { id: 'split', name: 'Splitter', role: 'Vocal / drums / bass / other separation', avatar: 'art/avatar-7.jpg', status: 'experimental', phase: 3, page: 'ai' },
   { id: 'ident', name: 'Strings', role: 'Instrument recognition & timing', avatar: 'art/avatar-3.jpg', status: 'planned', phase: 4, page: 'analysis' },
   { id: 'brass', name: 'Brassica', role: 'Instrument-conditioned extraction', avatar: 'art/avatar-2.jpg', status: 'planned', phase: 5, page: 'ai' },
   { id: 'mix', name: 'Fader', role: 'Mixer, EQ, dynamics, FX', avatar: 'art/avatar-4.jpg', status: 'planned', phase: 6, page: 'mixer' },
@@ -51,16 +51,5 @@ export const PLANNED_PAGES: Partial<Record<Page, { title: string; phase: number;
     phase: 5,
     summary: 'Extract any selection as a tagged sample that keeps a reference to its source and original position.',
     bullets: ['Name, instrument, tags, tempo/key where detected', 'Copyright / licence status recorded per sample', 'Original audio is never modified'],
-  },
-  ai: {
-    title: 'AI Tools',
-    phase: 3,
-    summary: 'Local, open-source source separation (Demucs / BS-RoFormer candidates) via a background Python worker.',
-    bullets: [
-      'Phase 3: vocals, drums, bass, other — CPU fallback, optional NVIDIA GPU',
-      'Phase 5: instrument-conditioned separation with model routing',
-      'Results appear only after a real model has processed the audio, with quality notes',
-      'Nothing is uploaded without explicit consent',
-    ],
   },
 };

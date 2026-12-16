@@ -15,10 +15,11 @@ MySong.sri/
 A global `library.db` holds the project list, the sample library and settings.
 *Phase 1 (webview) uses IndexedDB stores `projects`, `assets` and `exports` with the same manifest JSON.*
 
-## Manifest (v1)
-See `core/src/lib.rs` and `desktop/src/core/types.ts`. They are kept identical by the contract test `core/fixtures/ts-manifest-v1.json`. Rules:
+## Manifest (v3)
+See `core/src/lib.rs` and `desktop/src/core/types.ts`. They are kept identical by the contract test `core/fixtures/ts-manifest-v3.json` (older fixtures test the migrations). Rules:
 - `manifestVersion` must be an integer. Readers refuse newer versions and run stepwise migrations `n → n+1` for older ones.
-- Version history: v1 (Phase 1); v2 adds clip `fadeIn`/`fadeOut` and project `loop` (ADR 0004).
+- Version history: v1 (Phase 1); v2 adds clip `fadeIn`/`fadeOut` and project `loop` (ADR 0004); v3 adds the optional asset `derivation` (ADR 0005).
+- `derivation` (generated audio such as AI stems): `kind`, `sourceAssetId` (must exist, must not be itself), `sourceOffset`/`length` in source frames, `stem`, `model`, `modelVersion`, `jobId`, `quality {rating good|fair|poor|silent, note, shareDb, rmsDbfs, residualDb}`, `createdAt`. It maps to the `separated_stems` table in the SQLite schema.
 - All time values are integer frames at `sampleRate`.
 - Each clip must reference an existing asset, and `sourceOffset + length ≤ asset.frames`.
 

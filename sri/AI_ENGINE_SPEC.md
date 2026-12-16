@@ -9,6 +9,21 @@
 
 Detection does not imply separation. The UI says so wherever both appear: "Violin detected · no dedicated separation model, so the extracted audio may contain other instruments."
 
+## Implemented in Phase 3 (experimental)
+| Piece | Where | Notes |
+|---|---|---|
+| Worker process | `ai/sri_ai/server.py` | `python -m sri_ai.server`, 127.0.0.1:8765. Endpoints: `GET /v1/health`, `GET /v1/models`, `POST /v1/jobs?stems=…` (body: WAV), `GET /v1/jobs/{id}`, `POST /v1/jobs/{id}/cancel`, `GET /v1/jobs/{id}/stems/{name}`, `DELETE /v1/jobs/{id}` |
+| Registry + router | `ai/sri_ai/models.py` | htdemucs (drums, bass, other, vocals) plus derived *instrumental* = drums + bass + other. Unknown targets are refused with a message |
+| Pipeline | `ai/sri_ai/separate.py` | any rate and channel count in, converted with a Kaiser-windowed sinc resampler to 44.1 kHz stereo and back. Outputs are NaN-checked and exactly the input length |
+| Job queue | `ai/sri_ai/jobs.py` | one inference at a time on a dedicated thread. States queued, running, succeeded, failed, cancelled. Progress counts finished model segments. Cancel is checked at every segment |
+| Quality estimate | `separate.assess` | per stem: level, share of the mix, near-silent flag, and the reconstruction residual of all stems. A coarse rating (good, fair, poor, silent) labelled as an estimate |
+| Evaluation | `ai/sri_ai/evaluate.py` | plain SDR, median of 1 s frames, on MUSDB18-HQ (`--musdb`) or synthetic songs (`--synthetic`). Reports go in `ai/reports/` |
+| App side | `desktop/src/ai/client.ts`, `state/ai.ts`, `core/separation.ts`, `pages/AiTools.tsx` | see ARCHITECTURE.md |
+
+Transport deviation: until the Tauri shell exists, audio travels in the HTTP body instead of as file paths (ADR 0005).
+
+Known result: on synthetic songs htdemucs separates drums (about 15 dB SDR) and bass (about 6 dB), but does not treat a formant-synthesised voice as singing. Vocal quality must be judged on real recordings (MUSDB18-HQ); that gate is still open.
+
 ## Process architecture
 - A separate **Python worker** process (PyTorch for development, ONNX Runtime for shipping). It talks to the Rust host over localhost (FastAPI, bound to 127.0.0.1 with a random port and token) or stdio JSON-RPC.
 - **Job queue** (`ai_jobs` table): queued → running → succeeded/failed/cancelled. Progress is reported per chunk. Cancellation is cooperative, between chunks. A crashed worker is restarted, and the job is marked failed with its log.

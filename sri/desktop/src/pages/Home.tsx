@@ -72,10 +72,10 @@ export function Home({ onNew }: { onNew: () => void }) {
         <section className="hero">
           <div className="hero-copy">
             <span className="pill">
-              <i className="dot live" /> Phase 2 · Professional timeline
+              <i className="dot live" /> Phase 3 · AI stem separation (beta)
             </span>
             <h2>SRI Studio</h2>
-            <p>Import a song or open the demo, select any slice of time, then cut, fade, loop and rearrange clips on independent tracks. Export studio-quality WAV. Every edit is non-destructive.</p>
+            <p>Import a song, split it into vocals, drums, bass and other with a local AI model, then cut, loop and rearrange the parts on their own tracks. Every edit is non-destructive.</p>
             <div className="hero-actions">
               <button className="btn primary" onClick={pickFiles}>
                 <IUpload /> Import audio
@@ -176,10 +176,10 @@ export function Home({ onNew }: { onNew: () => void }) {
               </button>
             )}
             {s.projects.length < 2 && (
-              <button className="card" onClick={() => session.go('analysis')} style={{ backgroundImage: `url(${CARD_ART[2]})` }}>
+              <button className="card" onClick={() => session.go('ai')} style={{ backgroundImage: `url(${CARD_ART[2]})` }}>
                 <div className="card-body">
-                  <h4>Instrument ID</h4>
-                  <p>Planned · Phase 4</p>
+                  <h4>Split stems</h4>
+                  <p>Beta · runs on your computer</p>
                 </div>
               </button>
             )}

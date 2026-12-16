@@ -15,6 +15,8 @@ import { saveFiles } from '../download';
 import { WebAudioDevEngine } from '../engine/AudioEngine';
 import { decodeBytes, importFile, ImportError, sha256Hex } from '../import/importer';
 import { db, storageState, type ExportRecord } from '../storage/db';
+import { DEFAULT_AI_URL, type AiHealth, type AiJobStatus, type AiModel } from '../ai/client';
+import { separationNotes } from '../core/separation';
 
 export type Page = 'home' | 'projects' | 'analysis' | 'studio' | 'mixer' | 'samples' | 'ai' | 'settings';
 
@@ -30,6 +32,36 @@ export interface Job {
   done: number;
   total: number;
   abort?: AbortController;
+}
+
+export interface AiConnection {
+  url: string;
+  token: string;
+  status: 'idle' | 'checking' | 'connected' | 'offline';
+  error?: string;
+  health?: AiHealth;
+  models?: AiModel[];
+  /** The user agreed to send audio to a worker that is not on this computer. */
+  remoteConsent: boolean;
+}
+
+/** A separation job as the app tracks it. Mirrors the worker's job, plus where the result goes. */
+export interface AiJobView {
+  id: string;
+  projectId: Id;
+  clipId: Id;
+  trackId: Id;
+  clipName: string;
+  start: number;
+  stems: string[];
+  state: AiJobStatus['state'] | 'importing' | 'placed';
+  progress: number;
+  stage: string;
+  error?: string;
+  report?: AiJobStatus['report'];
+  elapsed: number;
+  placedTrackIds?: Id[];
+  seconds: number;
 }
 
 export interface ConfirmRequest {
@@ -64,9 +96,15 @@ interface State {
   confirm: ConfirmRequest | null;
   persistent: boolean;
   clipboardSize: number;
+  ai: AiConnection;
+  aiJobs: AiJobView[];
+  /** Clip preselected on the AI Tools page. */
+  aiSource: Id | null;
+  /** Stems chosen on the AI Tools page (remembered). */
+  aiStems: string[];
 }
 
-const ls = {
+export const ls = {
   get(k: string) {
     try {
       return localStorage.getItem(k);
@@ -108,6 +146,10 @@ class Session {
     confirm: null,
     persistent: true,
     clipboardSize: 0,
+    ai: { url: ls.get('sri.aiUrl') || DEFAULT_AI_URL, token: '', status: 'idle', remoteConsent: false },
+    aiJobs: [],
+    aiSource: null,
+    aiStems: (ls.get('sri.aiStems') || 'vocals,drums,bass,other').split(',').filter(Boolean),
   };
   private history?: History<Project>;
   decoded = new Map<Id, DecodedAsset>();
@@ -529,6 +571,8 @@ class Session {
         createdAt: new Date().toISOString(),
       });
     }
+    const notes = opts.stems ? separationNotes(p, p.tracks.map((t) => t.id)) : null;
+    if (notes) files.push({ name: 'SEPARATION-NOTES.txt', data: new TextEncoder().encode(notes) });
     const label = await saveFiles(files, `${p.name.replace(/[\\/:*?"<>|]/g, '_')}_${opts.stems ? 'stems' : 'mix'}`);
     for (const rec of records) await db.addExport(rec);
     if (clippedTotal > 0) this.toast('error', `${clippedTotal} samples went over 0 dBFS and were clipped. Lower the track gain or export 32-bit float.`);
@@ -550,6 +594,8 @@ class Session {
 }
 
 export const session = new Session();
+// Development builds only: lets the end-to-end tests read playback state.
+if (import.meta.env.DEV) (globalThis as unknown as { __sriSession: Session }).__sriSession = session;
 
 export function useSession(): State {
   return useSyncExternalStore(session.subscribe, () => session.state);
