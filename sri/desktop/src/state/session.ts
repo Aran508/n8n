@@ -34,7 +34,11 @@ export interface Job {
   abort?: AbortController;
 }
 
+/** Where separation runs: in this browser (built in, default) or in the optional local Python worker. */
+export type AiEngine = 'browser' | 'worker';
+
 export interface AiConnection {
+  engine: AiEngine;
   url: string;
   token: string;
   status: 'idle' | 'checking' | 'connected' | 'offline';
@@ -54,6 +58,7 @@ export interface AiJobView {
   clipName: string;
   start: number;
   stems: string[];
+  engine: AiEngine;
   state: AiJobStatus['state'] | 'importing' | 'placed';
   progress: number;
   stage: string;
@@ -146,7 +151,7 @@ class Session {
     confirm: null,
     persistent: true,
     clipboardSize: 0,
-    ai: { url: ls.get('sri.aiUrl') || DEFAULT_AI_URL, token: '', status: 'idle', remoteConsent: false },
+    ai: { engine: ls.get('sri.aiEngine') === 'worker' ? 'worker' : 'browser', url: ls.get('sri.aiUrl') || DEFAULT_AI_URL, token: '', status: 'idle', remoteConsent: false },
     aiJobs: [],
     aiSource: null,
     aiStems: (ls.get('sri.aiStems') || 'vocals,drums,bass,other').split(',').filter(Boolean),

@@ -22,6 +22,7 @@ import {
 import { RULER_H, Timeline } from '../components/Timeline';
 import * as tl from '../core/timeline';
 import type { Track } from '../core/types';
+import { ai } from '../state/ai';
 import { session, useSession } from '../state/session';
 import { fmtTime } from '../util';
 
@@ -387,18 +388,44 @@ function ClipSource({ clipId, assetId }: { clipId: string; assetId: string }) {
         AI stem · {STEM_LABELS[d.stem] ?? d.stem} · {ratingLabel(d.quality.rating)}
       </span>
     );
+  const job = session.state.aiJobs.find((j) => j.clipId === clipId && (j.state === 'queued' || j.state === 'running' || j.state === 'importing' || j.state === 'succeeded'));
+  if (job)
+    return (
+      <span className="sep-inline" data-testid="separate-progress">
+        <span className="progress small" role="progressbar" aria-valuenow={Math.round(job.progress * 100)}>
+          <i style={{ width: `${Math.round(job.progress * 100)}%` }} />
+        </span>
+        <span className="hint">
+          {job.stage} · {Math.round(job.progress * 100)}%
+        </span>
+        {job.state !== 'importing' && job.state !== 'succeeded' && (
+          <button className="btn small ghost" onClick={() => void ai.cancel(job.id)}>
+            Cancel
+          </button>
+        )}
+      </span>
+    );
   return (
-    <button
-      className="btn small glass"
-      data-testid="separate-clip"
-      title="Split this clip into vocals, drums, bass and other with the local AI worker"
-      onClick={() => {
-        session.set({ aiSource: clipId });
-        session.go('ai');
-      }}
-    >
-      Separate stems…
-    </button>
+    <span className="sep-inline">
+      <button
+        className="btn small primary"
+        data-testid="separate-clip"
+        title={`Split this clip into ${session.state.aiStems.map((k) => STEM_LABELS[k] ?? k).join(', ')} with the AI model`}
+        onClick={() => void ai.separateClip(clipId, session.state.aiStems)}
+      >
+        Separate stems
+      </button>
+      <button
+        className="btn small ghost"
+        title="Choose stems and engine"
+        onClick={() => {
+          session.set({ aiSource: clipId });
+          session.go('ai');
+        }}
+      >
+        Options…
+      </button>
+    </span>
   );
 }
 

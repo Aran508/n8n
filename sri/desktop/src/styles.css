@@ -386,3 +386,8 @@ label select:disabled { opacity: 0.75; }
 .track-head { position: relative; }
 .th-ai { flex: none; padding: 1px 5px; font-size: 10px; }
 @media (max-width: 900px) { .ai-grid { grid-template-columns: 1fr; } }
+
+/* Phase 3: built-in engine */
+.engine-picks { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 8px; margin-bottom: 10px; }
+.sep-inline { display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; min-width: 0; }
+.progress.small { width: 120px; height: 6px; display: inline-block; }

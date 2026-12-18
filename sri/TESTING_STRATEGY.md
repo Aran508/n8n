@@ -13,10 +13,10 @@
 | AI quality | (Phase 3+) | eval harness | SDR per stem, event F1, stored per model version |
 
 ## Current results (Phase 3)
-- `npm test`: 42 tests pass (core, Phase 2, Phase 3, contract).
+- `npm test`: 52 tests pass (core, Phase 2, Phase 3, contract, and the built-in engine's DSP against PyTorch reference values).
 - `cargo test`: 9 tests pass (incl. the v3 contract fixture and v1/v2 migrations).
 - `cd ai && python -m pytest`: 13 tests pass. 12 use a stand-in model that returns the true stems, so the pipeline is tested exactly; 1 runs the real htdemucs model.
-- `node e2e/smoke.mjs`: 11 checks pass. `node e2e/phase2.mjs`: 14 checks pass. `node e2e/phase3.mjs`: 23 checks pass with the real worker and model. No console errors.
+- `node e2e/smoke.mjs`: 11 checks pass. `node e2e/phase2.mjs`: 14 checks pass. `node e2e/phase3.mjs`: 22 checks pass with the real worker and model. `node e2e/phase3-builtin.mjs`: 17 checks pass with the built-in engine (one press in the Studio, cancel, no playback stalls, nothing fetched from outside the app, stems match PyTorch within 39–61 dB SDR; 20 s of audio in 40 s on 4 cores). No console errors.
 
 ## AI evaluation
 - `python -m sri_ai.evaluate --musdb <MUSDB18-HQ test dir>` writes `ai/reports/<model>-<version>-musdb18hq.json` (median SDR of 1 s frames per stem). This is the Phase 3 gate. It has not been run yet because the dataset is not in the build environment.

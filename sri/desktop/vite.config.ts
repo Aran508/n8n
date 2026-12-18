@@ -6,5 +6,7 @@ export default defineConfig({
   // Tauri expects a fixed port and relative asset paths.
   server: { port: 1420, strictPort: true },
   base: './',
+  // ONNX Runtime Web finds its .wasm next to its own module; pre-bundling would move it.
+  optimizeDeps: { exclude: ['onnxruntime-web'] },
   test: { environment: 'node' },
 });

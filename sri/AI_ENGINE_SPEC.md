@@ -19,6 +19,7 @@ Detection does not imply separation. The UI says so wherever both appear: "Violi
 | Quality estimate | `separate.assess` | per stem: level, share of the mix, near-silent flag, and the reconstruction residual of all stems. A coarse rating (good, fair, poor, silent) labelled as an estimate |
 | Evaluation | `ai/sri_ai/evaluate.py` | plain SDR, median of 1 s frames, on MUSDB18-HQ (`--musdb`) or synthetic songs (`--synthetic`). Reports go in `ai/reports/` |
 | App side | `desktop/src/ai/client.ts`, `state/ai.ts`, `core/separation.ts`, `pages/AiTools.tsx` | see ARCHITECTURE.md |
+| Built-in engine (default) | `desktop/src/ai/browserSeparator.ts`, `ai/demucs.worker.ts`, `core/demucsDsp.ts` | ADR 0006. The htdemucs network as ONNX (`ai/sri_ai/export_onnx.py`, float16 weights) in ONNX Runtime Web, in `min(3, cores/2)` Web Workers. STFT/iSTFT, segments with triangle cross-fade (overlap 0.25, `shifts=0`), normalisation and torchaudio-equivalent resampling in TypeScript, tested against PyTorch. The model ships with the app as SHA-256-checked JSON parts |
 
 Transport deviation: until the Tauri shell exists, audio travels in the HTTP body instead of as file paths (ADR 0005).
 

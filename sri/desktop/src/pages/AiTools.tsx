@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { loadManifest, poolSize, type BrowserModelManifest } from '../ai/browserSeparator';
 import { isLocalUrl } from '../ai/client';
 import { IAI, IStudio, IX } from '../components/Icons';
 import { ratingLabel, STEM_HELP, STEM_LABELS } from '../core/separation';
@@ -8,6 +9,8 @@ import { session, useSession, type AiJobView } from '../state/session';
 import { fmtDuration } from '../util';
 
 const ALL_STEMS = ['vocals', 'drums', 'bass', 'other', 'instrumental'];
+/** Measured with the built-in engine; see TESTING_STRATEGY.md. */
+export const SPEED_HINT = 'Expect about twice the clip’s length on a 4-core computer (measured: 20 s of audio in 40 s), longer on slower machines.';
 
 export function AiTools() {
   const s = useSession();
@@ -36,13 +39,21 @@ export function AiTools() {
   }, [p?.id, s.aiSource]);
 
   useEffect(() => {
-    if (c.status === 'idle') void ai.check();
-  }, [c.status]);
+    if (c.engine === 'worker' && c.status === 'idle') void ai.check();
+  }, [c.status, c.engine]);
 
+  const [man, setMan] = useState<BrowserModelManifest | null>(null);
+  const [manErr, setManErr] = useState('');
+  useEffect(() => {
+    loadManifest().then(setMan, (e: Error) => setManErr(e.message));
+  }, []);
+
+  const browser = c.engine === 'browser';
   const chosen = clips.find((x) => x.clip.id === clipId);
-  const remote = !isLocalUrl(c.url);
+  const remote = !browser && !isLocalUrl(c.url);
   const model = c.models?.[0];
-  const canRun = c.status === 'connected' && !!chosen && stems.length > 0 && (!remote || c.remoteConsent) && !!p;
+  const engineReady = browser ? !!man : c.status === 'connected';
+  const canRun = engineReady && !!chosen && stems.length > 0 && (!remote || c.remoteConsent) && !!p;
   const toggle = (k: string) => ai.setStems(stems.includes(k) ? stems.filter((x) => x !== k) : ALL_STEMS.filter((x) => x === k || stems.includes(x)));
 
   return (
@@ -50,7 +61,7 @@ export function AiTools() {
       <header className="page-head">
         <h1>AI Tools</h1>
         <span className="pill">
-          <span className="dot" style={{ background: 'var(--amber)' }} /> Phase 3 · Stem separation · Experimental
+          <span className="dot" style={{ background: 'var(--amber)' }} /> Phase 3 · Stem separation · Beta
         </span>
       </header>
 
@@ -96,9 +107,13 @@ export function AiTools() {
                   Separate {stems.length} stem{stems.length === 1 ? '' : 's'}
                 </button>
                 <span className="hint">
-                  {c.status !== 'connected'
-                    ? 'Connect the AI worker first (right).'
-                    : `Runs in the background on ${c.health?.device === 'cuda' ? `the GPU (${c.health.gpu})` : 'the CPU'}. You can keep playing and editing. On CPU, expect roughly half the clip’s length or more.`}
+                  {browser
+                    ? man
+                      ? `Runs in the background in this browser. You can keep playing and editing. ${SPEED_HINT}`
+                      : manErr || 'Loading the built-in model…'
+                    : c.status !== 'connected'
+                      ? 'Connect the AI worker first (right).'
+                      : `Runs in the background on ${c.health?.device === 'cuda' ? `the GPU (${c.health.gpu})` : 'the CPU'}. You can keep playing and editing. On CPU, expect roughly half the clip’s length or more.`}
                 </span>
               </div>
               <p className="hint">
@@ -110,68 +125,112 @@ export function AiTools() {
         </section>
 
         <section className="ai-card">
-          <h3>AI worker</h3>
-          <div className={`ai-status st-${c.status}`} data-testid="ai-status">
-            <span className="dot" />
-            {c.status === 'connected'
-              ? `Connected · ${c.health?.device === 'cuda' ? `GPU ${c.health.gpu}` : `CPU, ${c.health?.threads} threads`} · worker ${c.health?.version}`
-              : c.status === 'checking'
-                ? 'Checking…'
-                : c.status === 'offline'
-                  ? 'Not connected'
-                  : 'Not checked yet'}
-          </div>
-          {c.status === 'offline' && <p className="hint">{c.error}</p>}
-          <div className="ai-url">
-            <label>
-              Worker address
-              <input type="text" value={url} onChange={(e) => setUrl(e.target.value)} spellCheck={false} />
+          <h3>Engine</h3>
+          <div className="engine-picks" role="radiogroup" aria-label="Where separation runs">
+            <label className={`stem-pick ${browser ? 'on' : ''}`}>
+              <input type="radio" name="engine" checked={browser} onChange={() => ai.setEngine('browser')} data-testid="engine-browser" />
+              <b>Built in</b>
+              <small>Nothing to install. The model is part of SRI and runs inside this browser, on this computer.</small>
             </label>
-            <button
-              className="btn small glass"
-              onClick={() => {
-                if (url.trim() !== c.url) ai.setUrl(url);
-                void ai.check();
-              }}
-            >
-              {c.status === 'connected' ? 'Recheck' : 'Connect'}
-            </button>
+            <label className={`stem-pick ${!browser ? 'on' : ''}`}>
+              <input type="radio" name="engine" checked={!browser} onChange={() => ai.setEngine('worker')} data-testid="engine-worker" />
+              <b>Local AI worker</b>
+              <small>Optional Python program. Faster, and uses an NVIDIA GPU when there is one.</small>
+            </label>
           </div>
-          {c.status !== 'connected' && (
-            <div className="ai-howto">
-              <p className="hint">The worker is a small program that runs the model on this computer. To start it:</p>
-              <pre>{`cd sri/ai
+          {browser ? (
+            <>
+              <div className={`ai-status st-${man ? 'connected' : manErr ? 'offline' : 'checking'}`} data-testid="ai-status">
+                <span className="dot" />
+                {man ? `Ready · ${poolSize()} parallel worker${poolSize() === 1 ? '' : 's'} on the CPU` : manErr ? 'Model unavailable' : 'Checking…'}
+              </div>
+              {manErr && <p className="hint">{manErr}</p>}
+              {man && (
+                <dl className="ai-model">
+                  <dt>Model</dt>
+                  <dd>
+                    HT Demucs v4 · {man.model_version} <span className="chip">{Math.round(man.bytes / 1e6)} MB, loaded on first use</span>
+                  </dd>
+                  <dt>Stems</dt>
+                  <dd>{[...man.sources, 'instrumental'].map((o) => STEM_LABELS[o] ?? o).join(', ')}</dd>
+                  <dt>Licence</dt>
+                  <dd>
+                    Code: {man.licence.code}. Weights: {man.licence.weights}.{' '}
+                    {man.licence.commercial_ok !== 'yes' && <b className="warn-inline">Commercial use: needs review before release.</b>}
+                  </dd>
+                  <dt>Trained on</dt>
+                  <dd>MUSDB18-HQ train set plus 800 extra songs (per the Demucs v4 paper). MUSDB18 is licensed for non-commercial research only.</dd>
+                  <dt>Weights</dt>
+                  <dd>{man.weights}. Matches the Python worker to within about 0.2% (checked when the model was converted).</dd>
+                </dl>
+              )}
+              <p className="hint">Your audio never leaves this browser. Separation uses the CPU and a lot of memory while it runs, because each parallel worker holds its own copy of the model.</p>
+            </>
+          ) : (
+            <>
+              <div className={`ai-status st-${c.status}`} data-testid="ai-status">
+                <span className="dot" />
+                {c.status === 'connected'
+                  ? `Connected · ${c.health?.device === 'cuda' ? `GPU ${c.health.gpu}` : `CPU, ${c.health?.threads} threads`} · worker ${c.health?.version}`
+                  : c.status === 'checking'
+                    ? 'Checking…'
+                    : c.status === 'offline'
+                      ? 'Not connected'
+                      : 'Not checked yet'}
+              </div>
+              {c.status === 'offline' && <p className="hint">{c.error}</p>}
+              <div className="ai-url">
+                <label>
+                  Worker address
+                  <input type="text" value={url} onChange={(e) => setUrl(e.target.value)} spellCheck={false} />
+                </label>
+                <button
+                  className="btn small glass"
+                  onClick={() => {
+                    if (url.trim() !== c.url) ai.setUrl(url);
+                    void ai.check();
+                  }}
+                >
+                  {c.status === 'connected' ? 'Recheck' : 'Connect'}
+                </button>
+              </div>
+              {c.status !== 'connected' && (
+                <div className="ai-howto">
+                  <p className="hint">The worker is a small program that runs the model on this computer. To start it:</p>
+                  <pre>{`cd sri/ai
 python -m venv .venv
 .venv\\Scripts\\activate        (macOS/Linux: source .venv/bin/activate)
 pip install torch torchaudio --index-url https://download.pytorch.org/whl/cpu
 pip install -r requirements.txt
 pip install demucs==4.1.0 --no-deps
 python -m sri_ai.server`}</pre>
-              <p className="hint">
-                The first separation downloads the model (about 80 MB) once. The hosted preview of SRI cannot reach a worker on your computer; use
-                the app from <code>npm run dev</code> for separation.
-              </p>
-            </div>
+                  <p className="hint">
+                    The first separation downloads the model (about 80 MB) once. The hosted preview of SRI may not be allowed to reach a worker on
+                    your computer; the built-in engine always works there.
+                  </p>
+                </div>
+              )}
+              {model && (
+                <dl className="ai-model">
+                  <dt>Model</dt>
+                  <dd>
+                    {model.name} · {model.version}
+                    {!model.downloaded && <span className="chip">downloads {model.weights_mb} MB on first use</span>}
+                  </dd>
+                  <dt>Stems</dt>
+                  <dd>{model.outputs.map((o) => STEM_LABELS[o] ?? o).join(', ')}</dd>
+                  <dt>Licence</dt>
+                  <dd>
+                    Code: {model.code_licence}. Weights: {model.weights_licence}.{' '}
+                    {model.commercial_ok !== 'yes' && <b className="warn-inline">Commercial use: needs review before release.</b>}
+                  </dd>
+                  <dt>Trained on</dt>
+                  <dd>{model.training_data}</dd>
+                </dl>
+              )}
+              <p className="hint">Audio goes only to this address. With the default address it never leaves this computer.</p>
+            </>
           )}
-          {model && (
-            <dl className="ai-model">
-              <dt>Model</dt>
-              <dd>
-                {model.name} · {model.version}
-                {!model.downloaded && <span className="chip">downloads {model.weights_mb} MB on first use</span>}
-              </dd>
-              <dt>Stems</dt>
-              <dd>{model.outputs.map((o) => STEM_LABELS[o] ?? o).join(', ')}</dd>
-              <dt>Licence</dt>
-              <dd>
-                Code: {model.code_licence}. Weights: {model.weights_licence}.{' '}
-                {model.commercial_ok !== 'yes' && <b className="warn-inline">Commercial use: needs review before release.</b>}
-              </dd>
-              <dt>Trained on</dt>
-              <dd>{model.training_data}</dd>
-            </dl>
-          )}
-          <p className="hint">Audio goes only to this address. With the default address it never leaves this computer.</p>
         </section>
 
         <section className="ai-card wide">

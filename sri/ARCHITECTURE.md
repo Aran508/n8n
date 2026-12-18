@@ -40,10 +40,13 @@ desktop/src
 ├── state/       Session store (useSyncExternalStore): project, history, decoded audio, peaks, jobs
 └── pages/, components/   UI
 core/ (Rust)     sri-core: manifest types, validation, move/split; contract test vs TS fixture
-ai/ (Python)     sri_ai worker process: HTTP on 127.0.0.1 → job queue thread → Demucs (PyTorch, CPU or CUDA)
+ai/ (Python)     sri_ai worker process (optional): HTTP on 127.0.0.1 → job queue thread → Demucs (PyTorch, CPU or CUDA);
+                 also exports the model to ONNX for the built-in engine
 ```
 
 **Phase 3 AI path.** `desktop/src/ai/client.ts` talks to the worker. `state/ai.ts` sends the exact region a clip plays as 32-bit float WAV, polls the job, then downloads the stems, checks their length and rate, stores them as new assets with a `derivation` record, and places them with the pure `core/separation.ts`. The worker is a separate OS process at lower priority, using half the CPU cores by default, so inference never runs on the UI or audio thread (ADR 0005).
+
+**Built-in engine (default, ADR 0006).** `state/ai.ts` can instead hand the region to `ai/browserSeparator.ts`, which loads the ONNX model from the app's own files (`models/htdemucs/`, SHA-256-checked), starts a pool of `ai/demucs.worker.ts` Web Workers (ONNX Runtime Web, WebAssembly), sends them 7.8 s segments and cross-fades the results. The DSP around the network is pure TypeScript in `core/demucsDsp.ts`. Both engines end in the same `addStems` step, so provenance, checks and placement are identical.
 
 **Why a webview dev engine first?** It lets Phase 1 deliver real import, edit, playback and export through the same `AudioEngine` interface the native engine will implement. The renderer in `core/render.ts` is the reference mixdown. The native engine must match its output within float tolerance (TESTING_STRATEGY.md). The dev engine is labelled in the UI and is not a production component (ADR-0002).
 
@@ -62,7 +65,7 @@ ai/ (Python)     sri_ai worker process: HTTP on 127.0.0.1 → job queue thread �
 | Shared core | Rust `sri-core` | Started |
 | Audio engine | C++ / JUCE (GPLv3 or commercial licence) | Spec'd (AUDIO_ENGINE_SPEC.md) |
 | Decode/encode | FFmpeg (LGPL build, dynamic linking) | Planned; needs licence review |
-| AI | Python worker, PyTorch → ONNX Runtime for shipping | Spec'd (AI_ENGINE_SPEC.md) |
+| AI | ONNX Runtime Web in the app (built in); Python worker with PyTorch (optional) | Phase 3 built (ADR 0005, 0006) |
 | Metadata DB | SQLite | Schema spec'd |
 | Mobile | React Native + sri-core via JNI | Phase 7 |
 

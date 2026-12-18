@@ -6,6 +6,7 @@
 - `desktop/src/state/session.ts`: app state and commands. UI components call `session.*`.
 - `desktop/src/features.ts`: availability of every capability. This is the only place that decides what is "live".
 - `ai/sri_ai`: the local AI worker. `models.py` is the registry and router (every model with version and licence status); `separate.py` the pipeline; `jobs.py` the queue; `server.py` the HTTP API. Never return made-up stems: tests use a stand-in model only inside `tests/`.
+- `desktop/src/ai/browserSeparator.ts`, `ai/demucs.worker.ts`, `core/demucsDsp.ts`: the built-in (in-browser) separation engine, ADR 0006. The DSP must keep matching PyTorch: regenerate `src/core/fixtures/demucs-dsp.json` with `python -m sri_ai.dsp_fixtures` if the model changes. Model files in `desktop/public/models/htdemucs` come from `python -m sri_ai.export_onnx` and are not in git.
 - Specs: PRD, ARCHITECTURE, DATABASE_SCHEMA, AUDIO_ENGINE_SPEC, AI_ENGINE_SPEC, IMPORT_EXPORT_SPEC, TESTING_STRATEGY.
 
 ## Workflow

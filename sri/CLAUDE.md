@@ -12,6 +12,8 @@ node e2e/smoke.mjs   # needs dev server running + Playwright
 cd sri/core && cargo test
 cd sri/ai && .venv/bin/python -m pytest   # AI worker (setup: see README)
 node e2e/phase3.mjs  # separation end to end, starts the worker
+node e2e/phase3-builtin.mjs  # built-in (browser) separation, needs dev server
+cd sri/ai && .venv/bin/python -m sri_ai.export_onnx --out ../desktop/public/models/htdemucs  # built-in model files (not in git)
 ```
 
 ## Must follow

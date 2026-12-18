@@ -1,4 +1,5 @@
-// Phase 3 end-to-end test: AI stem separation with the real local worker and model.
+// Phase 3 end-to-end test: AI stem separation with the optional local Python worker.
+// (The built-in, in-browser engine is tested by e2e/phase3-builtin.mjs.)
 // Needs: the dev server (npm run dev, port 1420) and the AI worker venv in sri/ai/.venv.
 // This script starts the worker itself on port 8765 and stops it at the end.
 // Run: node e2e/phase3.mjs
@@ -68,16 +69,18 @@ const project = () =>
 
 try {
   await page.goto(url);
+  await page.evaluate(() => localStorage.setItem('sri.aiEngine', 'worker'));
+  await page.reload();
   await page.waitForSelector('.hero');
 
   // Import the mix: it becomes one track with one clip.
   await page.setInputFiles('#sri-file-input', [mixPath]);
   await page.waitForFunction(() => document.querySelectorAll('.track-head').length === 1, null, { timeout: 20000 });
   await page.waitForFunction(() => document.querySelectorAll('.toast.job').length === 0);
-  // Select the clip and use the inspector button.
+  // Select the clip and open the separation options from the inspector.
   const lane = await page.locator('canvas.lane').first().boundingBox();
   await page.mouse.click(lane.x + 60, lane.y + lane.height / 2);
-  await page.getByTestId('separate-clip').click();
+  await page.getByRole('button', { name: 'Options…' }).click();
   await page.waitForSelector('[data-testid="ai-status"]');
   await page.waitForFunction(() => document.querySelector('[data-testid="ai-status"]')?.textContent?.includes('Connected'), null, { timeout: 15000 });
   check(true, 'AI Tools connects to the local worker');

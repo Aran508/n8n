@@ -43,13 +43,15 @@ Built: `sri/ai` worker (FastAPI on 127.0.0.1, Host and CORS checks, optional tok
 | SDR on MUSDB18-HQ recorded per model version | ❌ **open.** The dataset is not available in the build environment (it is distributed on request, for research use). The script is ready: run `python -m sri_ai.evaluate --musdb <path>` and commit the report in `ai/reports/`. |
 | Proxy measurement | ✅ recorded in `ai/reports/htdemucs-955717e8-synthetic.json` (synthetic songs: drums 15.1 dB, bass 6.0 dB). The synthetic "voice" is not recognised as singing (vocals 0 dB, it lands in "other"), so the proxy says nothing about vocal quality. |
 | UI never shows stems until the job succeeds | ✅ tested: a cancelled job adds nothing; stems are added only after the worker reports success and every stem passes length and sample-rate checks |
-| Playback keeps running during inference | ✅ tested in `e2e/phase3.mjs` (no stalls while the model runs; 95th-percentile UI frame 17 ms). Glitch-free audio on the native engine is re-tested in Phase 6 |
+| Playback keeps running during inference | ✅ tested in `e2e/phase3.mjs` and `e2e/phase3-builtin.mjs` (no stalls while the model runs; 95th-percentile UI frame 17 ms). Glitch-free audio on the native engine is re-tested in Phase 6 |
 | Cancel, failure, worker offline | ✅ pytest + e2e |
 | Original audio never modified | ✅ e2e compares the stored bytes' SHA-256 with the imported file |
 
 Measured on the 4-core CPU build machine: about 0.4 × real time for the model, and 12.7 s from click to stems on the timeline for a 14 s clip.
 
-**Not built yet:** GPU path untested (no GPU in the build environment), worker auto-start from the desktop shell (needs Tauri), streaming results for very long songs (whole clip in memory: fine for songs, heavy for hour-long files), BS-RoFormer vocal model (licence review first), ONNX export for shipping.
+**Built-in engine (ADR 0006):** the same model converted to ONNX runs in the browser with ONNX Runtime Web in parallel Web Workers, so one press of **Separate stems** works in the hosted app with nothing installed. It is the default engine; the worker is optional. Tested in `e2e/phase3-builtin.mjs`: browser stems match PyTorch within 39–61 dB SDR, no playback stalls, nothing fetched from outside the app, cancel adds nothing. Measured 20 s of audio in 40 s with 2 workers on 4 cores (about 2× the audio's length), and 12 s in 40 s inside the hosted viewer.
+
+**Not built yet:** GPU path untested (no GPU in the build environment), WebGPU for the built-in engine, worker auto-start from the desktop shell (needs Tauri), streaming results for very long songs (whole clip in memory: fine for songs, heavy for hour-long files), BS-RoFormer vocal model (licence review first).
 
 ## Phase 4: Instrument intelligence
 Multi-label classifier plus temporal activity detection (frame-level), families, confidence, an activity lane in the timeline, vocal layer hints.

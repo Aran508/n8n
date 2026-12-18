@@ -2,7 +2,7 @@
 
 SRI is a music production environment (DAW) that adds AI music deconstruction: import a song, find its instruments, separate its layers, rearrange them on independent tracks, mix, and export.
 
-> **Status: Phases 1–2 working; Phase 3 (AI stem separation) working as an experimental feature.** Separation runs on your own computer with Demucs v4. Its quality has not yet been measured on the MUSDB18-HQ benchmark, so it is labelled *Beta*. Instrument recognition and later features are **planned**, and the app labels them that way. See [DEVELOPMENT_ROADMAP.md](DEVELOPMENT_ROADMAP.md).
+> **Status: Phases 1–2 working; Phase 3 (AI stem separation) working as an experimental feature.** Separation is built in: one click runs Demucs v4 inside the browser, with nothing to install (an optional Python worker is faster). Its quality has not yet been measured on the MUSDB18-HQ benchmark, so it is labelled *Beta*. Instrument recognition and later features are **planned**, and the app labels them that way. See [DEVELOPMENT_ROADMAP.md](DEVELOPMENT_ROADMAP.md).
 
 ## What works today
 
@@ -18,7 +18,7 @@ SRI is a music production environment (DAW) that adds AI music deconstruction: i
 | MP3/FLAC/AAC/OGG/AIFF export, other export sample rates | ⏳ Phase 6 | Needs the FFmpeg + resampler pipeline. Not offered in the UI |
 | AIFF / WMA / MIDI import | ⏳ | Native FFmpeg decoder (AIFF/WMA), MIDI importer (Phase 6) |
 | Range editing, multi-select, join, fades, loop, markers, tempo grid (Phase 2) | ✅ | See the shortcuts below |
-| AI stem separation: vocals, drums, bass, other, instrumental (Phase 3) | 🧪 Beta | Local Python worker + Demucs v4 (`htdemucs`), background jobs with progress and cancel, stems on synchronised tracks with provenance and a quality estimate. Needs the worker running (see below) |
+| AI stem separation: vocals, drums, bass, other, instrumental (Phase 3) | 🧪 Beta | Demucs v4 (`htdemucs`) built in: runs in the browser (ONNX Runtime Web, ADR 0006), one press of **Separate stems** on a clip. Optional local Python worker for speed and GPUs. Background jobs with progress and cancel, stems on synchronised tracks with provenance and a quality estimate |
 | Instrument recognition, single-instrument separation, sample library, mixer FX | ⏳ Phases 4–6 | Shown as *Planned* |
 
 ## Repository layout
@@ -64,7 +64,17 @@ npm run dev &                       # keep running
 node e2e/smoke.mjs                  # imports, edits, exports, reloads, plays
 ```
 
-### AI worker (stem separation)
+### Built-in separation model
+
+The app loads the model from `desktop/public/models/htdemucs/` (about 121 MB of JSON parts with SHA-256 checks). These files are build output, not in git. Make them once with the AI venv (see below):
+
+```bash
+cd sri/ai && .venv/bin/python -m sri_ai.export_onnx --out ../desktop/public/models/htdemucs --check
+```
+
+Without them, AI Tools says the built-in model is missing; the hosted app always has them. End-to-end test: `node e2e/phase3-builtin.mjs` (needs the dev server; compares the browser's stems with PyTorch).
+
+### AI worker (optional, faster stem separation)
 
 Requirements: Python 3.10+. About 1 GB of disk for CPU PyTorch, plus 80 MB for the model on first use.
 
@@ -79,9 +89,9 @@ python -m sri_ai.server                     # http://127.0.0.1:8765, audio never
 python -m pytest                            # worker tests
 ```
 
-With an NVIDIA GPU, install the CUDA build of PyTorch instead; the worker uses the GPU automatically. In the app, open **AI Tools** (or select a clip and press **Separate stems…**). End-to-end test: `node e2e/phase3.mjs` (starts the worker itself).
+With an NVIDIA GPU, install the CUDA build of PyTorch instead; the worker uses the GPU automatically. In the app, open **AI Tools** and choose **Local AI worker** as the engine. End-to-end test: `node e2e/phase3.mjs` (starts the worker itself).
 
-The hosted web preview cannot reach a worker on your computer, so separation only works when you run the app yourself.
+The hosted web preview may not be allowed to reach a worker on your computer; the built-in engine works there.
 
 Use Chrome or Edge (Chromium) for development: they decode MP3, FLAC, OGG and AAC. Tauri on Windows uses WebView2, which is Chromium too.
 

@@ -75,7 +75,7 @@ export function Home({ onNew }: { onNew: () => void }) {
               <i className="dot live" /> Phase 3 · AI stem separation (beta)
             </span>
             <h2>SRI Studio</h2>
-            <p>Import a song, split it into vocals, drums, bass and other with a local AI model, then cut, loop and rearrange the parts on their own tracks. Every edit is non-destructive.</p>
+            <p>Import a song, split it into vocals, drums, bass and other with one click (the AI model runs right here, in your browser), then cut, loop and rearrange the parts on their own tracks. Every edit is non-destructive.</p>
             <div className="hero-actions">
               <button className="btn primary" onClick={pickFiles}>
                 <IUpload /> Import audio
@@ -179,7 +179,7 @@ export function Home({ onNew }: { onNew: () => void }) {
               <button className="card" onClick={() => session.go('ai')} style={{ backgroundImage: `url(${CARD_ART[2]})` }}>
                 <div className="card-body">
                   <h4>Split stems</h4>
-                  <p>Beta · runs on your computer</p>
+                  <p>Beta · built in, one click</p>
                 </div>
               </button>
             )}
