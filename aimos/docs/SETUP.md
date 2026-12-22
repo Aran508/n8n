@@ -19,7 +19,8 @@ Close PowerShell, open it again, then in the `aimos` folder:
 **Who writes the scripts.** The default is your own Claude Code: open it in this folder and type `/write-script`. It uses
 your existing plan and no API credit. For fully automatic writing with no Claude at all, run
 `winget install Ollama.Ollama`, then `ollama pull qwen3:8b` (5 GB) and set `writer: ollama` in `config.yaml`. In testing
-it took about 5 minutes per script without a graphics card, and its drawings were too simple; the quality gate refuses those.
+it took 5 to 13 minutes per attempt without a graphics card, and its drawings were often too simple or repeated; the engine
+refuses those and asks again.
 
 Try it: `uv run aimos preview samples/train-wheels.json`, then `uv run aimos run` to start the engine and dashboard.
 
