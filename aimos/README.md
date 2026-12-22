@@ -1,0 +1,51 @@
+# AIMOS
+
+One pipeline, two channels: engineering **YouTube Shorts**, and **Instagram Reels** by a clearly labelled AI presenter
+with affiliate links. It is built so that nothing in it can charge you: there is no code for any paid AI service.
+
+    topic > your note > script > fact check > video > quality gate > your approval > schedule > live > numbers
+
+Setup is in [docs/SETUP.md](docs/SETUP.md). Platform rules and what is still unverified: [docs/PLATFORM-RULES.md](docs/PLATFORM-RULES.md).
+
+## Your 15 minutes a day
+
+Run `uv run aimos run` and leave the window open. On Telegram you get topics to answer with one sentence, then finished
+videos with Approve, Fix and Reject buttons. Without Telegram, use `aimos topics`, `aimos note`, `aimos approve`.
+
+## What does the work
+
+| Agent | File | How it works |
+|---|---|---|
+| Niche Scout | `engine/scout.py` | Free YouTube Data API: views, channel sizes, crowding |
+| Product Scout | `engine/products.py` | Ranks fact sheets you enter. Does not scrape shops |
+| Script Writer | `engine/writer.py` | A local Ollama model, or the `write-script` skill in your Claude Code |
+| Fact Checker | `engine/checker.py` | Opens every source and looks for the exact quoted words; two websites per claim |
+| Producer | `engine/producer.py`, `video/` | Local voice, original synthesised music, Remotion animation, FFmpeg |
+| Quality Gate | `engine/gate.py` | Fixed rules: similarity, banned topics, disclosure, length, loudness |
+| Publisher | `engine/publisher.py` | Manual export folder, or the official APIs |
+| Analyst | `engine/analyst.py` | Views, retention, sales CSV, weekly report |
+
+The order of work is plain code in `engine/pipeline.py`, not an AI manager.
+
+## Safety
+
+- `dry_run: true` is the default. Approved videos are saved to `export/` for you to post by hand.
+- Your approval covers one exact file and caption. If anything changes, it will not be posted.
+- `/pause` stops all posting.
+- An interrupted upload resumes, or stops and asks you. It is never blindly repeated.
+- Sign-in happens on Google's and Meta's own pages. Tokens are encrypted; `aimos disconnect` revokes them.
+
+## Free, with conditions
+
+- **Remotion** is free for individuals and companies of up to 3 people. Larger companies need a licence.
+- **Kokoro, Ollama, FFmpeg, espeak-ng** run on your PC. They need disk space and electricity, not payment.
+- **YouTube, Instagram and Telegram** APIs have free limits; the engine stays inside YouTube's daily quota.
+- **Claude Code** is optional and uses the plan you already have, within its limits.
+
+## Tests
+
+    uv run pytest            # about 5 seconds
+    uv run pytest -m slow    # renders a real video, about 2 minutes
+
+Not built yet: the web dashboard. Not tested yet: Windows, a real Ollama model, and the live YouTube, Instagram and
+Telegram services (they are simulated in tests).

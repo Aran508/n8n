@@ -1,0 +1,16 @@
+# Copy to products.yaml, fill in from the maker's own specification page, then run: aimos products
+- name: Digital caliper 150 mm
+  maker: Example Tools
+  link: https://www.amazon.in/dp/XXXXXXXXXX?tag=yourtag-21   # your own Associates link
+  tracking_id: yourtag-21          # a different tracking ID for every product
+  category: measuring
+  commission_percent: 0            # from your Associates rate card
+  price_band: mid                  # low, mid or high. Never an exact price
+  usefulness: 4                    # 1 to 5, your judgement
+  reviews_checked: false           # true once you have read the reviews yourself
+  complaints: ["Battery life"]     # themes, in your own words
+  can_film: true
+  footage: C:/Videos/caliper.mp4   # your own clip of the real product
+  facts:
+    - text: Stainless steel jaws
+      url: https://example.com/maker-specification-page

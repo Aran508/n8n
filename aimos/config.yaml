@@ -1,0 +1,44 @@
+# Everything here is safe to edit. Secrets go in .env, never here.
+timezone: Asia/Kolkata
+dry_run: true              # nothing is sent to YouTube or Instagram until you set this to false
+
+writer: ollama             # ollama = free local model | claude_code = you run the write-script skill
+ollama:
+  url: http://localhost:11434
+  model: qwen3:8b
+
+voice:
+  engine: auto             # auto = Kokoro if installed, otherwise espeak-ng
+  kokoro_voice: am_michael
+  presenter_voice: af_heart
+  speed: 1.05
+
+brand:
+  background: "#0b1220"
+  surface: "#16203a"
+  accent: "#ffb020"
+  ink: "#f2f5fa"
+
+presenter:                 # an original illustrated character, never based on a real person
+  name: Tara
+  skin: "#c98f63"
+  hair: "#1d1a22"
+  shirt: "#2a9d8f"
+
+youtube:
+  audit_passed: false      # true only after Google approves your API project
+  approval_mode: required  # or exceptions_only (needs 60 days live and under 5% rejections)
+  daily_quota_units: 10000
+  long_video: "sun 10:00"  # weekly slot for the long video
+  upload_units: 1600       # sources disagree on this figure; the higher one is the safe assumption
+
+instagram:
+  graph_version: v25.0
+  slots: ["20:30"]
+
+stages:                    # YouTube posting times. Change stage with: aimos stage 2
+  1: ["12:30", "18:30", "20:00"]
+  2: ["12:30", "16:30", "18:30", "20:00", "21:30"]
+  3: ["07:30", "09:30", "11:30", "13:00", "15:00", "16:30", "18:00", "19:00", "20:00", "21:30"]
+
+topic_queue_size: 40

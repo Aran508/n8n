@@ -1,0 +1,64 @@
+{
+ "title": "Why do supercar brake discs have holes?",
+ "structure": "wrong_guess",
+ "hooks": ["Supercar brakes are full of holes. On purpose.", "Would you drill holes in your own brakes?", "These holes make a brake disc weaker. So why drill them?"],
+ "original_point": "A hole is a trade: it buys pad contact when gas or water gets in the way, and pays for it with a stress raiser right where the metal heats and cools hardest.",
+ "scenes": [
+  {"say": "These holes make a brake disc weaker. So why do supercars drill them?",
+   "visual": {"type": "hook", "text": "Why drill holes in a brake?", "shapes": [
+     {"kind": "disc", "x": 500, "y": 520, "radius": 400, "holes": 18, "tone": "metal", "anim": {"type": "spin", "rpm": 14}},
+     {"kind": "rect", "x": 690, "y": 300, "w": 230, "h": 440, "r": 50, "tone": "hot", "at": 0.3}]}},
+  {"say": "Most people guess cooling. Air helps a little, but that is not the clever part.",
+   "visual": {"type": "diagram", "title": "The usual guess: cooling", "shapes": [
+     {"kind": "disc", "x": 500, "y": 500, "radius": 330, "holes": 18, "tone": "metal", "anim": {"type": "spin", "rpm": 14}},
+     {"kind": "flow", "points": [[0, 260], [330, 380], [660, 380], [1000, 260]], "count": 10, "tone": "cool"},
+     {"kind": "flow", "points": [[0, 740], [330, 620], [660, 620], [1000, 740]], "count": 10, "tone": "cool"},
+     {"kind": "line", "points": [[200, 200], [800, 800]], "tone": "hot", "width": 34, "at": 2.4},
+     {"kind": "line", "points": [[800, 200], [200, 800]], "tone": "hot", "width": 34, "at": 2.6}]}},
+  {"say": "Look at the pad from the side. When it overheats, it gives off gas. That gas pushes in between the pad and the disc, so the pad starts to float.",
+   "visual": {"type": "diagram", "title": "Side view: gas gets trapped", "shapes": [
+     {"kind": "rect", "x": 100, "y": 600, "w": 800, "h": 150, "tone": "metal", "hatch": true},
+     {"kind": "label", "x": 500, "y": 850, "text": "Disc"},
+     {"kind": "rect", "x": 220, "y": 390, "w": 560, "h": 190, "tone": "hot", "at": 0.4, "anim": {"type": "move", "dx": 0, "dy": -45}},
+     {"kind": "label", "x": 500, "y": 240, "text": "Brake pad", "to": [500, 370], "at": 0.6},
+     {"kind": "flow", "points": [[240, 568], [760, 568]], "count": 14, "tone": "accent", "at": 2.2},
+     {"kind": "flow", "points": [[760, 580], [240, 580]], "count": 14, "tone": "accent", "at": 2.6},
+     {"kind": "label", "x": 150, "y": 480, "text": "Gas", "tone": "accent", "at": 2.6}]}},
+  {"say": "A hole gives the gas somewhere to go. It also breaks up the film of water when it rains. So the pad keeps touching metal.",
+   "visual": {"type": "diagram", "title": "Holes let it escape", "shapes": [
+     {"kind": "rect", "x": 100, "y": 580, "w": 190, "h": 170, "tone": "metal", "hatch": true},
+     {"kind": "rect", "x": 350, "y": 580, "w": 300, "h": 170, "tone": "metal", "hatch": true},
+     {"kind": "rect", "x": 710, "y": 580, "w": 190, "h": 170, "tone": "metal", "hatch": true},
+     {"kind": "rect", "x": 220, "y": 345, "w": 560, "h": 190, "tone": "hot", "anim": {"type": "move", "dx": 0, "dy": 41}},
+     {"kind": "flow", "points": [[320, 590], [320, 900]], "count": 6, "tone": "accent", "at": 0.8},
+     {"kind": "flow", "points": [[680, 590], [680, 900]], "count": 6, "tone": "accent", "at": 0.8},
+     {"kind": "label", "x": 500, "y": 890, "text": "Gas and water out", "tone": "accent", "at": 1}]}},
+  {"say": "The price is cracks. Every hole concentrates stress, in metal that heats and cools with every stop.",
+   "visual": {"type": "diagram", "title": "The price: cracks", "shapes": [
+     {"kind": "rect", "x": 80, "y": 180, "w": 840, "h": 660, "r": 30, "tone": "metal"},
+     {"kind": "circle", "x": 500, "y": 510, "radius": 130, "tone": "dark"},
+     {"kind": "circle", "x": 500, "y": 510, "radius": 175, "hollow": true, "tone": "hot", "at": 0.8, "anim": {"type": "pulse", "hz": 1}},
+     {"kind": "line", "points": [[630, 510], [690, 490], [740, 520], [810, 480], [880, 500]], "tone": "hot", "width": 12, "at": 1.6},
+     {"kind": "line", "points": [[370, 510], [310, 530], [260, 500], [190, 540], [120, 520]], "tone": "hot", "width": 12, "at": 1.9},
+     {"kind": "label", "x": 500, "y": 285, "text": "Stress peaks here", "to": [500, 380], "at": 1}]}},
+  {"say": "Your daily car rarely gets that hot, so a plain disc lasts longer. A supercar takes the trade, because",
+   "visual": {"type": "compare", "title": "Two jobs, two answers", "left": {"label": "Daily car", "shapes": [
+       {"kind": "disc", "x": 500, "y": 450, "radius": 420, "holes": 0, "tone": "metal", "anim": {"type": "spin", "rpm": 10}},
+       {"kind": "label", "x": 500, "y": 1040, "text": "Lasts longer", "size": 100, "tone": "good", "at": 0.5}]},
+     "right": {"label": "Supercar", "shapes": [
+       {"kind": "disc", "x": 500, "y": 450, "radius": 420, "holes": 18, "tone": "metal", "anim": {"type": "spin", "rpm": 22}},
+       {"kind": "label", "x": 500, "y": 1040, "text": "Grips when hot", "size": 100, "tone": "accent", "at": 0.8}]}}}
+ ],
+ "claims": [
+  {"text": "Overheated brake pads release gas that forms a layer between pad and rotor, and holes give it a way out.", "scenes": [2, 3], "sources": [
+    {"url": "https://www.motor.com/magazine-summary/performance-perspectives-january-2009/", "title": "Performance Perspectives, MOTOR Magazine", "quote": "provide a path for the gas to escape"},
+    {"url": "https://engineerfix.com/why-do-some-rotors-have-holes-in-them/", "title": "Why Do Some Rotors Have Holes in Them?", "quote": "stemmed from a problem encountered in racing during the 1960s and 1970s"}]},
+  {"text": "Holes help clear a film of water.", "scenes": [3], "sources": [
+    {"url": "https://www.slashgear.com/1859911/drilled-vs-slotted-rotors-differences", "title": "Drilled Vs. Slotted Rotors", "quote": "wipe or sweep away a thin film of water"}]},
+  {"text": "Drilled holes create stress points where cracks can start.", "scenes": [0, 4, 5], "sources": [
+    {"url": "https://www.slashgear.com/1888045/why-high-performance-cars-use-drilled-slotted-rotors", "title": "Why High-Performance Cars Use Drilled And Slotted Rotors", "quote": "the holes create stress points"},
+    {"url": "https://engineerfix.com/do-drilled-rotors-make-a-difference/", "title": "Do Drilled Rotors Make a Difference?", "quote": "high risk of thermal cracking associated with drilled rotors"}]}
+ ],
+ "description": "The holes are not mainly for cooling. They keep the pad touching the disc, and they cost strength to do it.",
+ "hashtags": ["engineering", "cars", "brakes", "supercars", "howitworks"]
+}

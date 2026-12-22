@@ -1,0 +1,59 @@
+{
+ "title": "Train wheels are not cylinders. Here is why",
+ "structure": "hidden_detail",
+ "hooks": ["A train has no steering wheel. So what turns it?", "Look closely: train wheels are cones.", "Both wheels are locked to one axle. That should fail in a corner."],
+ "original_point": "The taper turns a sideways slide into a change of rolling radius, so two wheels locked to one axle get a differential with no gears at all.",
+ "scenes": [
+  {"say": "A train axle has no steering and no differential. So how does it get around a corner?",
+   "visual": {"type": "hook", "text": "How does a train steer?", "shapes": [
+     {"kind": "rect", "x": 200, "y": 470, "w": 600, "h": 60, "tone": "dark"},
+     {"kind": "poly", "points": [[150, 260], [250, 215], [250, 785], [150, 740]], "tone": "metal"},
+     {"kind": "poly", "points": [[850, 260], [750, 215], [750, 785], [850, 740]], "tone": "metal"},
+     {"kind": "rect", "x": 160, "y": 770, "w": 80, "h": 120, "tone": "accent", "at": 0.3},
+     {"kind": "rect", "x": 760, "y": 770, "w": 80, "h": 120, "tone": "accent", "at": 0.3}]}},
+  {"say": "Here is the problem. In a curve, the outer rail is longer. But both wheels are fixed to one solid axle, so they must turn together.",
+   "visual": {"type": "diagram", "title": "The outer rail is longer", "shapes": [
+     {"kind": "line", "points": [[80, 900], [110, 700], [190, 510], [320, 350], [490, 230], [690, 150], [900, 120]], "tone": "accent", "width": 18},
+     {"kind": "line", "points": [[380, 900], [400, 780], [450, 660], [530, 560], [640, 480], [770, 430], [900, 415]], "tone": "cool", "width": 18, "at": 0.4},
+     {"kind": "label", "x": 300, "y": 180, "text": "Longer", "tone": "accent", "at": 1.6},
+     {"kind": "label", "x": 770, "y": 580, "text": "Shorter", "tone": "cool", "at": 1.9},
+     {"kind": "line", "points": [[190, 510], [450, 660]], "tone": "metal", "width": 30, "at": 3},
+     {"kind": "label", "x": 700, "y": 780, "text": "One solid axle", "to": [345, 605], "at": 3.4}]}},
+  {"say": "The trick is hidden in the wheel. It is not a cylinder. It is slightly cone shaped, fatter on the inside.",
+   "visual": {"type": "compare", "title": "The hidden detail", "left": {"label": "You imagine", "shapes": [
+       {"kind": "rect", "x": 330, "y": 150, "w": 340, "h": 640, "tone": "metal"},
+       {"kind": "rect", "x": 390, "y": 800, "w": 220, "h": 140, "tone": "accent"}]},
+     "right": {"label": "Real shape", "shapes": [
+       {"kind": "poly", "points": [[330, 235], [670, 150], [670, 790], [330, 705]], "tone": "metal"},
+       {"kind": "rect", "x": 390, "y": 765, "w": 220, "h": 170, "tone": "accent"},
+       {"kind": "label", "x": 500, "y": 80, "text": "A cone", "size": 110, "tone": "good", "at": 1.5}]}}},
+  {"say": "When the train enters a curve, the axle slides outward. Now the outer wheel rolls on its fat part, and the inner wheel rolls on its thin part.",
+   "visual": {"type": "diagram", "title": "Slide sideways, change size", "shapes": [
+     {"kind": "rect", "x": 140, "y": 740, "w": 90, "h": 150, "tone": "accent"},
+     {"kind": "rect", "x": 700, "y": 740, "w": 90, "h": 150, "tone": "accent"},
+     {"kind": "rect", "x": 230, "y": 470, "w": 470, "h": 60, "tone": "dark", "anim": {"type": "move", "dx": 70, "dy": 0}},
+     {"kind": "poly", "points": [[60, 330], [260, 265], [260, 735], [60, 670]], "tone": "metal", "anim": {"type": "move", "dx": 70, "dy": 0}},
+     {"kind": "poly", "points": [[870, 330], [670, 265], [670, 735], [870, 670]], "tone": "metal", "anim": {"type": "move", "dx": 70, "dy": 0}},
+     {"kind": "arrow", "from": [330, 390], "to": [640, 390], "tone": "good", "at": 0.8},
+     {"kind": "label", "x": 190, "y": 960, "text": "Thin part", "tone": "cool", "at": 3.6},
+     {"kind": "label", "x": 750, "y": 960, "text": "Fat part", "tone": "hot", "at": 2.6}]}},
+  {"say": "A bigger circle covers more track in one turn. So the axle steers itself, like a rolling paper cup.",
+   "visual": {"type": "diagram", "title": "It rolls like a paper cup", "shapes": [
+     {"kind": "line", "points": [[160, 850], [190, 640], [300, 460], [480, 330], [700, 270]], "dashed": true, "tone": "accent"},
+     {"kind": "line", "points": [[470, 850], [490, 740], [550, 650], [640, 590], [750, 560]], "dashed": true, "tone": "cool"},
+     {"kind": "poly", "points": [[250, 420], [390, 590], [560, 700], [600, 650], [470, 530], [340, 330]], "tone": "metal", "anim": {"type": "swing", "dx": 40, "dy": -30, "hz": 0.35}},
+     {"kind": "arrow", "from": [650, 420], "to": [860, 360], "tone": "good", "at": 0.8}]}},
+  {"say": "The catch: at high speed that same cone makes the axle weave from side to side. Engineers call it hunting. No steering wheel, no gears. Just a cone. That is",
+   "visual": {"type": "graph", "title": "The catch: hunting", "x_label": "Along the track", "y_label": "Sideways", "points": [[0, 0.5], [0.05, 0.54], [0.1, 0.55], [0.15, 0.5], [0.2, 0.43], [0.25, 0.42], [0.3, 0.5], [0.35, 0.61], [0.4, 0.62], [0.45, 0.5], [0.5, 0.35], [0.55, 0.34], [0.6, 0.5], [0.65, 0.7], [0.7, 0.72], [0.75, 0.5], [0.8, 0.24], [0.85, 0.22], [0.9, 0.5], [0.95, 0.82], [1, 0.86]], "marker": {"index": 18, "text": "Weaving grows"}}}
+ ],
+ "claims": [
+  {"text": "Conical treads on a solid axle let the wheels roll at different radii, so the wheelset steers itself in a curve.", "scenes": [0, 1, 2, 3, 4], "sources": [
+    {"url": "https://patents.google.com/patent/US4026217", "title": "US4026217A: Self steering railway axles and wheels on track curvatures", "quote": "Self steering railway axles and wheels on track curvatures"},
+    {"url": "https://en.wikipedia.org/wiki/Train_wheel", "title": "Train wheel, Wikipedia", "quote": "The conical shape has a steering effect"}]},
+  {"text": "The same conicity causes hunting oscillation at high speed.", "scenes": [5], "sources": [
+    {"url": "https://patents.google.com/patent/US4026217", "title": "US4026217A: Self steering railway axles and wheels on track curvatures", "quote": "oscillatory instability otherwise known as hunting"},
+    {"url": "https://en.wikipedia.org/wiki/Hunting_oscillation", "title": "Hunting oscillation, Wikipedia", "quote": "Hunting oscillation is a self-oscillation"}]}
+ ],
+ "description": "One solid axle, no steering, no differential. The shape of the wheel does all the work.",
+ "hashtags": ["engineering", "trains", "railway", "physics", "howitworks"]
+}

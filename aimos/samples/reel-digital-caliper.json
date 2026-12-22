@@ -1,0 +1,23 @@
+{
+ "title": "What a digital caliper really measures",
+ "structure": "hidden_detail",
+ "hooks": ["There are no gears in this caliper.", "How does a caliper count hundredths?", "This tool measures without touching its own scale."],
+ "original_point": "The scale reads position electrically, so a flat battery or coolant on the strip gives a wrong number even when the jaws are perfect. Always zero it with the jaws closed.",
+ "scenes": [
+  {"say": "Hi, I am Tara, an AI host. This caliper measures without any gears. So how does it know the distance?", "visual": {"type": "presenter", "mood": "hello", "text": "No gears inside"}},
+  {"say": "Watch the slider. It moves over a strip with a hidden pattern of metal pads.", "visual": {"type": "footage", "text": "The slider and the strip"}},
+  {"say": "The pads on the slider pass the pads on the strip. The electrical signal rises and falls, and the chip counts the change.",
+   "visual": {"type": "diagram", "title": "Pads pass over pads", "shapes": [
+     {"kind": "rect", "x": 60, "y": 600, "w": 880, "h": 150, "tone": "dark"},
+     {"kind": "rect", "x": 100, "y": 625, "w": 90, "h": 100, "tone": "accent"}, {"kind": "rect", "x": 280, "y": 625, "w": 90, "h": 100, "tone": "accent"},
+     {"kind": "rect", "x": 460, "y": 625, "w": 90, "h": 100, "tone": "accent"}, {"kind": "rect", "x": 640, "y": 625, "w": 90, "h": 100, "tone": "accent"},
+     {"kind": "rect", "x": 820, "y": 625, "w": 90, "h": 100, "tone": "accent"},
+     {"kind": "rect", "x": 330, "y": 380, "w": 340, "h": 170, "tone": "metal", "anim": {"type": "swing", "dx": 170, "dy": 0, "hz": 0.3}},
+     {"kind": "label", "x": 500, "y": 300, "text": "Slider"}, {"kind": "label", "x": 500, "y": 850, "text": "Strip"}]}},
+  {"say": "The weak point is dirt. Coolant or chips on that strip can disturb the reading, so wipe it and set zero with the jaws closed.", "visual": {"type": "footage", "text": "Wipe, close, zero", "start": 3}},
+  {"say": "The link is in my bio, and it is an affiliate link. Which tool should I open up next?", "visual": {"type": "presenter", "mood": "bye", "text": "Which tool is next?"}}
+ ],
+ "claims": [{"text": "Digital calipers sense position with a pattern of pads on the strip.", "scenes": [0, 1, 2, 3], "sources": [{"url": "https://example.com/replace-with-the-makers-page", "title": "Replace with the maker's specification page", "quote": "replace with exact words from the page"}]}],
+ "description": "Affiliate | AI presenter. How a digital caliper reads distance, and the one habit that keeps it honest.",
+ "hashtags": ["engineering", "tools", "caliper", "workshop"]
+}

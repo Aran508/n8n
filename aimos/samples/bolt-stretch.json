@@ -1,0 +1,63 @@
+{
+ "title": "A tight bolt is actually a stretched spring",
+ "structure": "impossible_job",
+ "hooks": ["A tight bolt is longer than a loose one.", "Your wrench is lying to you.", "Steel bolts stretch. That is how they hold."],
+ "original_point": "A bolt holds by its stretch, not its grip, and torque measures mostly friction. So a dry thread and an oily thread at the same torque give very different clamping.",
+ "scenes": [
+  {"say": "This steel bolt just got longer. And if it had not, your engine would come apart.",
+   "visual": {"type": "hook", "text": "This bolt just got longer", "shapes": [
+     {"kind": "bolt", "x": 500, "y": 200, "w": 130, "h": 560, "tone": "metal", "anim": {"type": "stretch", "sy": 1.16}},
+     {"kind": "line", "points": [[250, 760], [750, 760]], "dashed": true, "tone": "muted"},
+     {"kind": "line", "points": [[250, 850], [750, 850]], "dashed": true, "tone": "accent", "at": 1},
+     {"kind": "arrow", "from": [800, 700], "to": [800, 855], "tone": "accent", "at": 0.8}]}},
+  {"say": "A bolt has an impossible job. Hold two parts so hard that vibration cannot move them, with nothing pushing on it.",
+   "visual": {"type": "diagram", "title": "Two parts trying to separate", "shapes": [
+     {"kind": "rect", "x": 130, "y": 330, "w": 740, "h": 170, "tone": "cool", "hatch": true, "anim": {"type": "swing", "dx": 0, "dy": -14, "hz": 2}},
+     {"kind": "rect", "x": 130, "y": 520, "w": 740, "h": 170, "tone": "accent", "hatch": true, "anim": {"type": "swing", "dx": 0, "dy": 14, "hz": 2}},
+     {"kind": "arrow", "from": [250, 300], "to": [250, 120], "tone": "hot", "at": 1.2},
+     {"kind": "arrow", "from": [750, 300], "to": [750, 120], "tone": "hot", "at": 1.2},
+     {"kind": "arrow", "from": [250, 720], "to": [250, 900], "tone": "hot", "at": 1.2},
+     {"kind": "arrow", "from": [750, 720], "to": [750, 900], "tone": "hot", "at": 1.2}]}},
+  {"say": "So it becomes a spring. Tightening stretches the steel a tiny amount. The steel wants to shrink back, and that pull squeezes the parts together.",
+   "visual": {"type": "diagram", "title": "Stretch in, squeeze out", "shapes": [
+     {"kind": "rect", "x": 130, "y": 330, "w": 740, "h": 170, "tone": "cool", "hatch": true},
+     {"kind": "rect", "x": 130, "y": 510, "w": 740, "h": 170, "tone": "accent", "hatch": true},
+     {"kind": "rect", "x": 420, "y": 330, "w": 160, "h": 350, "tone": "dark"},
+     {"kind": "spring", "x": 500, "y": 330, "w": 120, "h": 350, "coils": 7, "tone": "metal", "at": 0.6, "anim": {"type": "pulse", "hz": 0.8}},
+     {"kind": "rect", "x": 370, "y": 250, "w": 260, "h": 80, "tone": "metal"},
+     {"kind": "rect", "x": 370, "y": 680, "w": 260, "h": 80, "tone": "metal"},
+     {"kind": "arrow", "from": [230, 120], "to": [230, 315], "tone": "good", "at": 4.6},
+     {"kind": "arrow", "from": [770, 120], "to": [770, 315], "tone": "good", "at": 4.6},
+     {"kind": "arrow", "from": [230, 890], "to": [230, 695], "tone": "good", "at": 4.6},
+     {"kind": "arrow", "from": [770, 890], "to": [770, 695], "tone": "good", "at": 4.6}]}},
+  {"say": "Now the strange part. Only about ten percent of your wrench effort stretches the bolt. Friction eats the rest.",
+   "visual": {"type": "number", "value": "~10%", "caption": "of the torque stretches the bolt"}},
+  {"say": "So an oily bolt and a dry bolt, at the same torque, clamp very differently.",
+   "visual": {"type": "compare", "title": "Same torque, different clamp", "left": {"label": "Dry thread", "shapes": [
+       {"kind": "bolt", "x": 500, "y": 200, "w": 190, "h": 560, "tone": "metal"},
+       {"kind": "label", "x": 500, "y": 960, "text": "Less stretch", "size": 100, "tone": "hot", "at": 0.8}]},
+     "right": {"label": "Oily thread", "shapes": [
+       {"kind": "bolt", "x": 500, "y": 200, "w": 190, "h": 560, "tone": "metal", "anim": {"type": "stretch", "sy": 1.13}},
+       {"kind": "label", "x": 500, "y": 960, "text": "More stretch", "size": 100, "tone": "good", "at": 1.2}]}}},
+  {"say": "That is why many engines use a small torque, then a fixed angle. The angle sets the stretch directly. Turn it that far, and",
+   "visual": {"type": "diagram", "title": "Turn by angle, not by feel", "shapes": [
+     {"kind": "circle", "x": 500, "y": 520, "radius": 330, "hollow": true, "tone": "muted"},
+     {"kind": "poly", "points": [[640, 520], [570, 641], [430, 641], [360, 520], [430, 399], [570, 399]], "tone": "metal", "anim": {"type": "spin", "rpm": 6}},
+     {"kind": "line", "points": [[500, 520], [500, 170]], "dashed": true, "tone": "ink"},
+     {"kind": "line", "points": [[500, 520], [850, 520]], "dashed": true, "tone": "accent", "at": 1.5},
+     {"kind": "label", "x": 800, "y": 240, "text": "Fixed angle", "tone": "accent", "at": 1.8}]}}
+ ],
+ "claims": [
+  {"text": "Tightening stretches a bolt, and the stretch produces an equal and opposite clamping force.", "scenes": [0, 1, 2], "sources": [
+    {"url": "https://accu-components.com/us/p/551-an-engineers-guide-to-bolt-preload-clamping-force", "title": "An Engineer's Guide to Bolt Preload, Accu", "quote": "you set two forces working against each other"},
+    {"url": "https://www-mdp.eng.cam.ac.uk/web/library/enginfo/textbooks_dvd_only/DAN/threads/preload/preload.html", "title": "Preload and its control, University of Cambridge", "quote": "applied torque generates preload"}]},
+  {"text": "Only about 10 percent of the applied torque produces preload; friction takes the rest, so lubrication changes the clamp load.", "scenes": [3, 4], "sources": [
+    {"url": "https://www-mdp.eng.cam.ac.uk/web/library/enginfo/textbooks_dvd_only/DAN/threads/preload/preload.html", "title": "Preload and its control, University of Cambridge", "quote": "Only some 10% of the applied torque generates preload"},
+    {"url": "https://accu-components.com/us/p/551-an-engineers-guide-to-bolt-preload-clamping-force", "title": "An Engineer's Guide to Bolt Preload, Accu", "quote": "That leaves only about 10 to 15% doing the real job"}]},
+  {"text": "Torque-to-yield bolts are tightened with a snug torque and then a fixed angle.", "scenes": [5], "sources": [
+    {"url": "https://accu-components.com/p/535-what-is-torque-to-yield-understanding-tty-bolts-tightening", "title": "What is Torque to Yield?, Accu", "quote": "30 Nm snug torque, then 90°, then a further 90°"},
+    {"url": "https://www.assemblymag.com/articles/84466-stretch-bolts-for-precise-assembly", "title": "Stretch Bolts for Precise Assembly, Assembly Magazine", "quote": "One bolt may get 80 percent of the required force; another may get 120 percent"}]}
+ ],
+ "description": "Bolts hold because they stretch. Torque is only a rough guess at how much.",
+ "hashtags": ["engineering", "mechanical", "bolts", "engines", "howitworks"]
+}
