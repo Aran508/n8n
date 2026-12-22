@@ -113,7 +113,7 @@ def upload_youtube(video: Video) -> str:
     else:
         status = {"selfDeclaredMadeForKids": False, "containsSyntheticMedia": True, "privacyStatus": "private",
                   "publishAt": video.scheduled_for.strftime("%Y-%m-%dT%H:%M:%SZ")}
-        r = call("youtube", "videos.insert", "POST", "https://www.googleapis.com/upload/youtube/v3/videos", config().youtube.upload_units,
+        r = call("youtube", "videos.insert", "POST", "https://www.googleapis.com/upload/youtube/v3/videos",
                  params={"uploadType": "resumable", "part": "snippet,status"},
                  headers={**auth, "X-Upload-Content-Type": "video/mp4", "X-Upload-Content-Length": str(size)},
                  json={"snippet": {"title": doc.title, "description": caption(doc), "tags": doc.hashtags, "categoryId": "28"}, "status": status})

@@ -1,7 +1,9 @@
 """Command line. Run "aimos" with no arguments to see every command."""
 
 import argparse
+import getpass
 import json
+import os
 import re
 import shutil
 import socket
@@ -299,15 +301,48 @@ def label_on(_):
     print("Confirmed. Reels can be posted.")
 
 
+def _ask_secret(name: str, label: str) -> None:
+    """Ask once for a value that belongs in .env, and save it there. It is never shown on screen."""
+    if secret(name):
+        return
+    value = getpass.getpass(f"{label} (nothing shows while you paste; then press Enter): ").strip()
+    if not value or not value.isprintable() or any(c in value for c in " \t'\"#"):
+        raise SetupNeeded("That value is empty or has a space in it. Copy it again and retry.")
+    env = ROOT / ".env"
+    text = env.read_text(encoding="utf-8") if env.exists() else ""
+    line = f"{name}={value}"
+    text, found = re.subn(rf"(?m)^{name}=.*$", lambda _: line, text)
+    env.write_text(text if found else f"{text.rstrip()}\n{line}\n", encoding="utf-8")
+    os.environ[name] = value
+
+
 @command(arg("provider", choices=["youtube", "instagram"]))
 def connect(a):
-    """sign in on Google's or Meta's own page"""
+    """connect your own account; asks for anything it needs"""
     def choose(names):
         for i, name in enumerate(names, 1):
             print(f"{i}. {name}")
-        return int(input("Which account? ")) - 1
+        number = input("Which account? ").strip()
+        if not number.isdigit() or not 1 <= int(number) <= len(names):
+            raise ValueError("Choose one of the numbers shown.")
+        return int(number) - 1
 
-    print("Connected:", accounts.connect_youtube() if a.provider == "youtube" else accounts.connect_instagram(choose))
+    if a.provider == "youtube":
+        _ask_secret("GOOGLE_CLIENT_ID", "Google client ID")
+        if not secret("GOOGLE_CLIENT_ID").endswith(".apps.googleusercontent.com"):
+            _forget("GOOGLE_CLIENT_ID")
+            raise SetupNeeded("A Google client ID ends in .apps.googleusercontent.com. Copy it again and retry.")
+        _ask_secret("GOOGLE_CLIENT_SECRET", "Google client secret")
+        name = accounts.connect_youtube()
+    else:
+        name = accounts.connect_instagram(getpass.getpass("Instagram token (nothing shows while you paste; then press Enter): ").strip(), choose)
+    print("Connected:", name)
+
+
+def _forget(name: str) -> None:
+    env = ROOT / ".env"
+    env.write_text(re.sub(rf"(?m)^{name}=.*$", f"{name}=", env.read_text(encoding="utf-8")), encoding="utf-8")
+    os.environ.pop(name, None)
 
 
 @command(arg("provider", choices=["youtube", "instagram"]))

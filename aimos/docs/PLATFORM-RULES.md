@@ -1,13 +1,14 @@
 # Platform rules, as of 22 December 2026
 
-The official Google and Meta developer pages could not be opened from the build environment, so these come from search
-results and the owner's plan. **Read the linked pages before setting `dry_run: false`.**
+Checked against the official pages on that date where the table says so. **Check the rest before setting `dry_run: false`.**
 
 | Rule | Where it is enforced | Confidence |
 |---|---|---|
 | Uploads from an unaudited YouTube API project stay private | `youtube.audit_passed`, manual export | From the plan; check [videos.insert](https://developers.google.com/youtube/v3/docs/videos/insert) |
-| YouTube upload quota | `youtube.upload_units` | **Conflicting**: 1,600 units, or a separate limit of 100 uploads a day. The safer figure is used. See [quota costs](https://developers.google.com/youtube/v3/determine_quota_cost) |
-| Instagram accepts `is_ai_generated` when a post is created | Always sent for Reels | In [Meta's changelog](https://developers.facebook.com/documentation/instagram-platform/changelog); not confirmed specifically for Reels |
+| 100 uploads and 100 searches a day, separate from 10,000 units for everything else | `accounts.YOUTUBE_CAPS` | Official: [quota costs](https://developers.google.com/youtube/v3/determine_quota_cost) |
+| Reels accept `is_ai_generated` when they are created | Always sent | Official: [resumable uploads](https://developers.facebook.com/documentation/instagram-platform/content-publishing/resumable-uploads) |
+| New Meta apps connect through Unified Login | `accounts.connect_instagram` | Official: [get started](https://developers.facebook.com/documentation/instagram-platform/instagram-api-with-unified-login/get-started) |
+| At most 100 posts through the API in 24 hours (the same page also says 50) | Live limit is read before each post | Official: [publishing](https://developers.facebook.com/documentation/instagram-platform/content-publishing) |
 | Instagram limits recommendations of unlabelled realistic AI posts | AI flag, on-screen label, profile label | [TechCrunch, 2 December 2026](https://techcrunch.com/2026/12/02/instagram-cracks-down-on-undisclosed-realistic-ai-generated-content/) |
 | Instagram video upload without public hosting | `publisher.publish_instagram` | [Resumable uploads](https://developers.facebook.com/documentation/instagram-platform/content-publishing/resumable-uploads) |
 | Amazon's old product API is replaced by the Creators API | Products are entered by hand | [Amazon's notice](https://affiliate-program.amazon.com/creatorsapi/docs/en-us/paapiv5-deprecation) |

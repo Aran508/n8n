@@ -48,7 +48,6 @@ class YouTube(Strict):
     approval_mode: Literal["required", "exceptions_only"] = "required"
     long_video: str = "sun 10:00"
     daily_quota_units: int = 10_000
-    upload_units: int = 1_600
 
 
 class Instagram(Strict):

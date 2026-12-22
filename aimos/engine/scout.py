@@ -25,11 +25,11 @@ SMALL_CHANNEL = 10_000
 
 
 def measure(query: str) -> dict:
-    """Views and channel sizes of popular recent Shorts for one search. Costs 102 of 10,000 free units a day."""
+    """Views and channel sizes of popular recent Shorts for one search. Uses 1 of 100 free searches a day."""
     key = require("YOUTUBE_API_KEY", "It is free; see docs/SETUP.md, step 3.")
     after = (now() - timedelta(days=90)).strftime("%Y-%m-%dT%H:%M:%SZ")
     head = {"X-Goog-Api-Key": key}
-    found = call("youtube", "search.list", "GET", f"{API}/search", 100, headers=head, params={
+    found = call("youtube", "search.list", "GET", f"{API}/search", headers=head, params={
         "part": "snippet", "q": query, "type": "video", "videoDuration": "short", "order": "viewCount", "publishedAfter": after, "maxResults": 50, "relevanceLanguage": "en"}).json()["items"]
     if not found:
         return {"query": query, "videos": 0, "score": 0.0, "checked_at": now().isoformat()}

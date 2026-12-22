@@ -113,7 +113,7 @@ def test_exported_video_is_not_also_uploaded(add_video):
 def test_free_quota_is_respected(add_video, platform):
     platform(YouTube())
     with session() as s:
-        s.add(db.ApiCall(provider="youtube", operation="x", units=9000))
+        s.add_all([db.ApiCall(provider="youtube", operation="videos.insert") for _ in range(100)])
     with pytest.raises(accounts.QuotaReached):
         publisher.upload_youtube(get(add_video("scheduled", scheduled_for=now() + timedelta(hours=3))))
 
@@ -210,3 +210,74 @@ def test_disconnect_revokes_and_forgets(platform):
     assert accounts.disconnect("youtube") and seen == ["/revoke"]
     with pytest.raises(config.SetupNeeded):
         accounts.account("youtube")
+
+
+TOKEN = "EAAB" + "x" * 60
+
+
+def test_instagram_connects_with_a_dashboard_token(platform):
+    asked = []
+
+    def handler(r):
+        asked.append(r.url.path)
+        assert r.headers["authorization"] == f"Bearer {TOKEN}" and TOKEN not in str(r.url)
+        data = [{"id": "77", "username": "gear"}] if "assigned" in r.url.path else [{"quota_usage": 0}]
+        return httpx.Response(200, json={"data": data})
+
+    platform(handler)
+    assert accounts.connect_instagram(TOKEN) == "gear" and accounts.account("instagram").external_id == "77"
+    assert accounts.token("instagram") == TOKEN and TOKEN not in accounts.account("instagram").access_token
+    assert len(asked) == 2 and accounts.disconnect("instagram")
+
+
+@pytest.mark.parametrize("token, reply, says", [("abc", 200, "does not look like"), (TOKEN, 400, "did not accept"), (TOKEN, 200, "no Instagram account")])
+def test_instagram_token_problems_are_explained(platform, token, reply, says):
+    platform(lambda r: httpx.Response(reply, json={"data": []}))
+    with pytest.raises(config.SetupNeeded, match=says):
+        accounts.connect_instagram(token)
+
+
+def test_token_without_publishing_permission(platform):
+    platform(lambda r: httpx.Response(200, json={"data": [{"id": "77", "username": "g"}]}) if "assigned" in r.url.path else httpx.Response(403, json={"error": "x"}))
+    with pytest.raises(config.SetupNeeded, match="instagram_content_publish"):
+        accounts.connect_instagram(TOKEN)
+
+
+@pytest.mark.parametrize("granted, works", [(accounts.GOOGLE_SCOPES, True), ("https://www.googleapis.com/auth/youtube.readonly", False)])
+def test_youtube_sign_in_from_start_to_finish(platform, monkeypatch, tmp_path, granted, works):
+    """A pretend browser follows the sign-in link and returns to the real local address."""
+    import getpass
+    import threading
+    import urllib.request
+    from urllib.parse import parse_qs, urlsplit
+
+    from engine import cli
+
+    (tmp_path / ".env").write_text("GOOGLE_CLIENT_ID=\nGOOGLE_CLIENT_SECRET=\n")
+    monkeypatch.setattr(cli, "ROOT", tmp_path)
+    for name in ("GOOGLE_CLIENT_ID", "GOOGLE_CLIENT_SECRET"):
+        monkeypatch.setenv(name, "")
+    answers = iter(["123.apps.googleusercontent.com", "shh-secret"])
+    monkeypatch.setattr(getpass, "getpass", lambda _: next(answers))
+
+    def browser(url):
+        q = {k: v[0] for k, v in parse_qs(urlsplit(url).query).items()}
+        back = f"{q['redirect_uri']}?state={q['state']}&code=c0de"
+        opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+        threading.Thread(target=lambda: opener.open(back).read(), daemon=True).start()
+
+    monkeypatch.setattr(accounts.webbrowser, "open", browser)
+
+    def google(r):
+        if r.url.path == "/token":
+            assert "code=c0de" in r.read().decode()
+            return httpx.Response(200, json={"access_token": "a", "refresh_token": "r", "expires_in": 3600, "scope": granted})
+        return httpx.Response(200, json={"items": [{"id": "UC9", "snippet": {"title": "My channel"}}]})
+
+    platform(google)
+    if works:
+        cli.main(["connect", "youtube"])
+        assert accounts.account("youtube").external_id == "UC9" and "shh-secret" in (tmp_path / ".env").read_text()
+    else:
+        with pytest.raises(SystemExit, match="tick all"):
+            cli.main(["connect", "youtube"])

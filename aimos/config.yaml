@@ -31,10 +31,9 @@ youtube:
   approval_mode: required  # or exceptions_only (needs 60 days live and under 5% rejections)
   daily_quota_units: 10000
   long_video: "sun 10:00"  # weekly slot for the long video
-  upload_units: 1600       # sources disagree on this figure; the higher one is the safe assumption
 
 instagram:
-  graph_version: v25.0
+  graph_version: v27.0
   slots: ["20:30"]
 
 stages:                    # YouTube posting times. Change stage with: aimos stage 2

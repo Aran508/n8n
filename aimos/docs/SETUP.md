@@ -34,21 +34,30 @@ Then: `uv run aimos niches`
 
 ## 4. Connect YouTube
 
-1. In the same project, set up the OAuth consent screen and add your own Google account as a test user.
-2. Create an OAuth client of type **Desktop app**. Put its ID and secret in `.env`.
-3. `uv run aimos connect youtube` opens Google's own sign-in page.
+1. In the same Google project, open **Google Auth Platform** and press **Get started**. App name: AIMOS. Audience: **External**.
+2. Open **Audience**, then under **Test users** add the Google account that owns your channel.
+3. Open **Clients**, **Create client**, type **Desktop app**. Keep the window with the client ID and secret open.
+4. Run `uv run aimos connect youtube`, paste both, and sign in on Google's page. Tick every permission box.
+   Google warns that the app is not verified. That is expected: it is your own app.
 
-While the consent screen is in "Testing", Google ends the sign-in after about 7 days; you then connect again.
+While the app is in "Testing", Google ends the sign-in after about 7 days; run the same command again.
 Uploads from a project that has not passed Google's audit stay private. Apply for the audit, and until it passes leave
 `youtube.audit_passed: false`: the engine saves each day's videos in `export/` with the title, text and time for you.
 
 ## 5. Connect Instagram
 
-1. Use a professional account linked to a Facebook Page.
-2. At developers.facebook.com create an app, add the Instagram product, and put the app ID and secret in `.env`.
-   Your own account can use the app in development mode.
-3. `uv run aimos connect instagram`
-4. In the Instagram app, turn on the AI-generated label for your profile, then run `uv run aimos label-on`.
+Your Instagram must be a professional account (Creator or Business). A Facebook Page is not needed.
+
+1. At developers.facebook.com/apps press **Create app**, choose **Manage messaging & content on Instagram**, and connect it to
+   a business portfolio (Meta offers to create a free one).
+2. Open **Use cases**, **Customize**, **API setup with Unified login**. Under **Configure your app** press **Create new
+   configuration**, then **Edit permissions**: keep `instagram_content_publish`, add `instagram_manage_insights`, remove the ads
+   permissions. Choose a token that does not expire if Meta offers it. Press **Use this configuration**.
+3. Under **Generate access tokens** press **Add account** and invite your Instagram account. Accept on instagram.com:
+   **Settings**, **Website permissions**, **Apps and websites**, **Tester invites**.
+4. Press **Generate token** and copy it. Meta shows it once.
+5. Run `uv run aimos connect instagram` and paste it.
+6. In the Instagram app, turn on the AI-generated label for your profile, then run `uv run aimos label-on`.
 
 Reels are posted at their exact time by this program, so the PC must be on and awake then. A missed Reel moves to the next slot.
 YouTube videos are uploaded early and YouTube publishes them itself, so the PC may be off.
