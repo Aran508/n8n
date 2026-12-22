@@ -4,15 +4,11 @@ Everything here is free. Do step 1 first; you can make videos before doing the r
 
 ## 1. Install (PowerShell)
 
-    winget install astral-sh.uv OpenJS.NodeJS.LTS Gyan.FFmpeg Git.Git
+Paste this one line. It installs everything into `aimos-app` in your user folder, and is safe to run again:
 
-Close PowerShell, open it again, then in the `aimos` folder:
+    irm https://raw.githubusercontent.com/Aran508/n8n/claude/lucid-mendel-46cbp9/aimos/setup.ps1 | iex
 
-    uv sync --extra voice
-    cd video; npm install; cd ..
-    uv run aimos init
-    uv run aimos setup-voice
-    uv run aimos doctor
+Afterwards, double-click `start.cmd` in `aimos-app\aimos` to start AIMOS. The commands below are typed in that folder.
 
 `doctor` lists anything still missing.
 
