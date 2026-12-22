@@ -15,11 +15,13 @@ MySong.sri/
 A global `library.db` holds the project list, the sample library and settings.
 *Phase 1 (webview) uses IndexedDB stores `projects`, `assets` and `exports` with the same manifest JSON.*
 
-## Manifest (v3)
-See `core/src/lib.rs` and `desktop/src/core/types.ts`. They are kept identical by the contract test `core/fixtures/ts-manifest-v3.json` (older fixtures test the migrations). Rules:
+## Manifest (v4)
+See `core/src/lib.rs` and `desktop/src/core/types.ts`. They are kept identical by the contract test `core/fixtures/ts-manifest-v4.json` (older fixtures test the migrations). Rules:
 - `manifestVersion` must be an integer. Readers refuse newer versions and run stepwise migrations `n → n+1` for older ones.
-- Version history: v1 (Phase 1); v2 adds clip `fadeIn`/`fadeOut` and project `loop` (ADR 0004); v3 adds the optional asset `derivation` (ADR 0005).
-- `derivation` (generated audio such as AI stems): `kind`, `sourceAssetId` (must exist, must not be itself), `sourceOffset`/`length` in source frames, `stem`, `model`, `modelVersion`, `jobId`, `quality {rating good|fair|poor|silent, note, shareDb, rmsDbfs, residualDb}`, `createdAt`. It maps to the `separated_stems` table in the SQLite schema.
+- Version history: v1 (Phase 1); v2 adds clip `fadeIn`/`fadeOut` and project `loop` (ADR 0004); v3 adds the optional asset `derivation` (ADR 0005); v4 adds `patterns` and the `pattern` derivation kind (ADR 0007).
+- `patterns[]` (built-in instruments): `id`, `name`, `instrument`, `bars` (1–64), `stepsPerBeat` (1–16), `notes[{step, length ≥ 1, pitch 0–127, velocity 0–1}]`. Stored in the `midi_events` table in the SQLite schema (tick = step × PPQ / stepsPerBeat).
+- `derivation {kind: 'pattern', patternId, createdAt}`: an asset with `format: 'pattern'` and no stored bytes. Its audio is rendered from the pattern; `frames` equals the pattern length at the project tempo.
+- `derivation` (AI stems, `kind: 'separation'`): `sourceAssetId` (must exist, must not be itself), `sourceOffset`/`length` in source frames, `stem`, `model`, `modelVersion`, `jobId`, `quality {rating good|fair|poor|silent, note, shareDb, rmsDbfs, residualDb}`, `createdAt`. It maps to the `separated_stems` table in the SQLite schema.
 - All time values are integer frames at `sampleRate`.
 - Each clip must reference an existing asset, and `sourceOffset + length ≤ asset.frames`.
 

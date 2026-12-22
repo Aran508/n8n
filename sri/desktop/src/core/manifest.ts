@@ -19,6 +19,8 @@ const migrations: Record<number, Migration> = {
   }),
   // v2 -> v3: assets may carry an optional `derivation` (AI-separated stems). Nothing to change.
   2: (raw) => ({ ...raw }),
+  // v3 -> v4: instrument patterns; assets may be rendered from a pattern.
+  3: (raw) => ({ ...raw, patterns: [] }),
 };
 
 export function parseProject(json: string): Project {
@@ -47,12 +49,33 @@ function validate(raw: Record<string, unknown>) {
   need(Number.isInteger(raw.sampleRate) && (raw.sampleRate as number) > 0, 'sampleRate');
   need(Array.isArray(raw.assets), 'assets');
   need(Array.isArray(raw.tracks), 'tracks');
+  need(Array.isArray(raw.patterns), 'patterns');
+  const patternIds = new Set<string>();
+  for (const pt of raw.patterns as Record<string, unknown>[]) {
+    const id = String(pt.id);
+    need(typeof pt.id === 'string' && !patternIds.has(id), `pattern id ${id}`);
+    patternIds.add(id);
+    need(typeof pt.name === 'string' && typeof pt.instrument === 'string', `pattern ${id} name/instrument`);
+    need(Number.isInteger(pt.bars) && (pt.bars as number) >= 1 && (pt.bars as number) <= 64, `pattern ${id}.bars`);
+    need(Number.isInteger(pt.stepsPerBeat) && (pt.stepsPerBeat as number) >= 1 && (pt.stepsPerBeat as number) <= 16, `pattern ${id}.stepsPerBeat`);
+    need(Array.isArray(pt.notes), `pattern ${id}.notes`);
+    for (const n of pt.notes as Record<string, unknown>[]) {
+      need(Number.isInteger(n.step) && (n.step as number) >= 0, `pattern ${id} note step`);
+      need(Number.isInteger(n.length) && (n.length as number) >= 1, `pattern ${id} note length`);
+      need(Number.isInteger(n.pitch) && (n.pitch as number) >= 0 && (n.pitch as number) <= 127, `pattern ${id} note pitch`);
+      need(typeof n.velocity === 'number' && (n.velocity as number) >= 0 && (n.velocity as number) <= 1, `pattern ${id} note velocity`);
+    }
+  }
   const assetIds = new Set((raw.assets as { id: string }[]).map((a) => a.id));
   for (const a of raw.assets as Record<string, unknown>[]) {
     need(typeof a.id === 'string', 'asset id');
     const d = a.derivation as Record<string, unknown> | undefined;
     if (d === undefined) continue;
-    need(typeof d === 'object' && d !== null && d.kind === 'separation', `asset ${String(a.id)} derivation kind`);
+    need(typeof d === 'object' && d !== null && (d.kind === 'separation' || d.kind === 'pattern'), `asset ${String(a.id)} derivation kind`);
+    if (d.kind === 'pattern') {
+      need(patternIds.has(d.patternId as string), `asset ${String(a.id)} derivation pattern`);
+      continue;
+    }
     need(assetIds.has(d.sourceAssetId as string) && d.sourceAssetId !== a.id, `asset ${String(a.id)} derivation source`);
     need(Number.isInteger(d.sourceOffset) && (d.sourceOffset as number) >= 0, `asset ${String(a.id)} derivation.sourceOffset`);
     need(Number.isInteger(d.length) && (d.length as number) > 0, `asset ${String(a.id)} derivation.length`);

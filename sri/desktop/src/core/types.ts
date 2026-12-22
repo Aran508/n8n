@@ -1,5 +1,5 @@
 /**
- * SRI project model — manifest version 3 (v1 and v2 files are migrated on load).
+ * SRI project model — manifest version 4 (v1–v3 files are migrated on load).
  * Mirrors sri/core (Rust) `ProjectManifest`. Any change here must be made in
  * both places and in IMPORT_EXPORT_SPEC.md / DATABASE_SCHEMA.md.
  *
@@ -7,7 +7,7 @@
  * seconds, so edits are exact and reproducible across platforms.
  */
 
-export const MANIFEST_VERSION = 3;
+export const MANIFEST_VERSION = 4;
 
 export type Id = string;
 
@@ -32,11 +32,25 @@ export interface AssetRef {
 
 export type QualityRating = 'good' | 'fair' | 'poor' | 'silent';
 
+/** Provenance of a generated asset (manifest v3+). */
+export type Derivation = SeparationDerivation | PatternDerivation;
+
 /**
- * Provenance of a generated asset, e.g. an AI-separated stem. Keeps the link to
- * the original recording and the exact region that was processed.
+ * Audio rendered by SRI from a pattern with a built-in instrument (manifest v4).
+ * It has no stored bytes: it is rendered again from the pattern whenever it is
+ * needed, so the pattern's notes are the only source of truth.
  */
-export interface Derivation {
+export interface PatternDerivation {
+  kind: 'pattern';
+  patternId: Id;
+  createdAt: string;
+}
+
+/**
+ * An AI-separated stem. Keeps the link to the original recording and the
+ * exact region that was processed.
+ */
+export interface SeparationDerivation {
   kind: 'separation';
   /** The asset that was processed. Its bytes are never modified. */
   sourceAssetId: Id;
@@ -68,7 +82,32 @@ export type AudioFormat =
   | 'aiff'
   | 'm4a'
   | 'midi'
+  | 'pattern'
   | 'unknown';
+
+/** One note in a pattern. Positions are in grid steps, never seconds. */
+export interface PatternNote {
+  /** First step (0-based; a step is 1/stepsPerBeat of a beat). */
+  step: number;
+  /** Length in steps (>= 1). */
+  length: number;
+  /** MIDI note number 0..127. For drum kits it selects the drum sound. */
+  pitch: number;
+  /** 0..1 */
+  velocity: number;
+}
+
+/** A loop of notes played by one built-in instrument (manifest v4). */
+export interface Pattern {
+  id: Id;
+  name: string;
+  /** Instrument id from core/instruments.ts. */
+  instrument: string;
+  bars: number;
+  /** Grid resolution: 4 = sixteenth notes. */
+  stepsPerBeat: number;
+  notes: PatternNote[];
+}
 
 export interface Clip {
   id: Id;
@@ -128,6 +167,8 @@ export interface Project {
   markers: Marker[];
   /** Loop region (manifest v2). null = none defined. */
   loop: LoopRegion | null;
+  /** Instrument patterns (manifest v4). */
+  patterns: Pattern[];
 }
 
 export const TRACK_COLORS = [

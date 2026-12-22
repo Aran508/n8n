@@ -40,3 +40,5 @@ export const IZoomOut = base(['M11 18a7 7 0 100-14 7 7 0 000 14z', 'M21 21l-4.3-
 export const IX = base(['M6 6l12 12', 'M18 6L6 18']);
 export const IWave = base(['M2 12h2', 'M6 8v8', 'M10 4v16', 'M14 7v10', 'M18 10v4', 'M22 12h0']);
 export const ILock = base(['M5 11h14v10H5z', 'M8 11V7a4 4 0 018 0v4']);
+export const IPiano = base(['M3 5h18v14H3z', 'M8 5v14', 'M13 5v14', 'M18 5v14', 'M6.5 5v8', 'M10.5 5v8', 'M16 5v8']);
+export const IDrum = base(['M4 9c0-1.7 3.6-3 8-3s8 1.3 8 3-3.6 3-8 3-8-1.3-8-3z', 'M4 9v7c0 1.7 3.6 3 8 3s8-1.3 8-3V9', 'M15 3l-3 6', 'M19 4l-5 5']);

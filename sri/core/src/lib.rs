@@ -7,7 +7,7 @@
 
 use serde::{Deserialize, Serialize};
 
-pub const MANIFEST_VERSION: u32 = 3;
+pub const MANIFEST_VERSION: u32 = 4;
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -26,10 +26,26 @@ pub struct AssetRef {
     pub derivation: Option<Derivation>,
 }
 
+/// Provenance of generated audio (manifest v3+), tagged by `kind`.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(tag = "kind", rename_all = "camelCase")]
+pub enum Derivation {
+    /// An AI-separated stem of another asset (manifest v3).
+    Separation(Separation),
+    /// Audio rendered from a pattern with a built-in instrument (manifest v4). No stored bytes.
+    Pattern(PatternSource),
+}
+
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
-pub struct Derivation {
-    pub kind: String,
+pub struct PatternSource {
+    pub pattern_id: String,
+    pub created_at: String,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Separation {
     pub source_asset_id: String,
     pub source_offset: u64,
     pub length: u64,
@@ -89,6 +105,28 @@ pub struct Marker {
     pub name: String,
 }
 
+/// One note of a pattern, in grid steps (manifest v4).
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct PatternNote {
+    pub step: u32,
+    pub length: u32,
+    pub pitch: u8,
+    pub velocity: f32,
+}
+
+/// A loop of notes played by a built-in instrument (manifest v4).
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Pattern {
+    pub id: String,
+    pub name: String,
+    pub instrument: String,
+    pub bars: u32,
+    pub steps_per_beat: u32,
+    pub notes: Vec<PatternNote>,
+}
+
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct LoopRegion {
@@ -113,6 +151,8 @@ pub struct Project {
     pub markers: Vec<Marker>,
     /// Loop region (manifest v2); `null` when none is defined.
     pub r#loop: Option<LoopRegion>,
+    /// Instrument patterns (manifest v4).
+    pub patterns: Vec<Pattern>,
 }
 
 #[derive(Debug, PartialEq)]
@@ -179,6 +219,13 @@ fn migrate(v: &mut serde_json::Value, from: u32) -> Result<(), CoreError> {
             obj.insert("manifestVersion".into(), 3.into());
             Ok(())
         }
+        // v3 -> v4: instrument patterns.
+        3 => {
+            let obj = v.as_object_mut().ok_or_else(|| CoreError::Invalid("manifest".into()))?;
+            obj.insert("patterns".into(), serde_json::Value::Array(vec![]));
+            obj.insert("manifestVersion".into(), 4.into());
+            Ok(())
+        }
         n => Err(CoreError::Invalid(format!("no migration from v{n}"))),
     }
 }
@@ -191,14 +238,31 @@ pub fn validate(p: &Project) -> Result<(), CoreError> {
     if p.sample_rate == 0 {
         return Err(CoreError::Invalid("sampleRate".into()));
     }
+    let mut pattern_ids = std::collections::HashSet::new();
+    for pt in &p.patterns {
+        if !pattern_ids.insert(pt.id.as_str()) || pt.bars == 0 || pt.bars > 64 || pt.steps_per_beat == 0 || pt.steps_per_beat > 16 {
+            return Err(CoreError::Invalid(format!("pattern {}", pt.id)));
+        }
+        if pt.notes.iter().any(|n| n.length == 0 || n.pitch > 127 || !(0.0..=1.0).contains(&n.velocity)) {
+            return Err(CoreError::Invalid(format!("pattern {} note", pt.id)));
+        }
+    }
     for a in &p.assets {
-        if let Some(d) = &a.derivation {
-            if d.kind != "separation" || d.length == 0 || d.source_asset_id == a.id || !p.assets.iter().any(|x| x.id == d.source_asset_id) {
-                return Err(CoreError::Invalid(format!("asset {} derivation", a.id)));
+        match &a.derivation {
+            Some(Derivation::Separation(d)) => {
+                if d.length == 0 || d.source_asset_id == a.id || !p.assets.iter().any(|x| x.id == d.source_asset_id) {
+                    return Err(CoreError::Invalid(format!("asset {} derivation", a.id)));
+                }
+                if !["good", "fair", "poor", "silent"].contains(&d.quality.rating.as_str()) {
+                    return Err(CoreError::Invalid(format!("asset {} derivation.quality", a.id)));
+                }
             }
-            if !["good", "fair", "poor", "silent"].contains(&d.quality.rating.as_str()) {
-                return Err(CoreError::Invalid(format!("asset {} derivation.quality", a.id)));
+            Some(Derivation::Pattern(d)) => {
+                if !pattern_ids.contains(d.pattern_id.as_str()) {
+                    return Err(CoreError::Invalid(format!("asset {} derivation pattern", a.id)));
+                }
             }
+            None => {}
         }
     }
     for t in &p.tracks {
@@ -291,6 +355,7 @@ mod tests {
             tracks: vec![track("t1", vec![clip("c1", "vox", 0, 10000)]), track("t2", vec![clip("c2", "vln", 1000, 8000)])],
             markers: vec![],
             r#loop: None,
+            patterns: vec![],
         }
     }
 
@@ -322,7 +387,7 @@ mod tests {
     fn manifest_round_trip_and_validation() {
         let p = sample();
         assert_eq!(parse_project(&serialize_project(&p)).unwrap(), p);
-        let newer = serialize_project(&p).replace("\"manifestVersion\": 3", "\"manifestVersion\": 9");
+        let newer = serialize_project(&p).replace(&format!("\"manifestVersion\": {MANIFEST_VERSION}"), "\"manifestVersion\": 9");
         assert_eq!(parse_project(&newer), Err(CoreError::NewerVersion(9)));
         let mut bad = p.clone();
         bad.tracks[0].clips[0].length = 20000;
@@ -332,33 +397,56 @@ mod tests {
 
     /// The TypeScript app's current manifest must parse and re-serialise identically.
     #[test]
-    fn parses_typescript_manifest_v3_fixture() {
-        let json = include_str!("../fixtures/ts-manifest-v3.json");
+    fn parses_typescript_manifest_v4_fixture() {
+        let json = include_str!("../fixtures/ts-manifest-v4.json");
         let p = parse_project(json).unwrap();
-        assert_eq!(p.tracks.len(), 3);
+        assert_eq!(p.tracks.len(), 4);
+        let pat = &p.patterns[0];
+        assert_eq!((pat.instrument.as_str(), pat.bars, pat.steps_per_beat, pat.notes.len()), ("kit-808", 1, 4, 2));
+        let drum_asset = p.assets.iter().find(|a| matches!(&a.derivation, Some(Derivation::Pattern(d)) if d.pattern_id == pat.id)).expect("pattern asset");
+        assert_eq!((drum_asset.format.as_str(), drum_asset.frames), ("pattern", 96000));
         assert_eq!(p.r#loop, None);
         // Same data after a Rust round trip (JSON number spelling like 1 vs 1.0 may differ).
         assert_eq!(parse_project(&serialize_project(&p)).unwrap(), p);
         assert_eq!(p.tracks[0].clips[1].source_offset, 48000);
         assert!(p.tracks[0].mute, "source track is muted after separation");
-        let d = p.assets.iter().find_map(|a| a.derivation.as_ref()).expect("derived stem");
+        let d = p.assets.iter().find_map(|a| match &a.derivation {
+            Some(Derivation::Separation(d)) => Some(d),
+            _ => None,
+        }).expect("derived stem");
         assert_eq!((d.stem.as_str(), d.source_asset_id.as_str(), d.length), ("vocals", "ast_vox", 48000));
         assert_eq!(d.quality.residual_db, Some(-28.5));
     }
 
-    /// Phase 2 (v2) files are migrated to v3 unchanged.
+    /// Phase 3 (v3) files gain an empty pattern list.
+    #[test]
+    fn migrates_v3_manifest() {
+        let p = parse_project(include_str!("../fixtures/ts-manifest-v3.json")).unwrap();
+        assert_eq!(p.manifest_version, 4);
+        assert!(p.patterns.is_empty());
+        assert!(p.assets.iter().any(|a| matches!(a.derivation, Some(Derivation::Separation(_)))));
+    }
+
+    #[test]
+    fn rejects_pattern_asset_without_pattern() {
+        let mut v: serde_json::Value = serde_json::from_str(include_str!("../fixtures/ts-manifest-v4.json")).unwrap();
+        v["patterns"] = serde_json::Value::Array(vec![]);
+        assert!(matches!(parse_project(&v.to_string()), Err(CoreError::Invalid(m)) if m.contains("derivation pattern")));
+    }
+
+    /// Phase 2 (v2) files are migrated unchanged.
     #[test]
     fn migrates_v2_manifest() {
         let p = parse_project(include_str!("../fixtures/ts-manifest-v2.json")).unwrap();
-        assert_eq!(p.manifest_version, 3);
+        assert_eq!(p.manifest_version, MANIFEST_VERSION);
         assert!(p.assets.iter().all(|a| a.derivation.is_none()));
     }
 
     #[test]
     fn rejects_derivation_with_unknown_source() {
-        let mut v: serde_json::Value = serde_json::from_str(include_str!("../fixtures/ts-manifest-v3.json")).unwrap();
+        let mut v: serde_json::Value = serde_json::from_str(include_str!("../fixtures/ts-manifest-v4.json")).unwrap();
         for a in v["assets"].as_array_mut().unwrap() {
-            if a.get("derivation").is_some() {
+            if a.get("derivation").is_some_and(|d| d["kind"] == "separation") {
                 a["derivation"]["sourceAssetId"] = "nope".into();
             }
         }
@@ -369,7 +457,7 @@ mod tests {
     #[test]
     fn migrates_v1_manifest() {
         let p = parse_project(include_str!("../fixtures/ts-manifest-v1.json")).unwrap();
-        assert_eq!(p.manifest_version, 3);
+        assert_eq!(p.manifest_version, MANIFEST_VERSION);
         assert!(p.tracks.iter().flat_map(|t| &t.clips).all(|c| c.fade_in == 0 && c.fade_out == 0));
     }
 

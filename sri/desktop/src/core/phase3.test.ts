@@ -3,7 +3,7 @@ import { AiClient, AiError, isLocalUrl } from '../ai/client';
 import { parseProject, serializeProject } from './manifest';
 import { placeStems, separationNotes, trackDerivation } from './separation';
 import * as tl from './timeline';
-import type { AssetRef, Derivation } from './types';
+import { MANIFEST_VERSION, type AssetRef, type Derivation, type SeparationDerivation } from './types';
 import { decodeWav } from './wav';
 
 const SR = 48000;
@@ -82,8 +82,8 @@ describe('placing separated stems', () => {
       muteSource: false,
     });
     const back = parseProject(serializeProject(r.project));
-    expect(back.manifestVersion).toBe(3);
-    expect(back.assets.find((a) => a.id === 'st_v')?.derivation?.stem).toBe('vocals');
+    expect(back.manifestVersion).toBe(MANIFEST_VERSION);
+    expect((back.assets.find((a) => a.id === 'st_v')?.derivation as SeparationDerivation).stem).toBe('vocals');
     const broken = JSON.parse(serializeProject(r.project));
     broken.assets[1].derivation.sourceAssetId = 'missing';
     expect(() => parseProject(JSON.stringify(broken))).toThrow(/derivation source/);
@@ -96,7 +96,7 @@ describe('placing separated stems', () => {
     const { p } = songProject();
     const v2 = { ...JSON.parse(serializeProject(p)), manifestVersion: 2 };
     const back = parseProject(JSON.stringify(v2));
-    expect(back.manifestVersion).toBe(3);
+    expect(back.manifestVersion).toBe(MANIFEST_VERSION);
     expect(back.tracks).toEqual(p.tracks);
   });
 

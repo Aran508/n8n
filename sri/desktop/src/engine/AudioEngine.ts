@@ -22,6 +22,16 @@ export interface AudioEngine {
   position(): number;
   /** Peak levels since last call, per channel (L, R). */
   meter(): [number, number];
+  /**
+   * Preview audio outside the timeline (instrument notes, a pattern loop),
+   * mixed into the master output. With `loop`, calling it again while the
+   * loop plays swaps the audio in at the same position, so edits are heard
+   * without a restart.
+   */
+  audition(channels: Float32Array[], opts?: { loop?: boolean }): Promise<void>;
+  stopAudition(): void;
+  /** Position inside the looping preview (frames), or null when none plays. */
+  auditionPosition(): number | null;
   dispose(): void;
 }
 
@@ -240,6 +250,60 @@ export class WebAudioDevEngine implements AudioEngine {
     this.startFrame = frame;
   }
 
+  private aud?: { src: AudioBufferSourceNode; t0: number; frames: number; loop: boolean };
+  private oneShots: AudioBufferSourceNode[] = [];
+
+  async audition(channels: Float32Array[], opts: { loop?: boolean } = {}): Promise<void> {
+    await this.ctx.resume();
+    const frames = channels[0]?.length ?? 0;
+    if (!frames) return;
+    const buf = this.ctx.createBuffer(channels.length, frames, this.sampleRate);
+    channels.forEach((ch, i) => buf.copyToChannel(ch as Float32Array<ArrayBuffer>, i));
+    const src = this.ctx.createBufferSource();
+    src.buffer = buf;
+    src.connect(this.master);
+    const now = this.ctx.currentTime;
+    if (!opts.loop) {
+      // One-shot (a note preview): let a few overlap, like playing a keyboard.
+      src.start(now);
+      this.oneShots.push(src);
+      src.onended = () => (this.oneShots = this.oneShots.filter((x) => x !== src));
+      if (this.oneShots.length > 8) this.oneShots.shift()!.stop();
+      return;
+    }
+    src.loop = true;
+    let offset = 0;
+    let t0 = now + 0.02;
+    if (this.aud?.loop) {
+      // Swap in at the same place in the loop (the length may have changed).
+      offset = (((now - this.aud.t0) * this.sampleRate) % this.aud.frames) % frames;
+      t0 = now - offset / this.sampleRate;
+      this.aud.src.stop(now + 0.005);
+      src.start(now + 0.005, offset / this.sampleRate + 0.005);
+    } else {
+      this.stopAudition();
+      src.start(t0);
+    }
+    this.aud = { src, t0, frames, loop: true };
+  }
+
+  stopAudition(): void {
+    if (this.aud) {
+      try {
+        this.aud.src.stop();
+      } catch {
+        /* not started */
+      }
+      this.aud.src.disconnect();
+    }
+    this.aud = undefined;
+  }
+
+  auditionPosition(): number | null {
+    if (!this.aud) return null;
+    return Math.max(0, Math.floor(((this.ctx.currentTime - this.aud.t0) * this.sampleRate) % this.aud.frames));
+  }
+
   meter(): [number, number] {
     const buf = new Float32Array(2048);
     return this.analysers.map((a) => {
@@ -252,6 +316,7 @@ export class WebAudioDevEngine implements AudioEngine {
 
   dispose(): void {
     this.halt();
+    this.stopAudition();
     void this.ctx.close();
   }
 }

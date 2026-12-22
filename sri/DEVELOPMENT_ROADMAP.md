@@ -53,6 +53,26 @@ Measured on the 4-core CPU build machine: about 0.4 × real time for the model, 
 
 **Not built yet:** GPU path untested (no GPU in the build environment), WebGPU for the built-in engine, worker auto-start from the desktop shell (needs Tauri), streaming results for very long songs (whole clip in memory: fine for songs, heavy for hour-long files), BS-RoFormer vocal model (licence review first).
 
+## Pulled forward from Phase 6: built-in instruments  ·  *status: implemented (ADR 0007)*
+The product owner asked for this during Phase 3, to make their own music.
+- 13 synthesised instruments (2 drum kits, synth and sub bass, electric piano, organ, pad, lead, strings, brass, plucked string, bell, marimba). No samples, so no third-party licences.
+- Beat grid for drums, piano roll for melodic instruments, with key and scale shading and chord tools.
+- 10 starter patterns.
+- Loop preview while editing.
+- Pattern clips behave like any clip (move, trim, split, copy/paste, export).
+- Manifest v4.
+- Copy/paste fix: pastes go to the next free spot instead of on top of the original, and the playhead advances. Right-click menu with Copy / Cut / **Paste here** / Duplicate / Split / Delete / Edit notes / Repeat.
+
+| Check | Result |
+|---|---|
+| Every instrument and drum sound renders finite audio below 0 dBFS | ✅ `instruments.test.ts` |
+| Melodic instruments play the requested pitch (within 35 cents) | ✅ autocorrelation pitch check per instrument |
+| Pattern length = bars × beats at the project tempo; tempo changes resize whole-pattern clips | ✅ unit + `e2e/instruments.mjs` |
+| v3 → v4 migration; Rust parses the TS v4 fixture | ✅ vitest + cargo |
+| Grid click/paint/undo, piano-roll draw and chords, loop preview, paste placement, right-click menu, export contains the instruments without clipping, reopen re-renders | ✅ `e2e/instruments.mjs` (23 checks) |
+
+Still open (Phase 6): MIDI file import/export, velocity lane, quantise, swing, per-instrument sound controls, sampled instruments, rendering off the UI thread.
+
 ## Phase 4: Instrument intelligence
 Multi-label classifier plus temporal activity detection (frame-level), families, confidence, an activity lane in the timeline, vocal layer hints.
 Gate: per-class F1 and event-based onset/offset metrics on a held-out set. Results below the confidence threshold are labelled "uncertain".
@@ -62,7 +82,7 @@ Instrument-conditioned separation and model routing, fine-grained clip extractio
 Gate: the router picks a model per request; a quality score is shown for every stem; samples keep their source references.
 
 ## Phase 6: Professional production
-Native JUCE engine (replaces the dev engine), mixer, EQ/comp/limiter/reverb/delay/gate/filters, automation, MIDI import and piano roll, FFmpeg export (MP3/FLAC/AAC/OGG/Opus/AIFF), resampling to 44.1–192 kHz.
+Native JUCE engine (replaces the dev engine), mixer, EQ/comp/limiter/reverb/delay/gate/filters, automation, MIDI import/export and the full piano roll (built-in instruments and a basic piano roll already exist, ADR 0007), FFmpeg export (MP3/FLAC/AAC/OGG/Opus/AIFF), resampling to 44.1–192 kHz.
 Gate: native render matches the reference renderer (−120 dBFS null). Round-trip tests for each codec. Round-trip latency measured.
 
 ## Phase 7: Android

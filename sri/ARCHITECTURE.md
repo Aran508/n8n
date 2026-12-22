@@ -48,6 +48,8 @@ ai/ (Python)     sri_ai worker process (optional): HTTP on 127.0.0.1 → job que
 
 **Built-in engine (default, ADR 0006).** `state/ai.ts` can instead hand the region to `ai/browserSeparator.ts`, which loads the ONNX model from the app's own files (`models/htdemucs/`, SHA-256-checked), starts a pool of `ai/demucs.worker.ts` Web Workers (ONNX Runtime Web, WebAssembly), sends them 7.8 s segments and cross-fades the results. The DSP around the network is pure TypeScript in `core/demucsDsp.ts`. Both engines end in the same `addStems` step, so provenance, checks and placement are identical.
 
+**Built-in instruments (ADR 0007).** `core/instruments.ts` renders notes to samples with SRI's own deterministic synthesis (no samples, no Web Audio). `core/patterns.ts` holds the pure pattern edits. A pattern reaches the timeline through an asset with `derivation.kind = 'pattern'` that has no stored bytes: `state/session.ts` renders it into the same decoded-asset map as imported audio whenever its notes, the tempo or the metre change. Playback, editing and export therefore treat it like any clip. Note and loop previews go through `AudioEngine.audition()`. The note editor is `components/PatternEditor.tsx`.
+
 **Why a webview dev engine first?** It lets Phase 1 deliver real import, edit, playback and export through the same `AudioEngine` interface the native engine will implement. The renderer in `core/render.ts` is the reference mixdown. The native engine must match its output within float tolerance (TESTING_STRATEGY.md). The dev engine is labelled in the UI and is not a production component (ADR-0002).
 
 ## Data flow: import → edit → export

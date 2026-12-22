@@ -9,6 +9,8 @@ import { computePeaks, type PeakCache } from '../core/peaks';
 import { renderProject, type DecodedAsset } from '../core/render';
 import * as tl from '../core/timeline';
 import type { Id, Project } from '../core/types';
+import { instrument, renderNote, renderPattern } from '../core/instruments';
+import * as pt from '../core/patterns';
 import { encodeWav, type WavBitDepth } from '../core/wav';
 import { nearestZeroCrossing } from '../core/zero';
 import { saveFiles } from '../download';
@@ -18,7 +20,7 @@ import { db, storageState, type ExportRecord } from '../storage/db';
 import { DEFAULT_AI_URL, type AiHealth, type AiJobStatus, type AiModel } from '../ai/client';
 import { separationNotes } from '../core/separation';
 
-export type Page = 'home' | 'projects' | 'analysis' | 'studio' | 'mixer' | 'samples' | 'ai' | 'settings';
+export type Page = 'home' | 'projects' | 'analysis' | 'studio' | 'instruments' | 'mixer' | 'samples' | 'ai' | 'settings';
 
 export interface Toast {
   id: number;
@@ -107,6 +109,10 @@ interface State {
   aiSource: Id | null;
   /** Stems chosen on the AI Tools page (remembered). */
   aiStems: string[];
+  /** Pattern open in the note editor, if any. */
+  editingPattern: Id | null;
+  /** The note editor's loop preview is playing. */
+  patternPreview: boolean;
 }
 
 export const ls = {
@@ -155,12 +161,16 @@ class Session {
     aiJobs: [],
     aiSource: null,
     aiStems: (ls.get('sri.aiStems') || 'vocals,drums,bass,other').split(',').filter(Boolean),
+    editingPattern: null,
+    patternPreview: false,
   };
   private history?: History<Project>;
   decoded = new Map<Id, DecodedAsset>();
   peaks = new Map<Id, PeakCache>();
   engine?: WebAudioDevEngine;
   private clipboard: tl.ClipboardItem[] = [];
+  /** What each pattern asset's audio was rendered from, to re-render only on change. */
+  private patternKeys = new Map<Id, string>();
   private saveTimer?: number;
   private seq = 1;
 
@@ -217,7 +227,8 @@ class Session {
     this.engine?.dispose();
     this.engine = new WebAudioDevEngine(p.sampleRate, () => this.set({ playing: false, playhead: this.engine!.position() }));
     this.history = new History(p);
-    this.set({ project: p, canUndo: false, canRedo: false, selected: [], range: null, playhead: 0, missingAssets: [] });
+    this.patternKeys.clear();
+    this.set({ project: p, canUndo: false, canRedo: false, selected: [], range: null, playhead: 0, missingAssets: [], editingPattern: null, patternPreview: false });
   }
 
   async newProject(name: string, sampleRate: number) {
@@ -239,7 +250,12 @@ class Session {
     this.go('studio');
     const job = this.startJob(`Opening “${p.name}”`, p.assets.length);
     const missing: Id[] = [];
+    this.refreshPatternAudio(p);
     for (const a of p.assets) {
+      if (a.derivation?.kind === 'pattern') {
+        this.progress(job, 1);
+        continue; // rendered from its notes above, no stored bytes
+      }
       try {
         const stored = await db.getAsset(a.id);
         if (!stored) throw new ImportError('missing');
@@ -260,6 +276,7 @@ class Session {
 
   closeProject() {
     this.stop();
+    this.engine?.stopAudition();
     this.engine?.dispose();
     this.engine = undefined;
     this.history = undefined;
@@ -294,6 +311,7 @@ class Session {
   /** Apply an edit as an undoable step. */
   commit(next: Project, opts: { select?: Id[]; transient?: boolean } = {}) {
     if (!this.history) return;
+    next = pt.syncPatternAssets(next);
     if (opts.transient) this.history.replace(next);
     else this.history.push(next);
     this.afterChange(opts.select);
@@ -309,13 +327,16 @@ class Session {
   }
   private afterChange(select?: Id[]) {
     const p = this.history!.value;
+    this.refreshPatternAudio(p);
     const exists = (id: Id) => !!tl.findClip(p, id);
     this.set({
       project: p,
       canUndo: this.history!.canUndo,
       canRedo: this.history!.canRedo,
       selected: (select ?? this.state.selected).filter(exists),
+      editingPattern: p.patterns.some((x) => x.id === this.state.editingPattern) ? this.state.editingPattern : null,
     });
+    if (this.state.patternPreview) this.previewPattern(true);
     this.engine?.load(p, this.decoded);
     this.scheduleSave();
   }
@@ -420,8 +441,27 @@ class Session {
     if (!project || !this.clipboard.length) return;
     const trackId = (selected.length && tl.findClip(project, selected[selected.length - 1])?.track.id) || range?.trackIds[0] || project.tracks[0]?.id;
     if (!trackId) return;
-    const r = tl.pasteItems(project, trackId, this.clipboard, playhead);
+    this.pasteAt(trackId, playhead);
+  }
+  /**
+   * Paste the clipboard with its first row on `trackId`, at `frame` or, if
+   * clips already sit there, just after them. The playhead moves to the end
+   * of what was pasted, so pressing Ctrl+V again lays copies end to end.
+   */
+  pasteAt(trackId: Id, frame: number) {
+    const project = this.state.project;
+    if (!project) return;
+    if (!this.clipboard.length) return this.toast('info', 'The clipboard is empty: select clips and press Copy (Ctrl+C) first.');
+    const t = project.tracks.find((x) => x.id === trackId);
+    if (t?.locked) return this.toast('info', `“${t.name}” is locked. Unlock it to paste there.`);
+    const at = tl.freePasteStart(project, trackId, this.clipboard, frame);
+    const r = tl.pasteItems(project, trackId, this.clipboard, at);
+    if (!r.clipIds.length) return this.toast('info', 'Nothing was pasted: the target tracks are locked.');
     this.commit(r.project, { select: r.clipIds });
+    const end = at + tl.clipboardSpan(this.clipboard);
+    this.seek(end);
+    const sr = project.sampleRate;
+    this.toast('success', `Pasted ${r.clipIds.length} clip${r.clipIds.length > 1 ? 's' : ''} at ${fmtSec(at / sr)}${at !== Math.round(frame) ? ' (next free spot)' : ''}.`);
   }
   join() {
     const { project, selected } = this.state;
@@ -508,7 +548,8 @@ class Session {
   // ---------- transport ----------
   async play() {
     if (!this.engine || !this.state.project) return;
-    if (tl.projectLength(this.state.project) === 0) return this.toast('info', 'Import audio to play.');
+    if (tl.projectLength(this.state.project) === 0) return this.toast('info', 'Import audio or add an instrument to play.');
+    this.previewPattern(false);
     try {
       await this.engine.play(this.state.playhead);
       this.set({ playing: true });
@@ -537,6 +578,82 @@ class Session {
   /** Called from rAF while playing. */
   tick() {
     if (this.engine?.playing) this.set({ playhead: this.engine.position() });
+  }
+
+  // ---------- instruments and patterns ----------
+  /** Render pattern assets whose notes, instrument, tempo or metre changed. */
+  private refreshPatternAudio(p: Project) {
+    for (const a of p.assets) {
+      if (a.derivation?.kind !== 'pattern') continue;
+      const patId = a.derivation.patternId;
+      const pat = p.patterns.find((x) => x.id === patId);
+      if (!pat) continue;
+      const key = JSON.stringify([pat.instrument, pat.bars, pat.stepsPerBeat, pat.notes, p.tempo, p.timeSignature, p.sampleRate]);
+      if (this.patternKeys.get(a.id) === key && this.decoded.has(a.id)) continue;
+      const channels = renderPattern(pat, p.tempo, p.timeSignature, p.sampleRate);
+      const decoded: DecodedAsset = { channels, sampleRate: p.sampleRate };
+      this.decoded.set(a.id, decoded);
+      this.peaks.set(a.id, computePeaks(channels));
+      this.patternKeys.set(a.id, key);
+    }
+  }
+
+  /** New track playing a built-in instrument, optionally filled from a preset. Opens the note editor. */
+  async addInstrumentTrack(instrumentId: string, presetId?: string) {
+    if (!this.state.project) await this.newProject('My song', 48000);
+    const p = this.state.project!;
+    const preset = pt.PRESETS.find((x) => x.id === presetId);
+    const r = pt.addPatternTrack(p, preset?.instrument ?? instrumentId, {
+      at: this.state.playhead,
+      bars: preset?.bars,
+      notes: preset?.notes,
+      name: preset?.name,
+    });
+    this.commit(r.project, { select: [r.clipId] });
+    this.go('studio');
+    this.openPattern(r.patternId);
+  }
+  /** Lay `count` copies of a clip end to end after it. */
+  repeatClip(clipId: Id, count: number) {
+    const p = this.state.project;
+    if (!p) return;
+    const r = pt.repeatClip(p, clipId, count);
+    if (!r.clipIds.length) return this.toast('info', 'That track is locked.');
+    this.commit(r.project, { select: r.clipIds });
+  }
+  openPattern(id: Id | null) {
+    if (!id) this.previewPattern(false);
+    this.set({ editingPattern: id });
+  }
+  /** Play one note of an instrument (piano keys, grid clicks). */
+  previewNote(instrumentId: string, pitch: number, velocity = 0.85) {
+    if (!this.engine || !this.state.project) return;
+    const sr = this.state.project.sampleRate;
+    const hold = instrument(instrumentId).kind === 'drums' ? 1 : Math.round(sr * 0.35);
+    void this.engine.audition(renderNote(instrumentId, pitch, velocity, hold, sr));
+  }
+  /** Loop the open pattern on its own; edits are heard as they are made. */
+  previewPattern(on: boolean) {
+    const p = this.state.project;
+    const id = this.state.editingPattern;
+    const a = p && id ? pt.patternAsset(p, id) : undefined;
+    const d = a && this.decoded.get(a.id);
+    if (!on || !d) {
+      this.engine?.stopAudition();
+      if (this.state.patternPreview) this.set({ patternPreview: false });
+      return;
+    }
+    if (this.state.playing) this.stop();
+    void this.engine?.audition(d.channels, { loop: true });
+    if (!this.state.patternPreview) this.set({ patternPreview: true });
+  }
+  previewStep(): number | null {
+    const p = this.state.project;
+    const pat = p?.patterns.find((x) => x.id === this.state.editingPattern);
+    const pos = this.engine?.auditionPosition();
+    if (!p || !pat || pos == null) return null;
+    const stepFrames = ((60 / p.tempo) * (4 / p.timeSignature[1]) * p.sampleRate) / pat.stepsPerBeat;
+    return Math.floor(pos / stepFrames);
   }
 
   // ---------- export ----------
@@ -604,4 +721,9 @@ if (import.meta.env.DEV) (globalThis as unknown as { __sriSession: Session }).__
 
 export function useSession(): State {
   return useSyncExternalStore(session.subscribe, () => session.state);
+}
+
+function fmtSec(sec: number) {
+  const m = Math.floor(sec / 60);
+  return `${m}:${(sec - m * 60).toFixed(1).padStart(4, '0')}`;
 }

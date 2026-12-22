@@ -8,6 +8,7 @@
  *  - drag clip edge: trim · drag the small top-corner squares: fade in / fade out
  *  - drag on empty lane space: time-range selection across tracks · click: place playhead
  *  - ruler: click/drag to scrub · Shift+drag on ruler: set loop region
+ *  - right-click a clip or empty lane space: Copy / Cut / Paste here / Duplicate / Split / Delete
  */
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { pickLevel, rangeMinMax } from '../core/peaks';
@@ -36,6 +37,20 @@ export function Timeline({ laneScrollRef }: { laneScrollRef: React.RefObject<HTM
   const scrollRef = laneScrollRef;
   const [viewport, setViewport] = useState<Viewport>({ left: 0, width: 800 });
   const drag = useRef<Drag | null>(null);
+  const [menu, setMenu] = useState<{ x: number; y: number; trackId: Id; frame: number; clipId?: Id } | null>(null);
+  useEffect(() => {
+    if (!menu) return;
+    const close = () => setMenu(null);
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && close();
+    window.addEventListener('pointerdown', close);
+    window.addEventListener('keydown', onKey);
+    window.addEventListener('blur', close);
+    return () => {
+      window.removeEventListener('pointerdown', close);
+      window.removeEventListener('keydown', onKey);
+      window.removeEventListener('blur', close);
+    };
+  }, [menu]);
   const sr = p.sampleRate;
   const pxPerFrame = s.zoom / sr;
   const laneH = s.trackHeight;
@@ -202,6 +217,15 @@ export function Timeline({ laneScrollRef }: { laneScrollRef: React.RefObject<HTM
     window.addEventListener('pointercancel', onUp);
   };
 
+  const onLaneMenu = (e: React.MouseEvent, track: Track) => {
+    e.preventDefault();
+    const f = Math.round(frameAt(e.clientX));
+    const y = e.clientY - (e.currentTarget as HTMLElement).getBoundingClientRect().top;
+    const h = hit(track, f, y);
+    if (h && !session.state.selected.includes(h.clip.id)) session.select([h.clip.id]);
+    setMenu({ x: Math.min(e.clientX, window.innerWidth - 230), y: Math.min(e.clientY, window.innerHeight - 300), trackId: track.id, frame: snapFrame(f, false), clipId: h?.clip.id });
+  };
+
   const onLaneHover = (e: React.PointerEvent, track: Track) => {
     if (drag.current) return;
     const y = e.clientY - (e.currentTarget as HTMLElement).getBoundingClientRect().top;
@@ -232,6 +256,7 @@ export function Timeline({ laneScrollRef }: { laneScrollRef: React.RefObject<HTM
               missing={s.missingAssets}
               onPointerDown={(e) => onLaneDown(e, t, i)}
               onPointerMove={(e) => onLaneHover(e, t)}
+              onContextMenu={(e) => onLaneMenu(e, t)}
             />
           ))}
           {p.tracks.length === 0 && <div className="lane-empty">No tracks yet. Import audio, drop files here, or load the demo session from Home.</div>}
@@ -244,6 +269,43 @@ export function Timeline({ laneScrollRef }: { laneScrollRef: React.RefObject<HTM
           {playX >= -1 && playX <= viewport.width + 1 && <div className="playhead" style={{ transform: `translateX(${playX}px)` }} />}
         </div>
       </div>
+      {menu && <ClipMenu menu={menu} onClose={() => setMenu(null)} />}
+    </div>
+  );
+}
+
+/** Right-click menu: every item calls the same session command as its toolbar button or shortcut. */
+function ClipMenu({ menu, onClose }: { menu: { x: number; y: number; trackId: Id; frame: number; clipId?: Id }; onClose: () => void }) {
+  const s = session.state;
+  const p = s.project!;
+  const hasSel = s.selected.length > 0;
+  const clip = menu.clipId ? tl.findClip(p, menu.clipId) : undefined;
+  const deriv = clip && p.assets.find((a) => a.id === clip.clip.assetId)?.derivation;
+  const run = (fn: () => void) => () => {
+    onClose();
+    fn();
+  };
+  const sec = (f: number) => `${Math.floor(f / p.sampleRate / 60)}:${((f / p.sampleRate) % 60).toFixed(1).padStart(4, '0')}`;
+  const items: { label: string; key?: string; on: () => void; disabled?: boolean; testid: string }[] = [
+    { label: 'Copy', key: 'Ctrl+C', on: () => session.copy(), disabled: !hasSel && !s.range, testid: 'menu-copy' },
+    { label: 'Cut', key: 'Ctrl+X', on: () => session.copy(true), disabled: !hasSel && !s.range, testid: 'menu-cut' },
+    { label: `Paste here (${sec(menu.frame)})`, on: () => session.pasteAt(menu.trackId, menu.frame), disabled: s.clipboardSize === 0, testid: 'menu-paste' },
+    { label: 'Duplicate', key: 'Ctrl+D', on: () => session.duplicate(), disabled: !hasSel, testid: 'menu-duplicate' },
+    { label: 'Split at playhead', key: 'S', on: () => session.split(), disabled: !hasSel, testid: 'menu-split' },
+    { label: 'Delete', key: 'Del', on: () => session.deleteSelection(), disabled: !hasSel && !s.range, testid: 'menu-delete' },
+  ];
+  if (deriv?.kind === 'pattern') {
+    items.push({ label: 'Edit notes…', on: () => session.openPattern(deriv.patternId), testid: 'menu-edit-pattern' });
+    items.push({ label: 'Repeat 3 more times', on: () => session.repeatClip(menu.clipId!, 3), testid: 'menu-repeat' });
+  }
+  return (
+    <div className="ctx-menu" role="menu" style={{ left: menu.x, top: menu.y }} onPointerDown={(e) => e.stopPropagation()} onContextMenu={(e) => e.preventDefault()}>
+      {items.map((it) => (
+        <button key={it.testid} role="menuitem" data-testid={it.testid} disabled={it.disabled} onClick={run(it.on)}>
+          <span>{it.label}</span>
+          {it.key && <kbd>{it.key}</kbd>}
+        </button>
+      ))}
     </div>
   );
 }
@@ -397,6 +459,7 @@ function Lane({
   missing,
   onPointerDown,
   onPointerMove,
+  onContextMenu,
 }: {
   track: Track;
   project: Project;
@@ -408,6 +471,7 @@ function Lane({
   missing: Id[];
   onPointerDown: (e: React.PointerEvent) => void;
   onPointerMove: (e: React.PointerEvent) => void;
+  onContextMenu: (e: React.MouseEvent) => void;
 }) {
   const anySolo = project.tracks.some((t) => t.solo);
   const audible = !track.mute && (!anySolo || track.solo);
@@ -553,7 +617,7 @@ function Lane({
     },
     [track, project.tempo, project.timeSignature, viewport.left, pxPerFrame, selected, missing, audible, inRange, session.peaks.size],
   );
-  return <canvas ref={ref} className="lane" style={{ width: viewport.width, height }} onPointerDown={onPointerDown} onPointerMove={onPointerMove} />;
+  return <canvas ref={ref} className="lane" style={{ width: viewport.width, height }} onPointerDown={onPointerDown} onPointerMove={onPointerMove} onContextMenu={onContextMenu} />;
 }
 
 function roundRect(g: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) {

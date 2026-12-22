@@ -3,7 +3,7 @@
  * describing their provenance and limits. No I/O here.
  */
 import * as tl from './timeline';
-import type { AssetRef, Derivation, Id, Project, Track } from './types';
+import type { AssetRef, SeparationDerivation, Id, Project, Track } from './types';
 
 export const STEM_LABELS: Record<string, string> = {
   vocals: 'Vocals',
@@ -70,17 +70,17 @@ export function placeStems(
   return { project: next, trackIds };
 }
 
-/** The derivation shared by every clip on a track, if the whole track is generated audio. */
-export function trackDerivation(p: Project, t: Track): Derivation | undefined {
+/** The separation shared by every clip on a track, if the whole track is AI-separated audio. */
+export function trackDerivation(p: Project, t: Track): SeparationDerivation | undefined {
   if (t.clips.length === 0) return undefined;
   const ds = t.clips.map((c) => p.assets.find((a) => a.id === c.assetId)?.derivation);
-  if (ds.some((d) => !d)) return undefined;
-  return ds[0];
+  if (ds.some((d) => d?.kind !== 'separation')) return undefined;
+  return ds[0] as SeparationDerivation;
 }
 
 const RATING_TEXT = { good: 'Good', fair: 'Fair', poor: 'Poor', silent: 'Nearly silent' } as const;
 
-export function ratingLabel(r: Derivation['quality']['rating']): string {
+export function ratingLabel(r: SeparationDerivation['quality']['rating']): string {
   return RATING_TEXT[r];
 }
 
@@ -98,7 +98,7 @@ export function separationNotes(p: Project, trackIds: Id[]): string | null {
     for (const c of t.clips) {
       const a = p.assets.find((x) => x.id === c.assetId);
       const d = a?.derivation;
-      if (!a || !d || seen.has(a.id)) continue;
+      if (!a || d?.kind !== 'separation' || seen.has(a.id)) continue;
       seen.add(a.id);
       const src = p.assets.find((x) => x.id === d.sourceAssetId);
       const sec = (f: number) => (f / p.sampleRate).toFixed(3);

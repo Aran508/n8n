@@ -7,11 +7,12 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { serializeProject } from './manifest';
+import { addPatternTrack } from './patterns';
 import { placeStems } from './separation';
 import { addAsset, addClipFromAsset, addTrack, createProject, splitClip } from './timeline';
 import type { Project } from './types';
 
-const FIXTURE = resolve(__dirname, '../../../core/fixtures/ts-manifest-v3.json');
+const FIXTURE = resolve(__dirname, '../../../core/fixtures/ts-manifest-v4.json');
 
 function deterministic(): Project {
   let p = createProject('Contract', 48000);
@@ -39,11 +40,22 @@ function deterministic(): Project {
     },
   };
   const placed = placeStems(s.project, { sourceTrackId: a.trackId, clipName: 'Vocals', start: 0, gain: 1, fadeIn: 0, fadeOut: 0 }, [{ asset: stem, stem: 'vocals' }], { muteSource: true });
+  // A drum pattern on its own track (manifest v4).
+  const drums = addPatternTrack(placed.project, 'kit-808', {
+    at: 96000,
+    notes: [
+      { step: 0, length: 1, pitch: 36, velocity: 1 },
+      { step: 4, length: 1, pitch: 38, velocity: 0.8 },
+    ],
+  });
   // Replace random ids/timestamps with stable ones.
-  let n = 0;
-  const json = serializeProject(placed.project)
-    .replace(/"(prj|trk|clp)_[a-z0-9]+"/g, (_m, k) => `"${k}_${++n}"`)
-    .replace(/"(createdAt|modifiedAt)": "[^"]+"/g, '"$1": "2026-01-01T00:00:00.000Z"');
+  const ids = new Map<string, string>();
+  const json = serializeProject(drums.project)
+    .replace(/"(prj|trk|clp|pat|ast)_[a-z0-9]{12,}"/g, (m, k) => {
+      if (!ids.has(m)) ids.set(m, `"${k}_${ids.size + 1}"`);
+      return ids.get(m)!;
+    })
+    .replace(/"(createdAt|modifiedAt|importedAt)": "[^"]+"/g, '"$1": "2026-01-01T00:00:00.000Z"');
   return JSON.parse(json) as Project;
 }
 

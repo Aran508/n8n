@@ -21,7 +21,7 @@ function projSeconds(p: Project) {
 export function Home({ onNew }: { onNew: () => void }) {
   const s = useSession();
   const [q, setQ] = useState('');
-  const recent = s.projects.slice(0, 3);
+  const recent = s.projects.slice(0, 2);
   const results = useMemo(
     () => (q.trim() ? s.projects.filter((p) => p.name.toLowerCase().includes(q.trim().toLowerCase())).slice(0, 6) : []),
     [q, s.projects],
@@ -109,6 +109,7 @@ export function Home({ onNew }: { onNew: () => void }) {
           ))}
           {/* Fill remaining slots with real actions so the panel is never a fake list. */}
           {[
+            <QuickItem key="make" img={CARD_ART[3 % CARD_ART.length]} title="Make a beat" sub="13 instruments, beat grid & piano roll" onClick={() => session.go('instruments')} />,
             <QuickItem key="imp" img={CARD_ART[0]} title="Import a song" sub="WAV, MP3, FLAC, OGG, M4A" onClick={pickFiles} />,
             <QuickItem key="demo" img={CARD_ART[1]} title="Open the demo session" sub="4 synthesized stems to play with" onClick={() => void session.loadDemo()} />,
             <QuickItem key="new" img={CARD_ART[2]} title="Start a blank project" sub="44.1 – 96 kHz" onClick={onNew} />,

@@ -31,6 +31,7 @@ Large files: Phase 1 refuses files over 2 GB. The native build streams from disk
 - **Scope:** full mix (honours mute/solo) or **stems** (one file per track, mute/solo ignored, all starting at frame 0 and padded to project length, so they line up on re-import).
 - **Reporting:** peak dBFS and the number of clipped samples, stored in export history. Integer exports above 0 dBFS clip and say so. 32-bit float keeps overs.
 - **Project manifest JSON** download.
+- **Instrument tracks** (ADR 0007) export like any track. Their audio is rendered from the pattern notes at export time; patterns keep their notes in the manifest (v4). MIDI file export of patterns is planned for Phase 6.
 
 ### Native (Phase 6)
 | Format | Bit depth / quality | Sample rates |

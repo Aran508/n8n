@@ -23,6 +23,7 @@ export function createProject(name: string, sampleRate = 48000): Project {
     sampleRate,
     tempo: 120,
     timeSignature: [4, 4],
+    patterns: [],
     assets: [],
     tracks: [],
     markers: [],
@@ -369,6 +370,36 @@ export function pasteItems(p: Project, trackId: Id, items: ClipboardItem[], at: 
     ids.push(c.id);
   }
   return { project: touch({ ...p, tracks }), clipIds: ids };
+}
+
+/**
+ * Where a paste at `at` can go without landing on top of existing clips: if
+ * any pasted clip would overlap a clip already on its row, the whole block
+ * moves right, just past the clip in the way. (Pasting straight after a copy,
+ * with the playhead still on the original, puts the copy right after it.)
+ */
+export function freePasteStart(p: Project, trackId: Id, items: ClipboardItem[], at: number): number {
+  const base = p.tracks.findIndex((t) => t.id === trackId);
+  if (base < 0 || !items.length) return Math.max(0, Math.round(at));
+  let start = Math.max(0, Math.round(at));
+  for (let guard = 0; guard < 10000; guard++) {
+    let next = start;
+    for (const it of items) {
+      const t = p.tracks[base + it.trackOffset];
+      if (!t) continue;
+      const s = start + it.clip.start;
+      const e = s + it.clip.length;
+      for (const c of t.clips) if (c.start < e && c.start + c.length > s) next = Math.max(next, c.start + c.length - it.clip.start);
+    }
+    if (next === start) return start;
+    start = next;
+  }
+  return start;
+}
+
+/** Length of a clipboard block (frames), from its earliest start to its latest end. */
+export function clipboardSpan(items: ClipboardItem[]): number {
+  return items.length ? Math.max(...items.map((i) => i.clip.start + i.clip.length)) - Math.min(...items.map((i) => i.clip.start)) : 0;
 }
 
 /** Backwards-compatible single-clip paste. */

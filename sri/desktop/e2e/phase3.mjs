@@ -170,7 +170,7 @@ try {
   const derived = p.assets.filter((a) => a.derivation);
   check(derived.length === 5 && derived.every((a) => a.derivation.sourceAssetId === srcClip.assetId && a.derivation.length === srcClip.length && a.frames === srcClip.length && a.derivation.model === 'htdemucs'), 'every stem records its source, region and model');
   check(p.tracks.slice(1).every((t) => t.clips[0].start === srcClip.start && t.clips[0].length === srcClip.length), 'stems are synchronised with the source clip');
-  check(p.manifestVersion === 3, 'project saved as manifest v3');
+  check(p.manifestVersion === 4, 'project saved as manifest v4');
 
   // The original bytes are still stored unchanged.
   const orig = readFileSync(mixPath);

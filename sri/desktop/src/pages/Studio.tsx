@@ -18,7 +18,11 @@ import {
   IUpload,
   IZoomIn,
   IZoomOut,
+  IPiano,
 } from '../components/Icons';
+import { PatternEditor } from '../components/PatternEditor';
+import { InstrumentMenu } from './Instruments';
+import { instrument } from '../core/instruments';
 import { RULER_H, Timeline } from '../components/Timeline';
 import * as tl from '../core/timeline';
 import type { Track } from '../core/types';
@@ -30,6 +34,7 @@ export function Studio({ onNew }: { onNew: () => void }) {
   const s = useSession();
   const [exportOpen, setExportOpen] = useState(false);
   const [markersOpen, setMarkersOpen] = useState(false);
+  const [instOpen, setInstOpen] = useState(false);
   const laneScroll = useRef<HTMLDivElement>(null);
   const headers = useRef<HTMLDivElement>(null);
 
@@ -93,6 +98,9 @@ export function Studio({ onNew }: { onNew: () => void }) {
             </button>
             <button className="btn glass" onClick={() => void session.loadDemo()}>
               Try the demo session
+            </button>
+            <button className="btn glass" onClick={() => session.go('instruments')}>
+              <IPiano /> Make music with instruments
             </button>
             <button className="btn glass" onClick={onNew}>
               <IPlus /> New project
@@ -172,10 +180,10 @@ export function Studio({ onNew }: { onNew: () => void }) {
           <button className="icon-btn" title="Split at playhead, or at range edges (S)" onClick={() => session.split()}>
             <IScissors />
           </button>
-          <button className="icon-btn" title="Copy clips or range (Ctrl+C). Paste with Ctrl+V at the playhead" disabled={!hasSel} onClick={() => session.copy()}>
+          <button className="icon-btn" title="Copy clips or range (Ctrl+C)" aria-label="Copy" disabled={!hasSel} onClick={() => session.copy()}>
             <ICopy />
           </button>
-          <button className="btn small ghost" title="Paste at playhead (Ctrl+V)" disabled={!s.clipboardSize} onClick={() => session.paste()}>
+          <button className="btn small ghost" title="Paste at the playhead, or just after the clips already there (Ctrl+V). Right-click a track to paste at the mouse." disabled={!s.clipboardSize} onClick={() => session.paste()}>
             Paste
           </button>
           <button className="btn small ghost" title="Duplicate selected clips (Ctrl+D)" disabled={!sel.length} onClick={() => session.duplicate()}>
@@ -193,6 +201,14 @@ export function Studio({ onNew }: { onNew: () => void }) {
               Markers {p.markers.length ? `(${p.markers.length})` : ''}
             </button>
             {markersOpen && <MarkerMenu onClose={() => setMarkersOpen(false)} />}
+          </div>
+        </div>
+        <div className="tgroup">
+          <div className="menu-wrap">
+            <button className="btn small primary" data-testid="add-instrument" title="Add a track that plays a built-in instrument" onClick={() => setInstOpen((v) => !v)}>
+              <IPiano /> Instrument
+            </button>
+            {instOpen && <InstrumentMenu onClose={() => setInstOpen(false)} />}
           </div>
         </div>
         <div className="tgroup right">
@@ -269,7 +285,7 @@ export function Studio({ onNew }: { onNew: () => void }) {
         <Timeline laneScrollRef={laneScroll} />
       </div>
 
-      <Inspector />
+      {s.editingPattern ? <PatternEditor /> : <Inspector />}
 
       {exportOpen && <ExportDialog onClose={() => setExportOpen(false)} />}
     </div>
@@ -382,6 +398,14 @@ function Inspector() {
 function ClipSource({ clipId, assetId }: { clipId: string; assetId: string }) {
   const p = session.state.project!;
   const d = p.assets.find((a) => a.id === assetId)?.derivation;
+  if (d?.kind === 'pattern') {
+    const pat = p.patterns.find((x) => x.id === d.patternId);
+    return (
+      <button className="btn small glass" data-testid="edit-pattern" onClick={() => pat && session.openPattern(pat.id)}>
+        <IPiano width={14} height={14} /> Edit notes · {pat ? instrument(pat.instrument).name : 'pattern'}
+      </button>
+    );
+  }
   if (d)
     return (
       <span className={`ai-badge rate-${d.quality.rating}`} title={`${d.model} ${d.modelVersion}. ${d.quality.note} This is an estimate, not a measurement.`}>

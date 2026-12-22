@@ -2,7 +2,7 @@
 
 SRI is a music production environment (DAW) that adds AI music deconstruction: import a song, find its instruments, separate its layers, rearrange them on independent tracks, mix, and export.
 
-> **Status: Phases 1–2 working; Phase 3 (AI stem separation) working as an experimental feature.** Separation is built in: one click runs Demucs v4 inside the browser, with nothing to install (an optional Python worker is faster). Its quality has not yet been measured on the MUSDB18-HQ benchmark, so it is labelled *Beta*. Instrument recognition and later features are **planned**, and the app labels them that way. See [DEVELOPMENT_ROADMAP.md](DEVELOPMENT_ROADMAP.md).
+> **Status: Phases 1–2 working; Phase 3 (AI stem separation) working as an experimental feature; built-in instruments with a beat grid and piano roll (pulled forward from Phase 6).** Separation is built in: one click runs Demucs v4 inside the browser, with nothing to install (an optional Python worker is faster). Its quality has not yet been measured on the MUSDB18-HQ benchmark, so it is labelled *Beta*. Instrument recognition and later features are **planned**, and the app labels them that way. See [DEVELOPMENT_ROADMAP.md](DEVELOPMENT_ROADMAP.md).
 
 ## What works today
 
@@ -19,7 +19,8 @@ SRI is a music production environment (DAW) that adds AI music deconstruction: i
 | AIFF / WMA / MIDI import | ⏳ | Native FFmpeg decoder (AIFF/WMA), MIDI importer (Phase 6) |
 | Range editing, multi-select, join, fades, loop, markers, tempo grid (Phase 2) | ✅ | See the shortcuts below |
 | AI stem separation: vocals, drums, bass, other, instrumental (Phase 3) | 🧪 Beta | Demucs v4 (`htdemucs`) built in: runs in the browser (ONNX Runtime Web, ADR 0006), one press of **Separate stems** on a clip. Optional local Python worker for speed and GPUs. Background jobs with progress and cancel, stems on synchronised tracks with provenance and a quality estimate |
-| Instrument recognition, single-instrument separation, sample library, mixer FX | ⏳ Phases 4–6 | Shown as *Planned* |
+| Built-in instruments: 2 drum kits, basses, keys, organ, pad, lead, strings, brass, pluck, bell, marimba | ✅ | **Instruments** page or the **Instrument** button in the Studio. Beat grid and piano roll with key/scale shading and one-click chords, 10 starter patterns, loop preview. All sounds are synthesised by SRI (ADR 0007) |
+| Instrument recognition, single-instrument separation, sample library, mixer FX, MIDI files | ⏳ Phases 4–6 | Shown as *Planned* |
 
 ## Repository layout
 
@@ -101,7 +102,8 @@ Use Chrome or Edge (Chromium) for development: they decode MP3, FLAC, OGG and AA
 |---|---|
 | Space | Play / pause |
 | S | Split at range edges, or selected clips at the playhead |
-| Ctrl+C / Ctrl+X / Ctrl+V | Copy / cut / paste (clips or range) at the playhead |
+| Ctrl+C / Ctrl+X / Ctrl+V | Copy / cut / paste (clips or range) at the playhead, or just after the clips already there. The playhead moves past the paste, so repeated Ctrl+V lays copies end to end |
+| Right-click a clip or track | Copy, Cut, Paste here (at the mouse), Duplicate, Split, Delete; for instrument clips Edit notes and Repeat |
 | Ctrl+D | Duplicate selection |
 | Ctrl+A | Select all clips |
 | J | Join contiguous clips |
@@ -118,6 +120,9 @@ Use Chrome or Edge (Chromium) for development: they decode MP3, FLAC, OGG and AA
 | Alt while dragging | Bypass snap |
 
 Phase 2 e2e: `node e2e/phase2.mjs` (with the dev server running).
+
+### Note editor (instrument tracks)
+Beat grid: click a square to add a hit, click again to remove it, drag to paint. Piano roll: click to add a note (or a chord, see **Click adds**), drag right while adding to make it longer, drag a note to move it, drag its right edge to resize, click it to remove it. Shift+click = accent, Alt+click = soft. **Play loop** previews the pattern while you edit. e2e: `node e2e/instruments.mjs`.
 
 ## Artwork
 

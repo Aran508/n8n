@@ -391,3 +391,69 @@ label select:disabled { opacity: 0.75; }
 .engine-picks { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 8px; margin-bottom: 10px; }
 .sep-inline { display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; min-width: 0; }
 .progress.small { width: 120px; height: 6px; display: inline-block; }
+
+/* ---------- right-click menu ---------- */
+.ctx-menu { position: fixed; z-index: 60; min-width: 220px; background: var(--panel-2); border: 1px solid var(--line); border-radius: 12px; padding: 5px; box-shadow: 0 14px 44px rgba(0,0,0,0.5); display: flex; flex-direction: column; }
+.ctx-menu button { display: flex; justify-content: space-between; gap: 18px; align-items: center; text-align: left; border: 0; background: none; color: var(--text); padding: 7px 10px; border-radius: 8px; font-size: 13px; }
+.ctx-menu button:hover:not(:disabled) { background: var(--panel-3); }
+.ctx-menu button:disabled { color: var(--muted); opacity: 0.55; }
+.ctx-menu kbd { font: 11px Inter, system-ui, sans-serif; color: var(--muted); }
+
+/* ---------- instrument picker ---------- */
+.inst-menu { position: absolute; top: calc(100% + 6px); left: 0; z-index: 40; width: 250px; max-height: 62vh; overflow: auto; background: var(--panel-2); border: 1px solid var(--line); border-radius: 12px; padding: 6px; box-shadow: 0 14px 44px rgba(0,0,0,0.5); display: flex; flex-direction: column; }
+.inst-menu button { display: flex; gap: 8px; align-items: center; text-align: left; border: 0; background: none; color: var(--text); padding: 6px 8px; border-radius: 8px; font-size: 13px; }
+.inst-menu button svg { width: 15px; height: 15px; color: var(--coral-2); }
+.inst-menu button:hover { background: var(--panel-3); }
+.inst-menu .dd-title { font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); padding: 8px 8px 4px; }
+.inst-menu .dd-more { color: var(--coral-2); margin-top: 4px; border-top: 1px solid var(--line); border-radius: 0; padding-top: 9px; }
+
+/* ---------- note editor ---------- */
+.pattern-editor { display: flex; flex-direction: column; height: 50%; min-height: 300px; border-top: 1px solid var(--line); background: var(--panel-2); }
+.pe-head { display: flex; align-items: center; gap: 12px; padding: 8px 12px; flex-wrap: wrap; border-bottom: 1px solid var(--line); font-size: 12.5px; color: var(--muted); }
+.pe-head label { display: flex; flex-direction: row; align-items: center; gap: 6px; margin: 0; white-space: nowrap; }
+.pe-head select { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 4px 6px; }
+.pe-name { background: transparent; border: 1px solid transparent; border-radius: 8px; padding: 4px 6px; font-weight: 600; color: var(--text); width: 180px; }
+.pe-name:hover, .pe-name:focus { border-color: var(--line); background: var(--panel); outline: none; }
+.pe-spacer { flex: 1; }
+.pe-body { flex: 1; min-height: 0; overflow: auto; display: flex; position: relative; }
+.pe-keys { position: sticky; left: 0; z-index: 2; width: 92px; flex: none; display: flex; flex-direction: column; background: var(--panel); border-right: 1px solid var(--line); }
+.pe-key { border: 0; border-bottom: 1px solid rgba(0,0,0,0.25); background: #3a1a1f; color: var(--muted); font-size: 10.5px; text-align: right; padding: 0 8px; flex: none; }
+.pe-key.black { background: #1b0a0c; }
+.pe-key.c { color: var(--text); font-weight: 600; }
+.pe-key:hover { background: var(--coral); color: #fff; }
+.pe-grid { position: relative; flex: none; cursor: crosshair; touch-action: none; user-select: none;
+  background-image:
+    linear-gradient(90deg, rgba(255,220,210,0.22) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,220,210,0.11) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,220,210,0.05) 1px, transparent 1px);
+  background-size: var(--bar) 100%, var(--beat) 100%, var(--cw) 100%; }
+.pe-row { position: absolute; left: 0; right: 0; border-bottom: 1px solid rgba(0,0,0,0.22); pointer-events: none; }
+.pe-grid.roll .pe-row.black { background: rgba(0,0,0,0.16); }
+.pe-grid.roll .pe-row.out { background: rgba(0,0,0,0.32); }
+.pe-grid.roll .pe-row.root { background: rgba(226,85,74,0.09); }
+.pe-grid.drums .pe-row:nth-child(odd) { background: rgba(255,255,255,0.02); }
+.pe-note { position: absolute; border-radius: 4px; background: linear-gradient(180deg, var(--coral-2), var(--coral)); box-shadow: inset 0 0 0 1px rgba(255,255,255,0.25); pointer-events: none; }
+.pe-note.hit { border-radius: 6px; }
+.pe-cursor { position: absolute; top: 0; bottom: 0; background: rgba(255,255,255,0.08); border-left: 1px solid rgba(255,255,255,0.4); pointer-events: none; }
+.pe-foot { padding: 6px 12px; font-size: 11.5px; color: var(--muted); border-top: 1px solid var(--line); }
+
+/* ---------- instruments page ---------- */
+.instruments-page .section-title { font-size: 16px; margin: 22px 0 6px; }
+.instruments-page .small { font-size: 12.5px; }
+.preset-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 10px; margin-top: 10px; }
+.preset-card { display: flex; align-items: center; gap: 12px; text-align: left; border: 0; border-radius: 16px; background: var(--panel); color: var(--text); padding: 12px 14px; }
+.preset-card:hover { background: var(--panel-3); }
+.preset-card > span:nth-child(2) { flex: 1; display: flex; flex-direction: column; gap: 2px; }
+.preset-card small { color: var(--muted); font-size: 11.5px; }
+.preset-icon { width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center; background: rgba(226,85,74,0.18); color: var(--coral-2); flex: none; }
+.inst-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; margin-top: 10px; }
+.inst-card { background: var(--panel); border-radius: 18px; padding: 14px; display: flex; flex-direction: column; gap: 6px; border-top: 3px solid var(--coral); }
+.inst-card h3 { margin: 4px 0 0; font-size: 15px; }
+.inst-card p { margin: 0; flex: 1; }
+.inst-card .chip { margin: 0 6px 0 0; }
+.inst-card .chip.ok { color: var(--ok); }
+.inst-top { display: flex; }
+.inst-actions { display: flex; gap: 8px; margin-top: 6px; }
+.fam-drums { border-top-color: #ff6b5a; } .fam-bass { border-top-color: #f2a65a; } .fam-keys { border-top-color: #e9d16c; } .fam-synth { border-top-color: #8f8cf2; }
+.fam-strings { border-top-color: #6cd6a8; } .fam-brass { border-top-color: #f27ca8; } .fam-mallets { border-top-color: #5ab8f2; } .fam-plucked { border-top-color: #d27cf2; }
+.pe-head label select, .pe-head select { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 4px 6px; }

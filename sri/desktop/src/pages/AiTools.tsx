@@ -22,7 +22,7 @@ export function AiTools() {
     () =>
       p
         ? p.tracks.flatMap((t) =>
-            t.clips.map((clip) => ({ clip, track: t, derived: !!p.assets.find((a) => a.id === clip.assetId)?.derivation })),
+            t.clips.map((clip) => ({ clip, track: t, derived: p.assets.find((a) => a.id === clip.assetId)?.derivation?.kind === 'separation' })),
           )
         : [],
     [p],

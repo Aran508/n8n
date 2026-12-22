@@ -24,7 +24,7 @@ export const CREW: CrewMember[] = [
   { id: 'ident', name: 'Strings', role: 'Instrument recognition & timing', avatar: 'art/avatar-3.jpg', status: 'planned', phase: 4, page: 'analysis' },
   { id: 'brass', name: 'Brassica', role: 'Instrument-conditioned extraction', avatar: 'art/avatar-2.jpg', status: 'planned', phase: 5, page: 'ai' },
   { id: 'mix', name: 'Fader', role: 'Mixer, EQ, dynamics, FX', avatar: 'art/avatar-4.jpg', status: 'planned', phase: 6, page: 'mixer' },
-  { id: 'keys', name: 'Keys', role: 'MIDI & piano roll', avatar: 'art/avatar-5.jpg', status: 'planned', phase: 6, page: 'mixer' },
+  { id: 'keys', name: 'Keys', role: 'Built-in instruments, beat grid & piano roll', avatar: 'art/avatar-5.jpg', status: 'available', phase: 6, page: 'instruments' },
   { id: 'sample', name: 'Riff', role: 'Sample library', avatar: 'art/avatar-6.jpg', status: 'planned', phase: 5, page: 'samples' },
 ];
 

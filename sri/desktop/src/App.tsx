@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { ACCEPT_ATTR } from './core/formats';
 import { CREW, PLANNED_PAGES } from './features';
-import { IAI, IAnalysis, IFolder, IHome, IMixer, IPlus, ISamples, ISettings, IStudio, IX } from './components/Icons';
+import { IAI, IAnalysis, IFolder, IHome, IMixer, IPiano, IPlus, ISamples, ISettings, IStudio, IX } from './components/Icons';
+import { Instruments } from './pages/Instruments';
 import { Home } from './pages/Home';
 import { Planned } from './pages/Planned';
 import { AiTools } from './pages/AiTools';
@@ -15,6 +16,7 @@ const NAV: { page: Page; label: string; icon: ReactNode }[] = [
   { page: 'projects', label: 'Projects', icon: <IFolder /> },
   { page: 'analysis', label: 'Music Analysis', icon: <IAnalysis /> },
   { page: 'studio', label: 'Arrangement Studio', icon: <IStudio /> },
+  { page: 'instruments', label: 'Instruments', icon: <IPiano /> },
   { page: 'mixer', label: 'Mixer', icon: <IMixer /> },
   { page: 'samples', label: 'Sample Library', icon: <ISamples /> },
   { page: 'ai', label: 'AI Tools', icon: <IAI /> },
@@ -102,6 +104,7 @@ export function App() {
           {s.page === 'projects' && <Projects onNew={() => setNewOpen(true)} />}
           {s.page === 'studio' && <Studio onNew={() => setNewOpen(true)} />}
           {s.page === 'settings' && <Settings />}
+          {s.page === 'instruments' && <Instruments />}
           {s.page === 'ai' && <AiTools />}
           {PLANNED_PAGES[s.page] && <Planned page={s.page} />}
         </main>

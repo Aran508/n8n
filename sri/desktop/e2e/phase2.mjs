@@ -68,7 +68,7 @@ await page.waitForFunction(() => document.querySelectorAll('.toast.job').length 
 check(true, 'demo session loads 4 synthesized stems');
 await settle();
 let p = await project();
-check(p.manifestVersion === 3 && p.markers.length === 2 && p.tempo === 112, 'demo project saved as manifest v3 with tempo + markers', JSON.stringify({ v: p.manifestVersion, m: p.markers.length, t: p.tempo }));
+check(p.manifestVersion === 4 && p.markers.length === 2 && p.tempo === 112, 'demo project saved as manifest v4 with tempo + markers', JSON.stringify({ v: p.manifestVersion, m: p.markers.length, t: p.tempo }));
 
 // Fit the song to the window to get a predictable scale.
 await page.getByRole('button', { name: 'Fit' }).click();
