@@ -18,7 +18,7 @@ Close PowerShell, open it again, then in the `aimos` folder:
 `doctor` lists anything still missing. The model needs about 5 GB of disk and works best with 8 GB of graphics memory;
 on a slower PC choose a smaller model in `config.yaml`, or set `writer: claude_code` and use the `write-script` skill.
 
-Try it: `uv run aimos preview samples/train-wheels.json`
+Try it: `uv run aimos preview samples/train-wheels.json`, then `uv run aimos run` to start the engine and dashboard.
 
 ## 2. Telegram approval
 

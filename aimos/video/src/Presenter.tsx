@@ -13,9 +13,9 @@ export const Presenter: React.FC<{who: NonNullable<RenderDoc['presenter']>; open
   return (
     <svg viewBox="0 0 1000 1000" style={{width: '100%', height: '100%', overflow: 'visible'}}>
       <g stroke="#0b1220" strokeWidth={7} strokeLinejoin="round" strokeLinecap="round">
-        <g transform={`rotate(${wave} 735 720)`}>
-          <rect x={690} y={690} width={95} height={250} rx={46} fill={who.shirt} />
-          <circle cx={738} cy={955} r={50} fill={who.skin} />
+        <g transform={`rotate(${wave} 675 745)`}>
+          <rect x={628} y={700} width={95} height={290} rx={46} fill={who.shirt} />
+          <circle cx={675} cy={1000} r={50} fill={who.skin} />
         </g>
         <path d="M250 1000 C250 740 340 640 500 640 C660 640 750 740 750 1000 Z" fill={who.shirt} />
         <path d="M340 1000 L360 700 L430 650 L570 650 L640 700 L660 1000 Z" fill="#2b3a52" />
@@ -34,7 +34,7 @@ export const Presenter: React.FC<{who: NonNullable<RenderDoc['presenter']>; open
           <path d={`M430 505 Q500 ${520 + 14} 570 505 Q500 ${530 + open * 95} 430 505 Z`} fill="#7d2434" />
         </g>
       </g>
-      <text x={500} y={890} textAnchor="middle" fontFamily="Inter" fontWeight={900} fontSize={46} fill="#0b1220">AI HOST</text>
+      <text x={500} y={887} textAnchor="middle" fontFamily="Inter" fontWeight={900} fontSize={34} fill="#0b1220">AI HOST</text>
     </svg>
   );
 };

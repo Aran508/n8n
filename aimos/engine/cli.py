@@ -12,7 +12,19 @@ from pathlib import Path
 
 from sqlalchemy import select
 
-from . import accounts, analyst, pipeline, producer, products, publisher, scout, telegram, voice, writer
+from . import (
+    accounts,
+    analyst,
+    dashboard,
+    pipeline,
+    producer,
+    products,
+    publisher,
+    scout,
+    telegram,
+    voice,
+    writer,
+)
 from .config import ROOT, SetupNeeded, config, data_dir, secret
 from .db import Video, get_setting, log, now, session, set_setting
 from .schema import ScriptDoc
@@ -367,7 +379,32 @@ def _daily(bot) -> None:
             bot.say(analyst.report(s))
 
 
-@command(arg("--once", action="store_true", help="do one pass and stop"))
+def _open_dashboard(browser: bool) -> dashboard.ThreadingHTTPServer | None:
+    import webbrowser
+
+    try:
+        http, url = dashboard.server()
+    except OSError:
+        print("The dashboard is already open in another window.")
+        return None
+    threading.Thread(target=http.serve_forever, daemon=True).start()
+    print(f"Dashboard (this PC only, private link): {url}")
+    if browser:
+        webbrowser.open(url)
+    return http
+
+
+@command(arg("--no-browser", action="store_true"), name="dashboard")
+def show_dashboard(a):
+    """open the dashboard without starting the engine"""
+    if _open_dashboard(not a.no_browser):
+        try:
+            threading.Event().wait()
+        except KeyboardInterrupt:
+            print("Closed.")
+
+
+@command(arg("--once", action="store_true", help="do one pass and stop"), arg("--no-browser", action="store_true"))
 def run(a):
     """start the engine; leave this window open"""
     lock = socket.socket()
@@ -381,7 +418,9 @@ def run(a):
         if not a.once:
             threading.Thread(target=bot.listen, args=(stop,), daemon=True).start()
     else:
-        print("Telegram is not set up, so approve with: aimos approve ID")
+        print("Telegram is not set up, so approve in the dashboard.")
+    if not a.once:
+        _open_dashboard(browser=not a.no_browser)
 
     def say(text: str) -> None:
         print(text)

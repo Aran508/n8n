@@ -9,8 +9,13 @@ Setup is in [docs/SETUP.md](docs/SETUP.md). Platform rules and what is still unv
 
 ## Your 15 minutes a day
 
-Run `uv run aimos run` and leave the window open. On Telegram you get topics to answer with one sentence, then finished
-videos with Approve, Fix and Reject buttons. Without Telegram, use `aimos topics`, `aimos note`, `aimos approve`.
+Run `uv run aimos run` and leave the window open. Your browser opens the dashboard: watch finished videos, approve them,
+answer topics, see the calendar and numbers. It is served from your PC to your PC only, through a private link that
+changes at every start.
+
+On your phone, use Telegram: you get topics to answer with one sentence, then finished
+videos with Approve, Fix and Reject buttons. Everything also works from the
+command line: `aimos --help`.
 
 ## What does the work
 
@@ -47,5 +52,5 @@ The order of work is plain code in `engine/pipeline.py`, not an AI manager.
     uv run pytest            # about 5 seconds
     uv run pytest -m slow    # renders a real video, about 2 minutes
 
-Not built yet: the web dashboard. Not tested yet: Windows, a real Ollama model, and the live YouTube, Instagram and
-Telegram services (they are simulated in tests).
+Not tested yet: Windows, a real Ollama model, and the live YouTube, Instagram and Telegram services (simulated in
+tests). The scripts in `samples/` show the drawing format. Their sources have not been checked against the live pages.
