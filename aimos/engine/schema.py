@@ -281,3 +281,20 @@ class ScriptDoc(Doc):
 
         walk([s.visual.model_dump() for s in self.scenes])
         return " | ".join(out)
+
+
+def weak_drawings(doc: ScriptDoc) -> list[str]:
+    """A picture has to show the mechanism. One lonely shape, or the same picture twice, does not."""
+    problems, seen = [], {}
+    for i, scene in enumerate(doc.scenes):
+        if scene.visual.type not in ("hook", "diagram"):
+            continue
+        shapes = scene.visual.shapes
+        parts = [s for s in shapes if s.kind != "label"]
+        if len(parts) < 2 or (scene.visual.type == "diagram" and len(shapes) < 3):
+            problems.append(f"the drawing in scene {i} is too simple: show the parts and what moves or pushes them")
+        picture = tuple(sorted(s.model_dump_json(exclude={"at"}) for s in shapes))
+        if picture in seen:
+            problems.append(f"scenes {seen[picture]} and {i} use the same drawing")
+        seen.setdefault(picture, i)
+    return problems

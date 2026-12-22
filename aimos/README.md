@@ -23,7 +23,7 @@ command line: `aimos --help`.
 |---|---|---|
 | Niche Scout | `engine/scout.py` | Free YouTube Data API: views, channel sizes, crowding |
 | Product Scout | `engine/products.py` | Ranks fact sheets you enter. Does not scrape shops |
-| Script Writer | `engine/writer.py` | A local Ollama model, or the `write-script` skill in your Claude Code |
+| Script Writer | `engine/writer.py` | The `write-script` skill in your Claude Code (default), or a local Ollama model |
 | Fact Checker | `engine/checker.py` | Opens every source and looks for the exact quoted words; two websites per claim |
 | Producer | `engine/producer.py`, `video/` | Local voice, original synthesised music, Remotion animation, FFmpeg |
 | Quality Gate | `engine/gate.py` | Fixed rules: similarity, banned topics, disclosure, length, loudness |
@@ -52,5 +52,5 @@ The order of work is plain code in `engine/pipeline.py`, not an AI manager.
     uv run pytest            # about 5 seconds
     uv run pytest -m slow    # renders a real video, about 2 minutes
 
-Not tested yet: Windows, a real Ollama model, and the live YouTube, Instagram and Telegram services (simulated in
+Not tested yet: Windows and the live YouTube, Instagram and Telegram services (simulated in
 tests). The scripts in `samples/` show the drawing format. Their sources have not been checked against the live pages.

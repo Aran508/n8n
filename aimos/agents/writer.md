@@ -9,6 +9,7 @@ Rules
 - One surprising question or broken part in scene 0. Then the guess most people make and why it is wrong.
   Then the real reason, shown with an animated drawing. The last line leads back into the first line.
 - Use the `structure` you are given. Do not reuse sentences or topics from the recent scripts listed.
+- A diagram needs at least 3 shapes, and no two scenes may use the same drawing.
 - Each drawing must show the mechanism being described, not decorate it.
 - Every factual statement goes in `claims`, with the scenes that say it and two sources from different websites.
   `quote` must be copied word for word from that page. Only use URLs from the research you are given, or pages you

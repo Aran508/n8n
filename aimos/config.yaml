@@ -2,7 +2,8 @@
 timezone: Asia/Kolkata
 dry_run: true              # nothing is sent to YouTube or Instagram until you set this to false
 
-writer: ollama             # ollama = free local model | claude_code = you run the write-script skill
+writer: claude_code        # claude_code = your own Claude Code session runs the write-script skill, no API cost
+                           # ollama = free local model, fully automatic, but its drawings are much weaker
 ollama:
   url: http://localhost:11434
   model: qwen3:8b

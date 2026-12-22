@@ -163,6 +163,8 @@ def test_local_model_retries_until_the_script_is_valid(monkeypatch, web):
     replies = iter(["{not json", __import__("json").dumps(sample())])
     sent = []
 
+    monkeypatch.setattr(config.config(), "writer", "ollama")
+
     def ollama(url, json, timeout):
         sent.append(json)
         return httpx.Response(200, json={"message": {"content": next(replies)}}, request=httpx.Request("POST", url))

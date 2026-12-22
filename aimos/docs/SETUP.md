@@ -4,7 +4,7 @@ Everything here is free. Do step 1 first; you can make videos before doing the r
 
 ## 1. Install (PowerShell)
 
-    winget install astral-sh.uv OpenJS.NodeJS.LTS Gyan.FFmpeg Ollama.Ollama Git.Git
+    winget install astral-sh.uv OpenJS.NodeJS.LTS Gyan.FFmpeg Git.Git
 
 Close PowerShell, open it again, then in the `aimos` folder:
 
@@ -12,11 +12,14 @@ Close PowerShell, open it again, then in the `aimos` folder:
     cd video; npm install; cd ..
     uv run aimos init
     uv run aimos setup-voice
-    ollama pull qwen3:8b
     uv run aimos doctor
 
-`doctor` lists anything still missing. The model needs about 5 GB of disk and works best with 8 GB of graphics memory;
-on a slower PC choose a smaller model in `config.yaml`, or set `writer: claude_code` and use the `write-script` skill.
+`doctor` lists anything still missing.
+
+**Who writes the scripts.** The default is your own Claude Code: open it in this folder and type `/write-script`. It uses
+your existing plan and no API credit. For fully automatic writing with no Claude at all, run
+`winget install Ollama.Ollama`, then `ollama pull qwen3:8b` (5 GB) and set `writer: ollama` in `config.yaml`. In testing
+it took about 5 minutes per script without a graphics card, and its drawings were too simple; the quality gate refuses those.
 
 Try it: `uv run aimos preview samples/train-wheels.json`, then `uv run aimos run` to start the engine and dashboard.
 

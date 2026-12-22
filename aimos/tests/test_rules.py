@@ -28,6 +28,15 @@ def test_similar_script_is_refused():
     assert "100% similar" in reasons(sample(), earlier=[sample()])
 
 
+def test_lonely_or_repeated_drawings_are_refused():
+    d = sample()
+    d["scenes"][1]["visual"]["shapes"] = d["scenes"][1]["visual"]["shapes"][:1]
+    assert "too simple" in reasons(d)
+    d = sample()
+    d["scenes"][2]["visual"] = d["scenes"][1]["visual"]
+    assert "same drawing" in reasons(d)
+
+
 def test_missing_engineers_note_is_refused():
     assert "engineer's note" in reasons(sample(), note=" ")
 

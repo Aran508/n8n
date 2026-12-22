@@ -11,7 +11,7 @@ from sqlalchemy.orm import Session
 from .checker import send_back
 from .db import Product, Video, move
 from .producer import AFFILIATE_LABELS, content_hash, ffmpeg, loudness, run
-from .schema import ScriptDoc
+from .schema import ScriptDoc, weak_drawings
 
 LENGTH = {"short": (30, 60), "reel": (30, 60), "long": (480, 600)}
 MAX_SIMILARITY = 0.55
@@ -64,6 +64,7 @@ def check_script(doc: ScriptDoc, kind: str, note: str, earlier: list[dict], prod
         fails.append(f"{doc.word_count} words; aim for 75 to 140")
     if long_word := next((w for w in doc.narration.split() if len(w) > 22), None):
         fails.append(f"caption word too long for the safe area: “{long_word}”")
+    fails += weak_drawings(doc)
     presenter_scenes = shape.count("presenter")
     if kind != "reel" and (presenter_scenes or "footage" in shape):
         fails.append("presenter and footage scenes belong in Reels only")
