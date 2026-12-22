@@ -198,6 +198,26 @@ check(JSON.stringify(back.patterns) === JSON.stringify(saved.patterns) && back.t
 const offline = await page.locator('text=offline').count();
 check(offline === 0, 'pattern tracks reopen without "offline" media');
 
+// 11. Short windows (laptops): the Studio, its bottom panel and the note editor stay inside the window.
+for (const [w, h] of [[1340, 640], [1024, 600]]) {
+  await page.setViewportSize({ width: w, height: h });
+  await page.waitForTimeout(300);
+  const l0 = await page.locator('canvas.lane').first().boundingBox();
+  await page.mouse.click(l0.x + 15, l0.y + l0.height / 2, { button: 'right' });
+  await page.getByTestId('menu-edit-pattern').click();
+  await page.waitForSelector('[data-testid=pattern-editor]');
+  const fit = await page.evaluate(() => {
+    const b = (q) => document.querySelector(q)?.getBoundingClientRect().bottom ?? 0;
+    return { win: innerHeight, shell: b('.shell'), editor: b('.pattern-editor'), rail: b('.rail') };
+  });
+  check(fit.editor > 0 && fit.shell <= fit.win && fit.editor <= fit.win && fit.rail <= fit.win, `at ${w}×${h} nothing is cut off at the bottom`, JSON.stringify(fit));
+}
+await page.getByRole('button', { name: 'Close note editor' }).click();
+const l0 = await page.locator('canvas.lane').first().boundingBox();
+await page.mouse.click(l0.x + 15, l0.y + l0.height / 2);
+const insp = await page.evaluate(() => [document.querySelector('.inspector')?.getBoundingClientRect().bottom, innerHeight]);
+check(insp[0] && insp[0] <= insp[1], 'the clip panel (gain, fades, Separate stems) is fully visible in a short window', JSON.stringify(insp));
+
 check(errors.length === 0, 'no console errors', errors.join('\n'));
 await page.screenshot({ path: join(shots, 'instruments-final.png') });
 await browser.close();
