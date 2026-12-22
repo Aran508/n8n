@@ -19,6 +19,8 @@ SRI is a music production environment (DAW) that adds AI music deconstruction: i
 | AIFF / WMA / MIDI import | ⏳ | Native FFmpeg decoder (AIFF/WMA), MIDI importer (Phase 6) |
 | Range editing, multi-select, join, fades, loop, markers, tempo grid (Phase 2) | ✅ | See the shortcuts below |
 | AI stem separation: vocals, drums, bass, other, instrumental (Phase 3) | 🧪 Beta | Demucs v4 (`htdemucs`) built in: runs in the browser (ONNX Runtime Web, ADR 0006), one press of **Separate stems** on a clip. Optional local Python worker for speed and GPUs. Background jobs with progress and cancel, stems on synchronised tracks with provenance and a quality estimate |
+| Project tabs: several projects open side by side; copy/paste clips and stems between them | ✅ | Tabs across the top of the Studio. Pasted stems keep their link to the original song |
+| Microphone recording onto a new vocal track | ✅ | Red button or **R**. Plays the song while you sing if “Play while recording” is on (use headphones). The claude.ai viewer may block the microphone; it works when SRI runs on your computer |
 | Built-in instruments: 2 drum kits, basses, keys, organ, pad, lead, strings, brass, pluck, bell, marimba | ✅ | **Instruments** page or the **Instrument** button in the Studio. Beat grid and piano roll with key/scale shading and one-click chords, 10 starter patterns, loop preview. All sounds are synthesised by SRI (ADR 0007) |
 | Instrument recognition, single-instrument separation, sample library, mixer FX, MIDI files | ⏳ Phases 4–6 | Shown as *Planned* |
 
@@ -102,7 +104,8 @@ Use Chrome or Edge (Chromium) for development: they decode MP3, FLAC, OGG and AA
 |---|---|
 | Space | Play / pause |
 | S | Split at range edges, or selected clips at the playhead |
-| Ctrl+C / Ctrl+X / Ctrl+V | Copy / cut / paste (clips or range) at the playhead, or just after the clips already there. The playhead moves past the paste, so repeated Ctrl+V lays copies end to end |
+| Ctrl+C / Ctrl+X / Ctrl+V | Copy / cut / paste (clips or range) at the playhead, or just after the clips already there. The playhead moves past the paste, so repeated Ctrl+V lays copies end to end. Works between project tabs: copy stems in one song's tab, switch tabs, paste |
+| R | Record from the microphone onto a new vocal track (press again or Space to stop) |
 | Right-click a clip or track | Copy, Cut, Paste here (at the mouse), Duplicate, Split, Delete; for instrument clips Edit notes and Repeat |
 | Ctrl+D | Duplicate selection |
 | Ctrl+A | Select all clips |

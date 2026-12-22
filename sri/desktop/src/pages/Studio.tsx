@@ -19,6 +19,7 @@ import {
   IZoomIn,
   IZoomOut,
   IPiano,
+  IX,
 } from '../components/Icons';
 import { PatternEditor } from '../components/PatternEditor';
 import { InstrumentMenu } from './Instruments';
@@ -60,6 +61,7 @@ export function Studio({ onNew }: { onNew: () => void }) {
       else if (k === 's') session.split();
       else if (k === 'j') session.join();
       else if (k === 'l') session.toggleLoop();
+      else if (k === 'r') session.toggleRecord();
       else if (k === 'm') session.addMarkerAtPlayhead();
       else if (k === '[') session.jumpMarker(-1);
       else if (k === ']') session.jumpMarker(1);
@@ -118,6 +120,7 @@ export function Studio({ onNew }: { onNew: () => void }) {
 
   return (
     <div className="studio">
+      <ProjectTabs onNew={onNew} />
       <header className="transport">
         <input
           className="proj-name"
@@ -136,6 +139,7 @@ export function Studio({ onNew }: { onNew: () => void }) {
           <button className="icon-btn" title="Stop" onClick={() => session.stop()}>
             <IStop />
           </button>
+          <RecordButton />
           <button className={`chip-btn ${p.loop?.enabled ? 'on' : ''}`} title="Loop on/off (L). Shift+drag the ruler to set the loop, or use Loop selection." onClick={() => session.toggleLoop()}>
             ⟲ Loop
           </button>
@@ -228,6 +232,9 @@ export function Studio({ onNew }: { onNew: () => void }) {
         </label>
         <label className="toggle" title="Splits and trims land on the nearest zero crossing (±5 ms) to avoid clicks">
           <input type="checkbox" checked={s.snapZero} onChange={(e) => session.setPref('snapZero', e.target.checked)} /> Zero-crossing
+        </label>
+        <label className="toggle" title="Play the song while recording, so you can sing along (use headphones)">
+          <input type="checkbox" checked={s.recordWithPlayback} onChange={(e) => session.setRecordWithPlayback(e.target.checked)} /> Play while recording
         </label>
         <label className="toggle" title="Ruler shows bars:beats instead of minutes:seconds">
           <input type="checkbox" checked={s.rulerBars} onChange={(e) => session.setPref('rulerBars', e.target.checked)} /> Bars
@@ -589,6 +596,82 @@ function Meter() {
           <i style={{ width: `${pct(v)}%` }} className={v >= 1 ? 'clip' : ''} />
         </div>
       ))}
+    </div>
+  );
+}
+
+/** Open projects as tabs. Switching keeps the clipboard, so clips and stems can be copied between songs. */
+function ProjectTabs({ onNew }: { onNew: () => void }) {
+  const s = useSession();
+  const names = new Map(s.projects.map((x) => [x.id, x.name]));
+  if (s.project) names.set(s.project.id, s.project.name);
+  const tabs = s.tabs.filter((id) => names.has(id));
+  return (
+    <nav className="proj-tabs" aria-label="Open projects">
+      {tabs.map((id) => (
+        <div key={id} className={`proj-tab ${s.project?.id === id ? 'active' : ''}`}>
+          <button className="pt-name" data-testid="project-tab" title={names.get(id)} onClick={() => void session.switchTab(id)} disabled={!!s.recording}>
+            {names.get(id)}
+          </button>
+          <button className="pt-close" aria-label={`Close tab ${names.get(id)}`} title="Close tab (the project stays in Projects)" onClick={() => void session.closeTab(id)} disabled={!!s.recording}>
+            <IX width={12} height={12} />
+          </button>
+        </div>
+      ))}
+      <button className="pt-add" title="New project in a new tab" aria-label="New project tab" onClick={onNew} disabled={!!s.recording}>
+        <IPlus width={14} height={14} />
+      </button>
+      <button className="pt-open" title="Open another saved project as a tab" onClick={() => session.go('projects')}>
+        Open…
+      </button>
+      {s.clipboardSize > 0 && (
+        <span className="pt-clip" data-testid="clipboard-info" title="Switch tabs and press Ctrl+V to paste these clips into another project">
+          Clipboard: {s.clipboardSize} clip{s.clipboardSize > 1 ? 's' : ''} from “{s.clipboardFrom}”
+        </span>
+      )}
+    </nav>
+  );
+}
+
+/** Record from the microphone onto a new vocal track (R). */
+function RecordButton() {
+  const s = useSession();
+  const [level, setLevel] = useState(0);
+  const [, tick] = useState(0);
+  useEffect(() => {
+    if (!s.recording) return setLevel(0);
+    let raf = 0;
+    let shown = 0;
+    const loop = () => {
+      shown = Math.max(session.recordLevel(), shown * 0.9);
+      setLevel(shown);
+      tick((x) => x + 1);
+      raf = requestAnimationFrame(loop);
+    };
+    raf = requestAnimationFrame(loop);
+    return () => cancelAnimationFrame(raf);
+  }, [s.recording]);
+  const rec = s.recording;
+  const secs = rec ? (Date.now() - rec.since) / 1000 : 0;
+  return (
+    <div className={`rec-wrap ${rec ? 'on' : ''}`}>
+      <button
+        className="rec-btn"
+        data-testid="record"
+        aria-pressed={!!rec}
+        title={rec ? 'Stop recording (R or Space)' : 'Record from the microphone onto a new vocal track (R). Use headphones when the song plays.'}
+        onClick={() => session.toggleRecord()}
+      >
+        <i />
+      </button>
+      {rec && (
+        <span className="rec-info" data-testid="rec-info">
+          REC {Math.floor(secs / 60)}:{String(Math.floor(secs % 60)).padStart(2, '0')}
+          <span className="rec-meter" title="Microphone level">
+            <b style={{ width: `${Math.min(100, Math.sqrt(level) * 100)}%`, background: level > 0.89 ? '#ff4d4d' : undefined }} />
+          </span>
+        </span>
+      )}
     </div>
   );
 }

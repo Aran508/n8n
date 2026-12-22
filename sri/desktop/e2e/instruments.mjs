@@ -210,9 +210,11 @@ for (const [w, h] of [[1340, 640], [1024, 600]]) {
     const b = (q) => document.querySelector(q)?.getBoundingClientRect().bottom ?? 0;
     return { win: innerHeight, shell: b('.shell'), editor: b('.pattern-editor'), rail: b('.rail') };
   });
+  const lanes = await page.evaluate(() => document.querySelector('.tl-scroll')?.getBoundingClientRect().height ?? 0);
   check(fit.editor > 0 && fit.shell <= fit.win && fit.editor <= fit.win && fit.rail <= fit.win, `at ${w}×${h} nothing is cut off at the bottom`, JSON.stringify(fit));
+  check(lanes >= 90, `at ${w}×${h} the timeline keeps room above the note editor`, String(lanes));
+  await page.getByRole('button', { name: 'Close note editor' }).click();
 }
-await page.getByRole('button', { name: 'Close note editor' }).click();
 const l0 = await page.locator('canvas.lane').first().boundingBox();
 await page.mouse.click(l0.x + 15, l0.y + l0.height / 2);
 const insp = await page.evaluate(() => [document.querySelector('.inspector')?.getBoundingClientRect().bottom, innerHeight]);

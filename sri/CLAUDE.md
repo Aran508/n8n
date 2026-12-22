@@ -14,6 +14,7 @@ cd sri/ai && .venv/bin/python -m pytest   # AI worker (setup: see README)
 node e2e/phase3.mjs  # separation end to end, starts the worker
 node e2e/phase3-builtin.mjs  # built-in (browser) separation, needs dev server
 node e2e/instruments.mjs     # instruments, note editor, copy/paste, needs dev server
+node e2e/tabs-record.mjs     # project tabs, cross-project paste, mic recording (fake mic), needs dev server
 cd sri/ai && .venv/bin/python -m sri_ai.export_onnx --out ../desktop/public/models/htdemucs  # built-in model files (not in git)
 ```
 

@@ -73,6 +73,21 @@ The product owner asked for this during Phase 3, to make their own music.
 
 Still open (Phase 6): MIDI file import/export, velocity lane, quantise, swing, per-instrument sound controls, sampled instruments, rendering off the UI thread.
 
+## Requested during Phase 3: project tabs and microphone recording  ·  *status: implemented in the web app*
+The product owner asked to copy stems from an imported song into a new project, and to record vocals.
+- **Project tabs** across the top of the Studio, with new tab, open and close. Switching saves first. The clipboard survives switching.
+- **Copy/paste between projects.** Clips carry their audio, the source recording of an AI-separated stem (so provenance stays valid), and an instrument clip's pattern. Asset ids are global and the stored original bytes are shared, so nothing is re-imported. Empty rows close up. A different sample rate is refused with an explanation rather than played at the wrong speed.
+- **Microphone recording.** **R** or the red button records onto a new “Vocal take N” track, optionally while the song plays. Raw input, stored as 32-bit float WAV, latency-compensated, with a level meter and warnings for near-silent or too-hot takes.
+- **Layout.** The Studio always fits the window (it no longer overflowed on laptop-height screens).
+
+| Check | Result |
+|---|---|
+| Cross-project clipboard brings exactly the needed assets/patterns, keeps stem provenance valid, leaves the source untouched, refuses a rate mismatch, closes empty rows | ✅ `clipboard.test.ts` (5) |
+| Tabs, copy stems into a new project, switch back and forth, the source is unchanged, pasted audio is found after reopening, record while playing (fake mic), meter moves, take length/position, stored as 32-bit float WAV with signal, undo, R key, closing a tab keeps the project | ✅ `e2e/tabs-record.mjs` (21 checks) |
+| Studio, clip panel and note editor stay inside 1340×640 and 1024×600 windows | ✅ `e2e/instruments.mjs` |
+
+Not done: recording in the native engine (Phase 6, with input device and buffer choice), punch-in, multiple takes per track, input monitoring through effects, and resampling when pasting between projects with different sample rates.
+
 ## Phase 4: Instrument intelligence
 Multi-label classifier plus temporal activity detection (frame-level), families, confidence, an activity lane in the timeline, vocal layer hints.
 Gate: per-class F1 and event-based onset/offset metrics on a held-out set. Results below the confidence threshold are labelled "uncertain".

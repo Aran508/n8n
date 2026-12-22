@@ -32,6 +32,21 @@ export interface AudioEngine {
   stopAudition(): void;
   /** Position inside the looping preview (frames), or null when none plays. */
   auditionPosition(): number | null;
+  /**
+   * Open the microphone (the browser asks for permission) and capture its
+   * samples at the project rate, unprocessed (no echo cancellation, noise
+   * suppression or auto gain). Capture runs alongside playback.
+   */
+  startRecording(): Promise<void>;
+  /** Peak input level since the last call (0..1). */
+  recordLevel(): number;
+  readonly recording: boolean;
+  /**
+   * Stop capturing and close the microphone. `startFrame` is the timeline frame
+   * of the first returned sample, already moved earlier by the estimated
+   * input + output latency, so a take sung along to playback lines up.
+   */
+  stopRecording(): Promise<{ channels: Float32Array[]; startFrame: number; latencyMs: number }>;
   dispose(): void;
 }
 
@@ -304,6 +319,95 @@ export class WebAudioDevEngine implements AudioEngine {
     return Math.max(0, Math.floor(((this.ctx.currentTime - this.aud.t0) * this.sampleRate) % this.aud.frames));
   }
 
+  private rec?: {
+    stream: MediaStream;
+    src: MediaStreamAudioSourceNode;
+    proc: ScriptProcessorNode;
+    sink: GainNode;
+    chunks: Float32Array[][];
+    firstTime: number | null;
+    channels: number;
+    peak: number;
+  };
+
+  get recording() {
+    return !!this.rec;
+  }
+
+  async startRecording(): Promise<void> {
+    if (this.rec) return;
+    if (!navigator.mediaDevices?.getUserMedia) throw new Error('This browser does not offer microphone access here.');
+    const stream = await navigator.mediaDevices.getUserMedia({
+      audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false, channelCount: { ideal: 1 } },
+    });
+    await this.ctx.resume();
+    const src = this.ctx.createMediaStreamSource(stream);
+    const channels = Math.min(2, Math.max(1, src.channelCount));
+    // ScriptProcessorNode is deprecated but works in every browser and in
+    // sandboxed frames without loading a worklet module. The native engine
+    // records on its own audio thread instead.
+    const proc = this.ctx.createScriptProcessor(4096, channels, channels);
+    const sink = this.ctx.createGain();
+    sink.gain.value = 0; // keeps the processor running without echoing the mic to the speakers
+    const rec = { stream, src, proc, sink, chunks: [] as Float32Array[][], firstTime: null as number | null, channels, peak: 0 };
+    proc.onaudioprocess = (e) => {
+      const n = e.inputBuffer.length;
+      if (rec.firstTime === null) rec.firstTime = this.ctx.currentTime - n / this.sampleRate;
+      const chunk: Float32Array[] = [];
+      for (let c = 0; c < channels; c++) {
+        const d = new Float32Array(e.inputBuffer.getChannelData(Math.min(c, e.inputBuffer.numberOfChannels - 1)));
+        for (let i = 0; i < d.length; i++) rec.peak = Math.max(rec.peak, Math.abs(d[i]));
+        chunk.push(d);
+      }
+      rec.chunks.push(chunk);
+    };
+    src.connect(proc);
+    proc.connect(sink);
+    sink.connect(this.ctx.destination);
+    this.rec = rec;
+  }
+
+  recordLevel(): number {
+    if (!this.rec) return 0;
+    const p = this.rec.peak;
+    this.rec.peak = 0;
+    return p;
+  }
+
+  async stopRecording(): Promise<{ channels: Float32Array[]; startFrame: number; latencyMs: number }> {
+    const rec = this.rec;
+    if (!rec) return { channels: [], startFrame: 0, latencyMs: 0 };
+    this.rec = undefined;
+    rec.proc.onaudioprocess = null;
+    rec.src.disconnect();
+    rec.proc.disconnect();
+    rec.sink.disconnect();
+    const inputLatency = (rec.stream.getAudioTracks()[0]?.getSettings() as { latency?: number })?.latency ?? 0;
+    rec.stream.getTracks().forEach((t) => t.stop());
+    const total = rec.chunks.reduce((a, c) => a + c[0].length, 0);
+    const channels = Array.from({ length: rec.channels }, () => new Float32Array(total));
+    let o = 0;
+    for (const c of rec.chunks) {
+      channels.forEach((ch, i) => ch.set(c[i], o));
+      o += c[0].length;
+    }
+    const outputLatency = (this.ctx.baseLatency || 0) + ((this.ctx as AudioContext & { outputLatency?: number }).outputLatency || 0);
+    const latency = inputLatency + outputLatency;
+    const t = rec.firstTime ?? this.ctx.currentTime;
+    const start = this.frameAtTime(t) - Math.round(latency * this.sampleRate);
+    return { channels, startFrame: start, latencyMs: Math.round(latency * 1000) };
+  }
+
+  /** Timeline frame that was sounding at context time `t` (the playhead when stopped). */
+  private frameAtTime(t: number): number {
+    const first = this.segments[0];
+    if (!first) return this.startFrame;
+    // Before playback started (the mic opens first): count back from the first segment.
+    let pos = first.from - Math.round((first.ctxStart - t) * this.sampleRate);
+    for (const s of this.segments) if (t >= s.ctxStart) pos = s.from + Math.round((t - s.ctxStart) * this.sampleRate);
+    return pos;
+  }
+
   meter(): [number, number] {
     const buf = new Float32Array(2048);
     return this.analysers.map((a) => {
@@ -317,6 +421,7 @@ export class WebAudioDevEngine implements AudioEngine {
   dispose(): void {
     this.halt();
     this.stopAudition();
+    this.rec?.stream.getTracks().forEach((t) => t.stop());
     void this.ctx.close();
   }
 }

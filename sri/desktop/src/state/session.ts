@@ -11,6 +11,7 @@ import * as tl from '../core/timeline';
 import type { Id, Project } from '../core/types';
 import { instrument, renderNote, renderPattern } from '../core/instruments';
 import * as pt from '../core/patterns';
+import * as cb from '../core/clipboard';
 import { encodeWav, type WavBitDepth } from '../core/wav';
 import { nearestZeroCrossing } from '../core/zero';
 import { saveFiles } from '../download';
@@ -103,6 +104,14 @@ interface State {
   confirm: ConfirmRequest | null;
   persistent: boolean;
   clipboardSize: number;
+  /** Name of the project the clipboard was copied from. */
+  clipboardFrom: string;
+  /** Projects open as tabs in the Studio, in tab order. */
+  tabs: Id[];
+  /** Microphone take in progress: when it started (ms, for the timer). */
+  recording: { since: number; withPlayback: boolean } | null;
+  /** Play the song while recording (sing along). */
+  recordWithPlayback: boolean;
   ai: AiConnection;
   aiJobs: AiJobView[];
   /** Clip preselected on the AI Tools page. */
@@ -157,6 +166,10 @@ class Session {
     confirm: null,
     persistent: true,
     clipboardSize: 0,
+    clipboardFrom: '',
+    recording: null,
+    recordWithPlayback: ls.get('sri.recPlay') !== '0',
+    tabs: (ls.get('sri.tabs') || '').split(',').filter(Boolean),
     ai: { engine: ls.get('sri.aiEngine') === 'worker' ? 'worker' : 'browser', url: ls.get('sri.aiUrl') || DEFAULT_AI_URL, token: '', status: 'idle', remoteConsent: false },
     aiJobs: [],
     aiSource: null,
@@ -168,7 +181,8 @@ class Session {
   decoded = new Map<Id, DecodedAsset>();
   peaks = new Map<Id, PeakCache>();
   engine?: WebAudioDevEngine;
-  private clipboard: tl.ClipboardItem[] = [];
+  private clipboard: cb.Clipboard | null = null;
+  private clipboardAudio = new Map<Id, DecodedAsset>();
   /** What each pattern asset's audio was rendered from, to re-render only on change. */
   private patternKeys = new Map<Id, string>();
   private saveTimer?: number;
@@ -216,22 +230,73 @@ class Session {
     try {
       const [projects, exports] = await Promise.all([db.listProjects(), db.listExports()]);
       this.set({ projects, exports, persistent: storageState.persistent });
+      await this.resumeAfterMicReload(projects.map((x) => x.id));
     } catch (e) {
       this.toast('error', `Could not read local library: ${(e as Error).message}`);
     }
   }
 
+  /**
+   * In the claude.ai viewer, allowing the microphone reloads the page. Before
+   * asking, the open project is saved and its id kept here, so the Studio
+   * comes back to the same project.
+   */
+  private async resumeAfterMicReload(ids: Id[]) {
+    const id = ls.get('sri.micResume');
+    if (!id) return;
+    ls.set('sri.micResume', '');
+    if (this.state.project || !ids.includes(id)) return;
+    await this.openProject(id);
+    this.toast('info', 'Back in your project. If you just allowed the microphone, press Record (R) again.');
+  }
+
   // ---------- project lifecycle ----------
+  /** Write the open project now (before switching tabs), instead of waiting for autosave. */
+  private async flushSave() {
+    const p = this.state.project;
+    if (!p || this.saveTimer === undefined) return;
+    window.clearTimeout(this.saveTimer);
+    this.saveTimer = undefined;
+    try {
+      await db.saveProject(p);
+    } catch (e) {
+      this.toast('error', `Autosave failed: ${(e as Error).message}`);
+    }
+    this.set({ saving: false });
+  }
+  private setTabs(tabs: Id[]) {
+    const t = [...new Set(tabs)].slice(-12);
+    ls.set('sri.tabs', t.join(','));
+    this.set({ tabs: t });
+  }
+  /** Switch the Studio to another open project tab. The clipboard is kept. */
+  async switchTab(id: Id) {
+    if (this.state.project?.id === id) return this.go('studio');
+    await this.openProject(id);
+  }
+  /** Close a tab (the project stays in the library). */
+  async closeTab(id: Id) {
+    const tabs = this.state.tabs.filter((x) => x !== id);
+    this.setTabs(tabs);
+    if (this.state.project?.id !== id) return;
+    await this.flushSave();
+    const next = tabs[tabs.length - 1];
+    if (next) await this.openProject(next);
+    else this.closeProject();
+  }
+
   private attach(p: Project) {
     this.stop();
     this.engine?.dispose();
     this.engine = new WebAudioDevEngine(p.sampleRate, () => this.set({ playing: false, playhead: this.engine!.position() }));
     this.history = new History(p);
     this.patternKeys.clear();
+    this.setTabs([...this.state.tabs, p.id]);
     this.set({ project: p, canUndo: false, canRedo: false, selected: [], range: null, playhead: 0, missingAssets: [], editingPattern: null, patternPreview: false });
   }
 
   async newProject(name: string, sampleRate: number) {
+    await this.flushSave();
     this.decoded.clear();
     this.peaks.clear();
     const p = tl.createProject(name.trim() || 'Untitled project', sampleRate);
@@ -242,7 +307,9 @@ class Session {
   }
 
   async openProject(id: Id) {
+    await this.flushSave();
     const p = await db.getProject(id);
+    if (!p) this.setTabs(this.state.tabs.filter((x) => x !== id));
     if (!p) return this.toast('error', 'Project not found in local library.');
     this.decoded.clear();
     this.peaks.clear();
@@ -286,6 +353,7 @@ class Session {
   async deleteProject(p: Project) {
     if (!(await this.ask(`Delete “${p.name}” and its stored audio from this device? This cannot be undone.`))) return;
     if (this.state.project?.id === p.id) this.closeProject();
+    this.setTabs(this.state.tabs.filter((x) => x !== p.id));
     await db.deleteProject(p);
     await this.refreshLibrary();
   }
@@ -365,6 +433,7 @@ class Session {
     window.clearTimeout(this.saveTimer);
     this.set({ saving: true });
     this.saveTimer = window.setTimeout(async () => {
+      this.saveTimer = undefined;
       const p = this.state.project;
       if (p) {
         try {
@@ -430,38 +499,52 @@ class Session {
   copy(cut = false) {
     const { project, selected, range } = this.state;
     if (!project) return;
-    this.clipboard = range ? tl.copyRange(project, range) : selected.length ? tl.copyClips(project, selected) : [];
-    this.set({ clipboardSize: this.clipboard.length });
-    if (!this.clipboard.length) return this.toast('info', 'Nothing to copy: select clips or drag a range on empty lane space.');
+    const items = range ? tl.copyRange(project, range) : selected.length ? tl.copyClips(project, selected) : [];
+    if (!items.length) return this.toast('info', 'Nothing to copy: select clips or drag a range on empty lane space.');
+    this.clipboard = cb.makeClipboard(project, items);
+    // Keep the decoded audio with the clipboard, so pasting into another project tab needs no re-decode.
+    this.clipboardAudio = new Map(this.clipboard.assets.flatMap((a) => (this.decoded.has(a.id) ? [[a.id, this.decoded.get(a.id)!] as const] : [])));
+    this.set({ clipboardSize: items.length, clipboardFrom: project.name });
     if (cut) this.deleteSelection();
-    else this.toast('info', `Copied ${this.clipboard.length} clip${this.clipboard.length > 1 ? 's' : ''}. Paste with Ctrl+V at the playhead.`);
+    else this.toast('info', `Copied ${items.length} clip${items.length > 1 ? 's' : ''}. Paste with Ctrl+V here or in another project tab.`);
   }
   paste() {
     const { project, selected, playhead, range } = this.state;
-    if (!project || !this.clipboard.length) return;
-    const trackId = (selected.length && tl.findClip(project, selected[selected.length - 1])?.track.id) || range?.trackIds[0] || project.tracks[0]?.id;
-    if (!trackId) return;
+    if (!project || !this.clipboard) return;
+    const fromHere = this.clipboard.projectId === project.id;
+    const trackId = (selected.length && tl.findClip(project, selected[selected.length - 1])?.track.id) || range?.trackIds[0] || (fromHere ? project.tracks[0]?.id : undefined);
     this.pasteAt(trackId, playhead);
   }
   /**
-   * Paste the clipboard with its first row on `trackId`, at `frame` or, if
-   * clips already sit there, just after them. The playhead moves to the end
-   * of what was pasted, so pressing Ctrl+V again lays copies end to end.
+   * Paste the clipboard with its first row on `trackId` (new tracks named after
+   * the source tracks when it is missing or rows run out), at `frame` or, if
+   * clips already sit there, just after them. Works across project tabs: the
+   * clips bring their audio, stem provenance and patterns along. The playhead
+   * moves to the end of what was pasted, so Ctrl+V again lays copies end to end.
    */
-  pasteAt(trackId: Id, frame: number) {
+  pasteAt(trackId: Id | undefined, frame: number) {
     const project = this.state.project;
     if (!project) return;
-    if (!this.clipboard.length) return this.toast('info', 'The clipboard is empty: select clips and press Copy (Ctrl+C) first.');
+    const clip = this.clipboard && (this.clipboard.projectId === project.id ? this.clipboard : cb.compactRows(this.clipboard));
+    if (!clip) return this.toast('info', 'The clipboard is empty: select clips and press Copy (Ctrl+C) first.');
+    const problem = cb.pasteProblem(project, clip);
+    if (problem) return this.toast('error', problem);
     const t = project.tracks.find((x) => x.id === trackId);
     if (t?.locked) return this.toast('info', `“${t.name}” is locked. Unlock it to paste there.`);
-    const at = tl.freePasteStart(project, trackId, this.clipboard, frame);
-    const r = tl.pasteItems(project, trackId, this.clipboard, at);
+    const withDeps = cb.bringDependencies(project, clip);
+    for (const [id, d] of this.clipboardAudio) if (!this.decoded.has(id)) {
+      this.decoded.set(id, d);
+      this.peaks.set(id, computePeaks(d.channels));
+    }
+    const rows = cb.ensureRows(withDeps, trackId, clip);
+    const at = tl.freePasteStart(rows.project, rows.trackId, clip.items, frame);
+    const r = tl.pasteItems(rows.project, rows.trackId, clip.items, at);
     if (!r.clipIds.length) return this.toast('info', 'Nothing was pasted: the target tracks are locked.');
     this.commit(r.project, { select: r.clipIds });
-    const end = at + tl.clipboardSpan(this.clipboard);
-    this.seek(end);
+    this.seek(at + tl.clipboardSpan(clip.items));
     const sr = project.sampleRate;
-    this.toast('success', `Pasted ${r.clipIds.length} clip${r.clipIds.length > 1 ? 's' : ''} at ${fmtSec(at / sr)}${at !== Math.round(frame) ? ' (next free spot)' : ''}.`);
+    const from = clip.projectId === project.id ? '' : ` from “${clip.projectName}”`;
+    this.toast('success', `Pasted ${r.clipIds.length} clip${r.clipIds.length > 1 ? 's' : ''}${from} at ${fmtSec(at / sr)}${at !== Math.round(frame) ? ' (next free spot)' : ''}.`);
   }
   join() {
     const { project, selected } = this.state;
@@ -545,6 +628,104 @@ class Session {
     this.set({ jobs: this.state.jobs.filter((x) => x.id !== j.id) });
   }
 
+  // ---------- microphone recording ----------
+  setRecordWithPlayback(v: boolean) {
+    ls.set('sri.recPlay', v ? '1' : '0');
+    this.set({ recordWithPlayback: v });
+  }
+  toggleRecord() {
+    if (this.state.recording) void this.stopRecording();
+    else void this.startRecording();
+  }
+  /**
+   * Record the microphone onto a new vocal track from the playhead. With
+   * playback on, the song plays while you sing (use headphones so the mic does
+   * not pick up the speakers). The loop is ignored while recording.
+   */
+  async startRecording() {
+    if (!this.state.project) await this.newProject('My song', 48000);
+    const p = this.state.project!;
+    if (!this.engine || this.state.recording) return;
+    this.previewPattern(false);
+    if (this.state.playing) this.stop();
+    const policy = (document as Document & { permissionsPolicy?: { allowsFeature(f: string): boolean }; featurePolicy?: { allowsFeature(f: string): boolean } });
+    if ((policy.permissionsPolicy ?? policy.featurePolicy)?.allowsFeature('microphone') === false) {
+      return this.toast('error', 'The microphone is not available in this window (the page that hosts SRI does not allow it). Open SRI on its own or run it on your computer to record.');
+    }
+    // Asking can reload the page (the claude.ai viewer does when you allow it): save first, come back to this project.
+    await this.flushSave();
+    ls.set('sri.micResume', p.id);
+    try {
+      await this.engine.startRecording();
+      ls.set('sri.micResume', '');
+    } catch (e) {
+      ls.set('sri.micResume', '');
+      const err = e as Error;
+      const blocked = err.name === 'NotAllowedError' || err.name === 'SecurityError';
+      const missing = err.name === 'NotFoundError' || err.name === 'OverconstrainedError';
+      this.toast(
+        'error',
+        blocked
+          ? 'Microphone access was refused or is not available here. Allow the microphone for this page (the browser asks, or use the icon in the address bar) and press Record again. In some places, such as the Claude mobile app, the microphone cannot be used: run SRI on your computer to record.'
+          : missing
+            ? 'No microphone was found. Connect one and try again.'
+            : `The microphone could not start: ${err.message}`,
+      );
+      return;
+    }
+    const withPlayback = this.state.recordWithPlayback && tl.projectLength(p) > this.state.playhead;
+    this.set({ recording: { since: Date.now(), withPlayback } });
+    if (withPlayback) {
+      this.engine.load({ ...p, loop: null }, this.decoded); // record straight through, no loop
+      await this.engine.play(this.state.playhead);
+      this.set({ playing: true });
+    }
+  }
+  async stopRecording() {
+    const p = this.state.project;
+    if (!this.engine || !this.state.recording || !p) return;
+    const take = await this.engine.stopRecording(); // before stopping playback: needs the transport timing
+    const wasPlaying = this.state.playing;
+    if (wasPlaying) this.stop();
+    this.set({ recording: null });
+    this.engine.load(p, this.decoded);
+    const frames = take.channels[0]?.length ?? 0;
+    if (frames < p.sampleRate * 0.1) return this.toast('info', 'The take was too short to keep.');
+    try {
+      const n = p.tracks.filter((t) => /^Vocal take \d+$/.test(t.name)).length + 1;
+      const name = `Vocal take ${n}`;
+      const wav = encodeWav(take.channels, p.sampleRate, { bitDepth: 32 });
+      const r = await importFile(new File([wav], `${name}.wav`, { type: 'audio/wav' }), p.sampleRate);
+      await db.putAsset({ id: r.asset.id, fileName: r.asset.fileName, bytes: r.bytes, sha256: r.asset.sha256 });
+      this.decoded.set(r.asset.id, r.decoded);
+      this.peaks.set(r.asset.id, computePeaks(r.decoded.channels));
+      let next = tl.addAsset(this.state.project!, r.asset);
+      const t = tl.addTrack(next, name);
+      // Latency compensation can put the start before 0: trim that part off instead.
+      const skip = Math.max(0, -take.startFrame);
+      next = tl.addClipFromAsset(t.project, t.trackId, r.asset.id, Math.max(0, take.startFrame)).project;
+      const clip = next.tracks.find((x) => x.id === t.trackId)!.clips[0];
+      if (skip > 0 && skip < clip.length) next = tl.moveClip(tl.trimClip(next, clip.id, 'start', clip.start + skip), clip.id, 0);
+      this.commit(next, { select: [clip.id] });
+      let peak = 0;
+      for (const ch of take.channels) for (const v of ch) peak = Math.max(peak, Math.abs(v));
+      const quiet = peak < 0.01;
+      this.toast(
+        quiet || peak >= 0.99 ? 'error' : 'success',
+        `${name}: ${fmtSec(frames / p.sampleRate)} recorded at ${p.sampleRate / 1000} kHz, 32-bit float, peak ${(20 * Math.log10(peak || 1e-9)).toFixed(1)} dBFS. ` +
+          (quiet ? 'It is nearly silent: check the input level in your system sound settings. ' : '') +
+          (peak >= 0.99 ? 'The input was too hot and may have clipped: lower the microphone level in your system sound settings and record again. ' : '') +
+          (take.latencyMs ? `Moved ${take.latencyMs} ms earlier for estimated latency.` : ''),
+      );
+    } catch (e) {
+      this.toast('error', `The take could not be saved: ${(e as Error).message}`);
+    }
+  }
+  /** Peak mic level for the meter (0..1). */
+  recordLevel() {
+    return this.engine?.recordLevel() ?? 0;
+  }
+
   // ---------- transport ----------
   async play() {
     if (!this.engine || !this.state.project) return;
@@ -564,6 +745,7 @@ class Session {
     this.set(wasPlaying ? { playing: false, playhead: this.engine.position() } : { playing: false });
   }
   togglePlay() {
+    if (this.state.recording) return void this.stopRecording();
     if (this.state.playing) this.stop();
     else void this.play();
   }

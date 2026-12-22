@@ -21,7 +21,8 @@
 | AIFF / AIF | ❌ planned, error message shown | FFmpeg / own decoder |
 | WMA | ❌ planned | Media Foundation (Windows) |
 | MIDI | ❌ planned (Phase 6), never treated as audio | own SMF parser → midi_events |
-| Folder / project archive / microphone | ❌ planned (Phase 2) | |
+| Microphone recording | ✅ (browser engine) | **R** or the red button records onto a new “Vocal take N” track from the playhead, optionally while the song plays. Raw input (echo cancellation, noise suppression and auto gain off), stored as a lossless 32-bit float WAV at the project rate, then imported like any file (hashed, original bytes kept). Placed earlier by the browser's reported input + output latency. Warns when a take is near-silent or peaks at 0 dBFS. In the claude.ai viewer the browser may block the microphone; the app says so. |
+| Folder / project archive | ❌ planned | |
 
 Large files: Phase 1 refuses files over 2 GB. The native build streams from disk and supports RF64/W64.
 

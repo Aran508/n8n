@@ -1,7 +1,7 @@
 # SRI Audio Engine Specification
 
 ## Interface (shared with the Phase 1 dev engine)
-`desktop/src/engine/AudioEngine.ts`: `load(project, assets)`, `play(fromFrame)`, `stop()`, `position()`, `meter()`, `dispose()`. The native engine implements the same contract over Tauri IPC. Commands are sent through a lock-free SPSC queue, and telemetry (position, meters) comes back on another.
+`desktop/src/engine/AudioEngine.ts`: `load(project, assets)`, `play(fromFrame)`, `stop()`, `position()`, `meter()`, `audition()`, `startRecording()`, `recordLevel()`, `stopRecording()`, `dispose()`. Recording returns the captured samples and the timeline frame of the first one, moved earlier by the reported input + output latency; the browser engine captures with a ScriptProcessorNode (works in sandboxed frames; the native engine records on its audio thread). The native engine implements the same contract over Tauri IPC. Commands are sent through a lock-free SPSC queue, and telemetry (position, meters) comes back on another.
 
 ## Native engine (C++17/20, JUCE)
 - **Process model:** a sidecar process (`sri-audio`) or a dynamic library loaded by the Tauri Rust host. A sidecar isolates crashes and licence scope (see ADR-0003).

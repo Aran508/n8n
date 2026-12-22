@@ -478,4 +478,32 @@ label select:disabled { opacity: 0.75; }
   .shell { padding: 6px; gap: 6px; }
   .rail-btn { width: 36px; height: 36px; }
   .logo { display: none; }
+  .pattern-editor { min-height: 190px; height: 44%; }
+  .proj-tabs { padding-top: 3px; }
+  .pt-name { padding-top: 5px; padding-bottom: 5px; }
 }
+
+/* ---------- project tabs ---------- */
+.proj-tabs { display: flex; align-items: center; gap: 4px; padding: 6px 10px 0; background: #1f0a0d; border-bottom: 1px solid var(--line); overflow-x: auto; scrollbar-width: none; flex: none; }
+.proj-tab { display: flex; align-items: center; border-radius: 10px 10px 0 0; background: rgba(255,255,255,0.04); max-width: 220px; }
+.proj-tab.active { background: var(--panel); box-shadow: inset 0 2px 0 var(--coral); }
+.pt-name { border: 0; background: none; color: var(--muted); padding: 7px 4px 7px 12px; font-size: 12.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 180px; }
+.proj-tab.active .pt-name { color: var(--text); }
+.pt-close { border: 0; background: none; color: var(--muted); padding: 4px 8px 4px 4px; display: grid; place-items: center; }
+.pt-close:hover { color: var(--text); }
+.pt-add, .pt-open { border: 0; background: none; color: var(--muted); padding: 6px 8px; border-radius: 8px; font-size: 12.5px; display: grid; place-items: center; white-space: nowrap; }
+.pt-add:hover, .pt-open:hover { color: var(--text); background: rgba(255,255,255,0.06); }
+.pt-clip { margin-left: auto; font-size: 11.5px; color: var(--amber); white-space: nowrap; padding: 0 6px; }
+
+/* ---------- record ---------- */
+.rec-wrap { display: flex; align-items: center; gap: 8px; }
+.rec-btn { width: 34px; height: 34px; border-radius: 50%; border: 1.5px solid rgba(255,90,90,0.6); background: transparent; display: grid; place-items: center; }
+.rec-btn i { width: 12px; height: 12px; border-radius: 50%; background: #ff4d4d; }
+.rec-btn:hover { background: rgba(255,77,77,0.12); }
+.rec-wrap.on .rec-btn { background: #ff4d4d; border-color: #ff4d4d; animation: rec-pulse 1.2s ease-in-out infinite; }
+.rec-wrap.on .rec-btn i { background: #fff; border-radius: 2px; }
+@keyframes rec-pulse { 50% { box-shadow: 0 0 0 6px rgba(255,77,77,0.18); } }
+.rec-info { display: flex; align-items: center; gap: 8px; color: #ff8a80; font: 600 12px Inter, system-ui, sans-serif; font-variant-numeric: tabular-nums; }
+.rec-meter { width: 70px; height: 6px; border-radius: 3px; background: rgba(255,255,255,0.1); overflow: hidden; }
+.rec-meter b { display: block; height: 100%; background: var(--ok); transition: width 60ms linear; }
+@media (prefers-reduced-motion: reduce) { .rec-wrap.on .rec-btn { animation: none; } }

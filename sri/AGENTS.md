@@ -12,7 +12,7 @@
 ## Workflow
 1. Read the relevant spec and the roadmap phase.
 2. Make a small change on a feature branch.
-3. Add or adjust tests. Run `npm test && npm run build`, plus `cargo test` if you touched `core/`, and `python -m pytest` in `ai/` if you touched the worker. Browser tests (dev server running): `node e2e/smoke.mjs`, `e2e/phase2.mjs`, `e2e/phase3-builtin.mjs`, `e2e/instruments.mjs` (instruments, note editor, copy/paste).
+3. Add or adjust tests. Run `npm test && npm run build`, plus `cargo test` if you touched `core/`, and `python -m pytest` in `ai/` if you touched the worker. Browser tests (dev server running): `node e2e/smoke.mjs`, `e2e/phase2.mjs`, `e2e/phase3-builtin.mjs`, `e2e/instruments.mjs` (instruments, note editor, copy/paste), `e2e/tabs-record.mjs` (project tabs, paste between projects, microphone recording with a fake mic).
 4. Update docs if behaviour or architecture changed. Architecture changes need an ADR.
 5. Summarise what changed, what was tested, and what remains.
 
