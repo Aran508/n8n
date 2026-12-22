@@ -59,7 +59,7 @@ def _ollama(doc_brief: dict, problem: str) -> str:
         messages.append({"role": "user", "content": f"Your last attempt was invalid. Fix this and answer again:\n{problem}"})
     try:
         r = httpx.post(f"{cfg.url}/api/chat", timeout=1800, json={
-            "model": cfg.model, "messages": messages, "stream": False, "format": ScriptDoc.model_json_schema(),
+            "model": cfg.model, "messages": messages, "stream": False, "think": False, "format": ScriptDoc.model_json_schema(),
             "options": {"num_ctx": 32768, "temperature": 0.7}})
     except httpx.ConnectError:
         raise SetupNeeded("Ollama is not running. Install it from ollama.com, then run: ollama pull " + cfg.model) from None

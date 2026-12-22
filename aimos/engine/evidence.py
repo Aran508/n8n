@@ -72,6 +72,7 @@ def research(http: httpx.Client, topic: str, limit: int = 6) -> list[dict]:
         url = f"https://en.wikipedia.org/wiki/{hit['title'].replace(' ', '_')}"
         pages.append({"url": url, "title": hit["title"]})
         links = http.get(api, params={"action": "parse", "page": hit["title"], "prop": "externallinks", "format": "json"})
+        links.raise_for_status()
         refs += [u for u in links.json().get("parse", {}).get("externallinks", []) if u.startswith("https://")]
     seen = {"wikipedia.org", "wikimedia.org", "archive.org", "doi.org", "worldcat.org"}
     for url in refs:
