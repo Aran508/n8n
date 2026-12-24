@@ -54,3 +54,9 @@ The order of work is plain code in `engine/pipeline.py`, not an AI manager.
 
 Not tested yet: Windows and the live YouTube, Instagram and Telegram services (simulated in
 tests). The scripts in `samples/` show the drawing format. Their sources have not been checked against the live pages.
+
+## Who Survives? battle videos
+
+`uv run aimos battle-video 3` makes round 3: four characters, one random course, real physics, one survivor.
+It takes about a minute, costs nothing and never edits the result. It is not yet connected to the approval and
+publishing steps.

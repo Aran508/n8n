@@ -42,7 +42,8 @@ def test_title_and_description_do_not_spoil_the_winner(fight):
 @pytest.mark.slow
 @pytest.mark.skipif(not shutil.which("ffmpeg"), reason="needs FFmpeg")
 def test_real_video(tmp_path):
-    facts = battle.build(1000, 1, tmp_path)
+    out = tmp_path / "round"
+    facts = battle.build(1000, 1, out)
     assert 25 <= facts["seconds"] <= 45 and -16 <= facts["lufs"] <= -12 and facts["peak_db"] < 0
-    assert sorted(p.name for p in tmp_path.iterdir()) == ["cover.jpg", "details.json", "final.mp4"]
-    assert json.loads((tmp_path / "details.json").read_text())["seed"] == facts["seed"]
+    assert sorted(p.name for p in out.iterdir()) == ["cover.jpg", "details.json", "final.mp4"]
+    assert json.loads((out / "details.json").read_text())["seed"] == facts["seed"]

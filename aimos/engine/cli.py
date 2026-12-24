@@ -17,6 +17,7 @@ from sqlalchemy import select
 from . import (
     accounts,
     analyst,
+    battle,
     dashboard,
     pipeline,
     producer,
