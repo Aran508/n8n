@@ -1,9 +1,10 @@
-"""Who Survives? Four characters fall through a random course while saws chase them. The last one alive wins.
+"""Who Survives? Four characters fall past hammers, crushers, lasers and bombs while saws chase them.
 
-The physics decides everything. Many random courses are simulated and one with a close, well-paced fight is chosen;
-the chosen fight is then shown exactly as it happened. Nothing in a fight is moved or edited.
+The physics decides everything. Many random courses are simulated and one with a close, well-paced fight is chosen.
+Its result is never changed; the exits are only played in slow motion.
 """
 
+import bisect
 import json
 import math
 import subprocess
@@ -17,178 +18,249 @@ import pymunk
 from . import producer, voice
 from .voice import RATE
 
-W, H, FPS, R = 1080, 1920, 60, 46
-OPEN_AT, OUTRO = 2.4, 3.6
+W, H, FPS, HZ, R = 1080, 1920, 60, 240, 54
+OPEN_AT, OUTRO = 1.6, 3.0
 CAST = [("Blaze", 0xFFFF4D4D), ("Drip", 0xFF3DA9FF), ("Moss", 0xFF43D675), ("Volt", 0xFFFFC93C)]
-SECTIONS = ["pegs", "spinners", "funnel", "ramps", "gate", "bumpers", "cross"]
+SECTIONS = ["pegs", "spinners", "funnel", "bumpers", "hammers", "crusher", "laser", "mines", "hammers", "crusher", "laser", "mines"]
+JOKES = {
+    "saw": ["{} got shredded!", "{} is confetti!", "Bye bye, {}!"],
+    "crush": ["{} is a pancake!", "{} got flattened!", "{} went flat!"],
+    "zap": ["{} is toast!", "Extra crispy {}!", "{} got fried!"],
+}
 
 
 @dataclass
 class Fight:
     seed: int
-    parts: list[dict]                                       # the course: every obstacle and how it moves
-    balls: list[list[tuple | None]] = field(default_factory=list)  # per frame, per character: x, y, vx, vy or None
+    parts: list[dict]                                              # the course: every obstacle and how it moves
+    balls: list[list[tuple | None]] = field(default_factory=list)  # per step, per character: x, y, vx, vy or None
     saw: list[float] = field(default_factory=list)
-    outs: list[tuple[float, int]] = field(default_factory=list)
+    outs: list[tuple[float, int, str]] = field(default_factory=list)     # when, who, how
     hits: list[tuple[float, int, float]] = field(default_factory=list)
+    booms: list[tuple[float, float, float]] = field(default_factory=list)
     winner: int = -1
+    shown: list[int] = field(default_factory=list)                 # which step each video frame shows
 
     @property
     def seconds(self) -> float:
-        return len(self.balls) / FPS
+        return len(self.balls) / HZ
+
+    def plan(self) -> None:
+        """Normal speed, and quarter speed around each exit."""
+        i = 0
+        while i < len(self.balls):
+            self.shown.append(i)
+            t = i / HZ
+            i += 1 if any(o - 0.17 <= t <= o + 0.05 for o, *_ in self.outs) else HZ // FPS
+        if self.shown[-1] != len(self.balls) - 1:
+            self.shown.append(len(self.balls) - 1)
+
+    def at(self, t: float) -> float:
+        """Time in the fight -> time in the video."""
+        return bisect.bisect_left(self.shown, round(t * HZ) - 1) / FPS
 
 
 def course(rng: np.random.Generator) -> list[dict]:
-    parts, y, last = [], 560.0, ""
-    while y < 24_000:
-        kind = rng.choice([k for k in SECTIONS if k != last])
-        last, flip = kind, rng.choice([-1, 1])
+    parts, y, last = [], 520.0, ""
+    while y < 34_000:
+        kind = str(rng.choice([k for k in SECTIONS if k != last]))
+        last, flip = kind, int(rng.choice([-1, 1]))
         if kind == "pegs":
-            for row in range(4):
-                for x in range(150 + (row % 2) * 97, 980, 195):
-                    parts.append({"k": "peg", "x": x + float(rng.uniform(-14, 14)), "y": y + row * 165, "r": 22})
-            y += 760
+            for row in range(3):
+                for x in range(150 + (row % 2) * 105, 980, 210):
+                    parts.append({"k": "peg", "x": x + float(rng.uniform(-14, 14)), "y": y + row * 175, "r": 22})
+            y += 600
         elif kind == "spinners":
             for i, x in enumerate((300, 780)):
-                parts.append({"k": "bar", "x": x, "y": y + 130 + i * 230, "len": 330, "w": float(flip * rng.uniform(1.6, 2.8)), "arms": 1})
-            y += 680
+                parts.append({"k": "bar", "x": x, "y": y + 130 + i * 230, "len": 330, "w": float(flip * rng.uniform(4, 7)), "arms": 1})
+            y += 660
         elif kind == "funnel":
             mid = float(rng.uniform(380, 700))
-            parts.append({"k": "ramp", "a": (30, y), "b": (mid - 85, y + 260)})
-            parts.append({"k": "ramp", "a": (1050, y), "b": (mid + 85, y + 260)})
-            parts.append({"k": "bump", "x": mid, "y": y + 480, "r": 62})
-            y += 740
-        elif kind == "ramps":
-            for i in range(3):
-                left = (i % 2 == 0) == (flip > 0)
-                parts.append({"k": "ramp", "a": (30 if left else 1050, y + i * 260), "b": (820 if left else 260, y + i * 260 + 150)})
-            y += 960
-        elif kind == "gate":
-            parts.append({"k": "gate", "y": y + 120, "gap": 200, "swing": 270, "w": float(rng.uniform(1.1, 1.7)), "phase": float(rng.uniform(0, 6))})
-            y += 440
+            parts.append({"k": "ramp", "a": (30, y), "b": (mid - 95, y + 300)})
+            parts.append({"k": "ramp", "a": (1050, y), "b": (mid + 95, y + 300)})
+            parts.append({"k": "bomb", "x": mid, "y": y + 520, "r": 44})
+            y += 760
         elif kind == "bumpers":
             for i in range(5):
-                parts.append({"k": "bump", "x": 230 + (i % 3) * 310 if i < 3 else 385 + (i - 3) * 310, "y": y + (i // 3) * 270 + 60, "r": 66})
+                parts.append({"k": "bump", "x": 230 + i * 310 if i < 3 else 385 + (i - 3) * 310, "y": y + (i // 3) * 280 + 60, "r": 66})
             y += 640
+        elif kind == "hammers":
+            for i in range(2):
+                parts.append({"k": "hammer", "x": 540 + (i * 2 - 1) * flip * 200, "y": y + i * 420, "len": 310, "r": 80, "w": float(rng.uniform(3.2, 4.4)), "phase": float(rng.uniform(0, 6))})
+            y += 980
+        elif kind == "crusher":
+            parts.append({"k": "crush", "y": y + 260, "phase": float(rng.uniform(0, 2))})
+            y += 560
+        elif kind == "laser":
+            for x in range(200, 1000, 225):
+                parts.append({"k": "peg", "x": x + float(rng.uniform(-14, 14)), "y": y, "r": 22})
+            for i in range(2):
+                parts.append({"k": "laser", "y": y + 210 + i * 330, "phase": float(rng.uniform(0, 2))})
+            y += 760
         else:
-            parts.append({"k": "bar", "x": 540, "y": y + 330, "len": 700, "w": float(flip * rng.uniform(0.9, 1.5)), "arms": 2})
-            y += 820
+            for i in range(4):
+                parts.append({"k": "bomb", "x": 220 + i * 213 + float(rng.uniform(-40, 40)), "y": y + (i % 2) * 260 + 60, "r": 44})
+            y += 560
     return parts
 
 
-def gate_x(part: dict, t: float) -> float:
-    return 540 + part["swing"] * math.sin(part["w"] * t + part["phase"])
+def crush_gap(p: dict, t: float) -> float:
+    """Half the space between the two blocks: open, slam, hold, reopen."""
+    u = (t + p["phase"]) % 1.9
+    return float(np.interp(u, [0, 0.85, 0.97, 1.2, 1.7, 1.9], [290, 290, 0, 0, 290, 290]))
 
 
-def simulate(seed: int, limit: float = 50) -> Fight:
+def laser_state(p: dict, t: float) -> str:
+    u = (t + p["phase"]) % 1.8
+    return "on" if u > 1.15 else "warn" if u > 0.75 else "off"
+
+
+def hammer_angle(p: dict, t: float) -> float:
+    return 1.15 * math.sin(p["w"] * t + p["phase"])
+
+
+def simulate(seed: int, limit: float = 40) -> Fight:
     rng = np.random.default_rng(seed)
     fight = Fight(seed, course(rng))
     space = pymunk.Space()
-    space.gravity = (0, 1150)
+    space.gravity = (0, 1750)
     fixed = space.static_body
     for x in (0, W):
-        wall = pymunk.Segment(fixed, (x, -3000), (x, 30_000), 30)
-        wall.elasticity, wall.friction = 0.6, 0.2
+        wall = pymunk.Segment(fixed, (x, -3000), (x, 40_000), 30)
+        wall.elasticity, wall.friction = 0.6, 0.1
         space.add(wall)
     door = pymunk.Segment(fixed, (30, 330), (1050, 330), 14)
     door.elasticity = 0.5
     space.add(door)
-    movers = []
+    swings, blocks, bombs, blown = [], [], {}, []
     for p in fight.parts:
-        if p["k"] in ("peg", "bump"):
+        if p["k"] in ("peg", "bump", "bomb"):
             shapes = [pymunk.Circle(fixed, p["r"], (p["x"], p["y"]))]
             shapes[0].elasticity = 1.25 if p["k"] == "bump" else 0.65
+            if p["k"] == "bomb":
+                shapes[0].collision_type = 9
+                bombs[shapes[0]] = p
             space.add(*shapes)
         elif p["k"] == "ramp":
             shapes = [pymunk.Segment(fixed, p["a"], p["b"], 13)]
-            shapes[0].elasticity = 0.35
+            shapes[0].elasticity = 0.3
             space.add(*shapes)
+        elif p["k"] == "laser":
+            continue
         else:
             body = pymunk.Body(body_type=pymunk.Body.KINEMATIC)
             if p["k"] == "bar":
                 body.position, body.angular_velocity = (p["x"], p["y"]), p["w"]
-                half = p["len"] / 2
-                ends = [((-half, 0), (half, 0)), ((0, -half), (0, half))][: p["arms"]]
+                shapes = [pymunk.Segment(body, (-p["len"] / 2, 0), (p["len"] / 2, 0), 13)]
+            elif p["k"] == "hammer":
+                body.position, body.angle = (p["x"], p["y"]), hammer_angle(p, 0)
+                shapes = [pymunk.Circle(body, p["r"], (0, p["len"]))]
+                swings.append((body, p))
             else:
-                body.position, g = (gate_x(p, 0), p["y"]), p["gap"] / 2
-                ends = [((-1100, 0), (-g, 0)), ((g, 0), (1100, 0))]
-                movers.append((body, p))
-            shapes = [pymunk.Segment(body, a, b, 13) for a, b in ends]
-            for s in shapes:
-                s.elasticity = 0.6
+                for side in (-1, 1):
+                    body = pymunk.Body(body_type=pymunk.Body.KINEMATIC)
+                    body.position = (540 + side * crush_gap(p, 0), p["y"])
+                    shapes = [pymunk.Poly(body, [(0, -70), (0, 70), (side * 700, 70), (side * 700, -300)])]
+                    shapes[0].elasticity, shapes[0].friction = 0.3, 0.02
+                    space.add(body, *shapes)
+                    blocks.append((body, p, side))
+                continue
+            shapes[0].elasticity = 1.1 if p["k"] == "hammer" else 0.7
             space.add(body, *shapes)
         for s in shapes:
-            s.friction = 0.25
+            s.friction = 0.2
     bodies = []
-    for i, x in enumerate(rng.permutation([210, 430, 650, 870])):
+    for i, x in enumerate(rng.permutation([200, 425, 655, 880])):
         body = pymunk.Body(1, pymunk.moment_for_circle(1, 0, R))
         body.position = (float(x + rng.uniform(-18, 18)), 200)
         shape = pymunk.Circle(body, R)
-        shape.elasticity, shape.friction, shape.collision_type = 0.72, 0.25, i + 1
+        shape.elasticity, shape.friction, shape.collision_type = 0.72, 0.2, i + 1
         space.add(body, shape)
         bodies.append(body)
     clock = [0.0]
 
     def hit(arbiter, _space, _data):
         power = arbiter.total_impulse.length
-        if arbiter.is_first_contact and power > 130:
-            for s in arbiter.shapes:
-                if s.collision_type:
-                    fight.hits.append((clock[0], s.collision_type - 1, min(1.0, power / 1100)))
+        for s in arbiter.shapes:
+            if s in bombs and s not in blown:
+                blown.append(s)
+            elif 0 < s.collision_type < 5 and arbiter.is_first_contact and power > 160:
+                fight.hits.append((clock[0], s.collision_type - 1, min(1.0, power / 1500)))
 
     for i in range(4):
         space.on_collision(i + 1, None, post_solve=hit)
     alive, saw, opened = [0, 1, 2, 3], -900.0, False
-    step = 1 / 240
-    while clock[0] < limit:
-        for _ in range(240 // FPS):
-            t = clock[0]
-            if not opened and t >= OPEN_AT:
-                space.remove(door)
-                opened = True
-            for body, p in movers:
-                body.velocity = ((gate_x(p, t + step) - body.position.x) / step, 0)
-            if opened:
-                saw += (215 + 9.5 * (t - OPEN_AT)) * step
-            space.step(step)
-            clock[0] += step
-            for b in bodies:
-                if b.velocity.length > 1500:
-                    b.velocity = b.velocity.normalized() * 1500
+    lasers = [p for p in fight.parts if p["k"] == "laser"]
+    crushers = [p for p in fight.parts if p["k"] == "crush"]
+    step = 1 / HZ
+    for n in range(int(limit * HZ)):
+        t = n * step
+        if not opened and t >= OPEN_AT:
+            space.remove(door)
+            opened = True
+        for body, p in swings:
+            body.angular_velocity = (hammer_angle(p, t + step) - body.angle) / step
+        for body, p, side in blocks:
+            body.velocity = ((540 + side * crush_gap(p, t + step) - body.position.x) / step, 0)
+        if opened:  # the same rule for everyone: the further behind the saws are, the faster they come
+            saw += (330 + 8 * (t - OPEN_AT) + 0.45 * max(0, min(bodies[i].position.y for i in alive) - saw - 800)) * step
+        space.step(step)
+        clock[0] = t = t + step
+        for s in blown:
+            p = bombs.pop(s)
+            space.remove(s)
+            fight.booms.append((t, p["x"], p["y"]))
+            p["boom"] = t
+            for i in alive:
+                away = bodies[i].position - (p["x"], p["y"])
+                if away.length < 460:
+                    bodies[i].velocity += away.normalized() * 1900 * (1 - away.length / 520)
+        blown.clear()
         for i in list(alive):
-            if bodies[i].position.y - R * 0.4 < saw:
+            b = bodies[i]
+            if b.velocity.length > 2100:
+                b.velocity = b.velocity.normalized() * 2100
+            y, how = b.position.y, ""
+            if y - R * 0.4 < saw:
+                how = "saw"
+            elif any(abs(y - p["y"]) < 85 and crush_gap(p, t) < R * 0.85 for p in crushers):
+                how = "crush"
+            elif any(abs(y - p["y"]) < R * 0.8 and laser_state(p, t) == "on" for p in lasers):
+                how = "zap"
+            if how:
                 alive.remove(i)
-                fight.outs.append((clock[0], i))
-                space.remove(bodies[i], *bodies[i].shapes)
+                fight.outs.append((t, i, how))
+                space.remove(b, *b.shapes)
         fight.balls.append([(*bodies[i].position, *bodies[i].velocity) if i in alive else None for i in range(4)])
         fight.saw.append(saw)
         if len(alive) <= 1:
             fight.winner = alive[0] if alive else -1
             break
+    fight.plan()
     return fight
 
 
 def excitement(f: Fight) -> float:
-    """Higher is better: a good length, evenly spread exits, changing leaders and a close finish."""
-    if f.winner < 0 or not 22 <= f.seconds <= 40:
+    """Higher is better: short, varied exits, changing leaders, explosions and a close finish."""
+    if f.winner < 0 or not 13 <= f.seconds <= 26:
         return -1
-    times = [OPEN_AT, *(t for t, _ in f.outs)]
-    gaps = np.diff(times)
-    if gaps.min() < 2.5 or gaps[0] < 4:
+    gaps = np.diff([OPEN_AT, *(t for t, *_ in f.outs)])
+    if gaps.min() < 2.4:
         return -1
-    leaders = [max((b[1], i) for i, b in enumerate(row) if b)[1] for row in f.balls[int(OPEN_AT * FPS) :: 15]]
-    changes = sum(a != b for a, b in zip(leaders, leaders[1:], strict=False))
-    tail = [row for row in f.balls[-6 * FPS : -1] if sum(b is not None for b in row) == 2]
-    apart = np.mean([abs(np.diff([b[1] for b in row if b])[0]) for row in tail]) if tail else 2000
-    was_last = sum(min((b[1], i) for i, b in enumerate(row) if b)[1] == f.winner for row in f.balls[int(OPEN_AT * FPS) :: 15]) / len(leaders)
-    return 5 * min(changes, 14) / 14 + 4 * was_last + 3 * max(0, 1 - apart / 1200) + 2 * (1 - gaps.std() / gaps.mean())
+    rows = f.balls[int(OPEN_AT * HZ) :: 60]
+    order = [sorted((b[1], i) for i, b in enumerate(row) if b) for row in rows]
+    changes = sum(a[-1][1] != b[-1][1] for a, b in zip(order, order[1:], strict=False))
+    apart = np.mean([o[-1][0] - o[0][0] for o in order])  # close together means bigger on screen
+    comeback = sum(o[0][1] == f.winner for o in order) / len(order)
+    kinds = len({how for *_, how in f.outs})
+    return 4 * min(changes, 12) / 12 + 3 * comeback + 4 * max(0, 1 - apart / 1400) + 1.6 * kinds + 0.25 * min(len(f.booms), 8) + 2 * (1 - gaps.std() / gaps.mean())
 
 
 def _score(seed: int) -> tuple[float, int]:
     return excitement(simulate(seed)), seed
 
 
-def pick(start: int, count: int = 160) -> Fight:
+def pick(start: int, count: int = 400) -> Fight:
     with ProcessPoolExecutor() as pool:
         best = max(pool.map(_score, range(start, start + count), chunksize=8))
     if best[0] < 0:
@@ -200,42 +272,50 @@ def pick(start: int, count: int = 160) -> Fight:
 
 
 def camera(f: Fight) -> list[tuple[float, float]]:
-    """Centre and zoom per frame: keeps the leader and, when possible, the last one in view."""
+    """Centre and zoom per frame: keeps the pack in view, and the saws when they are close."""
     out, cy, zoom = [], 420.0, 1.0
-    for row in f.balls:
-        ys = [b[1] for b in row if b]
-        top, low = min(ys) - 430, max(ys) + 520
-        want_zoom = min(1.0, max(0.6, H / (low - top)))
-        want = (top + low) / 2 if low - top <= H / 0.6 else low - H / 1.2
-        zoom += (want_zoom - zoom) * 0.05
-        cy += (want - cy) * 0.09
+    for k in f.shown:
+        ys = [b[1] for b in f.balls[k] if b]
+        top, low = min(ys) - 480, max(ys) + 460
+        want_zoom = min(1.0, max(0.68, H / (low - top)))
+        room = H / want_zoom
+        want = (top + low) / 2 if low - top <= room else top + room / 2 + min(260, low - top - room)
+        for o, i, _ in f.outs:  # nobody leaves off screen: the camera swings to the victim
+            if o - 0.5 <= k / HZ <= o + 0.12:
+                victim = f.balls[min(k, round(o * HZ) - 2)][i]
+                want_zoom, want = 1.0, victim[1] + 180
+        zoom += (want_zoom - zoom) * 0.06
+        cy += (want - cy) * 0.13
         out.append((cy, zoom))
     return out
 
 
 def lines(f: Fight) -> list[tuple[float, str]]:
-    """Commentary, built only from what really happened."""
-    said = [(0.1, "Pick one! Only one survives.")]
-    left = ["Three left!", "Only two left!"]
-    events = [(t, f"{CAST[i][0]} is out! {left[n]}") for n, (t, i) in enumerate(f.outs[:2])]
-    end = f.outs[-1][0]
-    events.append((end + 0.15, f"{CAST[f.winner][0]} survives! Who wins next time?"))
-    busy = [(t - 2.6, t + 2.6) for t, _ in events] + [(0, OPEN_AT + 1.6)]
+    """Commentary in video time, built only from what really happened."""
+    rng = np.random.default_rng(f.seed)
+    names, left = [n for n, _ in CAST], ["Three left!", "Only two left!"]
+    said = [(0.05, "Pick one! Three get destroyed.")]
+    events = []
+    for n, (t, i, how) in enumerate(f.outs[:2]):
+        events.append((f.at(t) + 0.1, f"{str(rng.choice(JOKES[how])).format(names[i])} {left[n]}"))
+    events.append((f.at(f.outs[-1][0]) + 0.25, f"{names[f.winner]} survives! Who gets wrecked next?"))
+    busy = [(t - 1.9, t + 2.3) for t, _ in events] + [(0, OPEN_AT + 1.0)]
     leader, since = None, 0.0
-    for n in range(0, len(f.balls), 6):
-        t, row = n / FPS, f.balls[n]
-        first = max((b[1], i) for i, b in enumerate(row) if b)[1]
-        low = min((b[1] - f.saw[n], i) for i, b in enumerate(row) if b)
-        if first != leader:
-            leader, since = first, t
+    for n in range(0, len(f.shown), 6):
+        t, k = n / FPS, f.shown[n]
+        order = sorted((b[1], i) for i, b in enumerate(f.balls[k]) if b)
+        if order[-1][1] != leader:
+            leader, since = order[-1][1], t
         text = None
-        if low[0] < 190:
-            text = f"{CAST[low[1]][0]} is in trouble!"
-        elif 0.5 < t - since < 0.65:
-            text = f"{CAST[first][0]} takes the lead!"
+        if order[0][0] - f.saw[k] < 260:
+            text = f"Run, {names[order[0][1]]}! Run!"
+        elif any(0 <= k / HZ - b[0] < 0.1 for b in f.booms):
+            text = "Kaboom!"
+        elif 0.4 < t - since < 0.55:
+            text = f"{names[leader]} takes the lead!"
         if text and all(not a < t < b for a, b in busy) and text not in [x for _, x in events]:
             events.append((t, text))
-            busy.append((t - 2.4, t + 2.4))
+            busy.append((t - 1.7, t + 1.7))
     return said + sorted(events)
 
 
@@ -247,8 +327,7 @@ class Painter:
         family = "Inter" if skia.FontMgr().matchFamily("Inter").count() else None
         self.face = skia.Typeface(family, skia.FontStyle.Bold())
         self.surface = skia.Surface(W, H)
-        self.order = [i for _, i in f.outs]
-        self.caps = [(t, s) for t, s in lines(f)]
+        self.caps = lines(f)
 
     def paint(self, color, stroke=0.0, alpha=1.0, **kw):
         p = self.sk.Paint(AntiAlias=True, Color=color, **kw)
@@ -262,6 +341,7 @@ class Painter:
 
     def text(self, c, s, x, y, size, color=0xFFFFFFFF, edge=0.0):
         font = self.sk.Font(self.face, size)
+        font.setSize(size * min(1, 930 / max(1, font.measureText(s))))
         x -= font.measureText(s) / 2
         if edge:
             c.drawString(s, x, y, font, self.paint(0xFF0B0E1A, edge))
@@ -269,12 +349,12 @@ class Painter:
 
     def character(self, c, i, x, y, r, vx=0.0, vy=0.0, mood="calm", t=0.0):
         dark, color = 0xFF0B0E1A, CAST[i][1]
-        speed = min(1.0, math.hypot(vx, vy) / 1500)
+        speed = min(1.0, math.hypot(vx, vy) / 1700)
         c.save()
         c.translate(x, y)
         angle = math.degrees(math.atan2(vy, vx)) if speed > 0.05 else 0
         c.rotate(angle)
-        c.scale(1 + 0.16 * speed, 1 - 0.13 * speed)
+        c.scale(1 + 0.3 * speed, 1 - 0.22 * speed)
         c.rotate(-angle)
         c.scale(r / 46, r / 46)
         # each one has its own silhouette, so they are recognisable without colour
@@ -285,13 +365,15 @@ class Painter:
         c.drawCircle(0, 0, 46, self.paint(color))
         c.drawOval(sk.Rect.MakeXYWH(-30, -40, 34, 18), self.paint(0xFFFFFFFF, alpha=0.35))
         lx, ly = 7 * vx / 900, 7 * max(-1, min(1, vy / 900))
-        big = 17 if mood == "scared" else 14
+        big = 20 if mood == "scared" else 14
         for ex in (-17, 17):
             c.drawCircle(ex, -6, big, self.paint(0xFFFFFFFF))
             c.drawCircle(ex, -6, big, self.paint(dark, 3))
             c.drawCircle(ex + max(-6, min(6, lx)), -6 + ly, 5 if mood == "scared" else 7.5, self.paint(dark))
         if mood == "scared":
-            c.drawOval(sk.Rect.MakeXYWH(-10, 14, 20, 21), self.paint(dark))
+            jaw = 4 * math.sin(t * 40)
+            c.drawOval(sk.Rect.MakeXYWH(-15, 9, 30, 28 + jaw), self.paint(dark))
+            c.drawOval(sk.Rect.MakeXYWH(-8, 24 + jaw, 16, 10), self.paint(0xFFFF6B7A))
         elif mood == "happy":
             c.drawArc(sk.Rect.MakeXYWH(-19, 1, 38, 32), 0, 180, True, self.paint(dark))
         else:
@@ -309,8 +391,8 @@ class Painter:
             c.drawCircle(p["x"], p["y"], p["r"], self.paint(dark, 10))
             c.drawCircle(p["x"], p["y"], p["r"], self.paint(0xFF8D9BE8))
         elif p["k"] == "bump":
-            near = [h for h in self.f.hits if 0 <= t - h[0] < 0.14]
-            glow = any((b := self.f.balls[min(len(self.f.balls) - 1, int(h[0] * FPS))][h[1]]) and math.hypot(b[0] - p["x"], b[1] - p["y"]) < 160 for h in near)
+            near = [h for h in self.f.hits if 0 <= t - h[0] < 0.12]
+            glow = any((b := self.f.balls[min(len(self.f.balls) - 1, int(h[0] * HZ))][h[1]]) and math.hypot(b[0] - p["x"], b[1] - p["y"]) < 170 for h in near)
             r = p["r"] * (1.12 if glow else 1)
             c.drawCircle(p["x"], p["y"], r, self.paint(dark, 12))
             c.drawCircle(p["x"], p["y"], r, self.paint(0xFFFF6FC8 if not glow else 0xFFFFFFFF))
@@ -318,15 +400,56 @@ class Painter:
         elif p["k"] == "ramp":
             beam(p["a"], p["b"], 0xFF7C5CFF)
         elif p["k"] == "bar":
-            for arm in range(p["arms"]):
-                a = p["w"] * t + arm * math.pi / 2
-                dx, dy = math.cos(a) * p["len"] / 2, math.sin(a) * p["len"] / 2
-                beam((p["x"] - dx, p["y"] - dy), (p["x"] + dx, p["y"] + dy), 0xFFFF9F43)
+            a = p["w"] * t
+            dx, dy = math.cos(a) * p["len"] / 2, math.sin(a) * p["len"] / 2
+            beam((p["x"] - dx, p["y"] - dy), (p["x"] + dx, p["y"] + dy), 0xFFFF9F43)
             c.drawCircle(p["x"], p["y"], 15, self.paint(dark))
+        elif p["k"] == "bomb":
+            if t < p.get("boom", 1e9):
+                c.drawLine(p["x"], p["y"] - 40, p["x"] + 22, p["y"] - 72, self.paint(0xFFC9A26B, 9))
+                c.drawCircle(p["x"] + 22, p["y"] - 72, 10 + 5 * math.sin(t * 50), self.paint(0xFFFFB020))
+                c.drawCircle(p["x"], p["y"], p["r"], self.paint(0xFFFF3B4E, 8))
+                c.drawCircle(p["x"], p["y"], p["r"] - 3, self.paint(dark))
+                c.drawCircle(p["x"] - 14, p["y"] - 15, 9, self.paint(0xFFFFFFFF, alpha=0.6))
+        elif p["k"] == "hammer":
+            c.save()
+            c.translate(p["x"], p["y"])
+            c.rotate(math.degrees(hammer_angle(p, t)))
+            c.drawLine(0, 0, 0, p["len"], self.paint(dark, 34))
+            c.drawLine(0, 0, 0, p["len"], self.paint(0xFFB98552, 22))
+            box = self.sk.Rect.MakeXYWH(-92, p["len"] - 66, 184, 132)
+            c.drawRoundRect(box, 24, 24, self.paint(dark, 14))
+            c.drawRoundRect(box, 24, 24, self.paint(0xFFAEB8D6))
+            for x in (-92, 62):
+                c.drawRoundRect(self.sk.Rect.MakeXYWH(x, p["len"] - 66, 30, 132), 12, 12, self.paint(0xFFFF5C5C))
+            c.drawCircle(0, 0, 20, self.paint(0xFFFFFFFF))
+            c.restore()
+        elif p["k"] == "crush":
+            g = crush_gap(p, t)
+            shut = g < 40
+            for side in (-1, 1):
+                x = 540 + side * g
+                path = self.sk.Path()
+                path.addPoly([self.sk.Point(x, p["y"] - 70), self.sk.Point(x, p["y"] + 70), self.sk.Point(x + side * 700, p["y"] + 70), self.sk.Point(x + side * 700, p["y"] - 300)], True)
+                c.save()
+                c.clipRect(self.sk.Rect.MakeLTRB(34, p["y"] - 400, 1046, p["y"] + 100))
+                c.drawPath(path, self.paint(0xFF9AA5C8))
+                c.drawPath(path, self.paint(dark, 14))
+                for k in range(4):
+                    a = p["y"] - 62 + k * 35
+                    c.drawLine(x + side * 12, a, x + side * 52, a + 20, self.paint(0xFFFFC93C if not shut else 0xFFFF3B4E, 13))
+                c.restore()
         else:
-            x, g = gate_x(p, t), p["gap"] / 2
-            beam((48, p["y"]), (x - g, p["y"]), 0xFF2ED3C6)
-            beam((x + g, p["y"]), (1032, p["y"]), 0xFF2ED3C6)
+            state = laser_state(p, t)
+            for x in (30, 1050):
+                c.drawCircle(x, p["y"], 34, self.paint(dark))
+                c.drawCircle(x, p["y"], 24, self.paint(0xFFFF3B4E if state != "off" else 0xFF6B7499))
+            if state == "warn":
+                c.drawLine(60, p["y"], 1020, p["y"], self.paint(0xFFFF3B4E, 4, 0.35 + 0.35 * math.sin(t * 60)))
+            elif state == "on":
+                wide = 6 * math.sin(t * 90)
+                for w, col, al in ((74 + wide, 0xFFFF2040, 0.28), (38 + wide, 0xFFFF2040, 0.85), (15, 0xFFFFFFFF, 1)):
+                    c.drawLine(50, p["y"], 1030, p["y"], self.paint(col, w, al))
 
     def saws(self, c, y, t):
         dark = 0xFF0B0E1A
@@ -346,21 +469,63 @@ class Painter:
             c.drawCircle(0, 0, 12, self.paint(dark))
             c.restore()
 
+    def screen(self, x, y, view):
+        cx, cy, zoom = view
+        return W / 2 + (x - cx) * zoom, H / 2 + (y - cy) * zoom
+
+    def last_seen(self, t, i):
+        k = min(len(self.f.balls) - 1, round(t * HZ) - 1)
+        while not self.f.balls[k][i]:
+            k -= 1
+        return self.f.balls[k][i]
+
+    def exit(self, c, t, o, i, how):
+        """A cartoon exit: goo, bouncing eyeballs, a pancake or a pile of ash."""
+        b, age, rng, color = self.last_seen(o, i), t - o, np.random.default_rng(i + 5), CAST[i][1]
+        if how != "zap":
+            for a, d, s in zip(rng.uniform(0, 6.28, 13), rng.uniform(0, 130, 13), rng.uniform(12, 44, 13), strict=True):
+                c.drawCircle(b[0] + d * 1.6 * math.cos(a), b[1] + d * math.sin(a), s * min(1, age * 14), self.paint(color, alpha=0.75))
+        if age > 1.6:
+            return
+        if how == "crush":
+            c.save()
+            c.translate(b[0], b[1] + 260 * age * age)
+            c.rotate(18 * math.sin(age * 9))
+            c.scale(2.1, 0.3)
+            self.character(c, i, 0, 0, R, mood="scared", t=t)
+            c.restore()
+        elif how == "zap" and age < 0.45:
+            c.drawCircle(b[0], b[1], R * 1.5, self.paint(0xFFFFF27A, alpha=0.6 + 0.4 * math.sin(age * 90)))
+            c.drawCircle(b[0], b[1], R, self.paint(0xFF1A1A1A))
+            for x in (-20, 20):
+                c.drawCircle(b[0] + x, b[1] - 6, 17, self.paint(0xFFFFFFFF))
+                c.drawCircle(b[0] + x, b[1] - 6, 4, self.paint(0xFF0B0E1A))
+            return
+        shade = 0xFF4A4A55 if how == "zap" else color
+        for a, v, s in zip(rng.uniform(0, 6.28, 70), rng.uniform(250, 1400, 70), rng.uniform(8, 27, 70), strict=True):
+            c.drawCircle(b[0] + math.cos(a) * v * age, b[1] + math.sin(a) * v * age + 1300 * age * age, s * max(0, 1 - age / 1.6), self.paint(shade))
+        if how != "crush":
+            for x, v in ((-1, 330), (1, 450)):  # the eyes always leave last
+                ex, ey = b[0] + x * v * age, b[1] - 950 * age + 1400 * age * age
+                c.drawCircle(ex, ey, 23, self.paint(0xFF0B0E1A))
+                c.drawCircle(ex, ey, 19, self.paint(0xFFFFFFFF))
+                c.drawCircle(ex + 7 * math.cos(age * 20), ey + 7 * math.sin(age * 20), 8, self.paint(0xFF0B0E1A))
+
     def frame(self, n: int) -> bytes:
         f, sk, c = self.f, self.sk, self.surface.getCanvas()
-        last = len(f.balls) - 1
-        k, t = min(n, last), n / FPS
-        world_t = k / FPS
-        cy, zoom = self.cam[k]
-        row, over = f.balls[k], n - last
+        last, t = len(f.shown) - 1, n / FPS
+        over = n - last
+        k = f.shown[min(n, last)]
+        world_t = (k + 1) / HZ  # row k is the state after step k
+        w = world_t + max(0, over) / FPS  # keeps the debris moving after the end
+        cy, zoom = self.cam[min(n, last)]
+        row, cx = f.balls[k], 540
         if over > 0:  # the end: move in on the survivor
-            e = min(1, over / 35)
+            e = min(1, over / 30)
             e = e * e * (3 - 2 * e)
             win = row[f.winner]
             cx, cy, zoom = 540 + (win[0] - 540) * e, cy + (win[1] - cy) * e, zoom + (1.7 - zoom) * e
-        else:
-            cx = 540
-        shake = sum(18 * math.exp(-(t - o) * 7) for o, _ in f.outs if 0 <= t - o < 0.8)
+        shake = sum(30 * math.exp(-(w - o) * 8) for o, *_ in f.outs if 0 <= w - o < 0.8) + sum(20 * math.exp(-(w - o) * 9) for o, *_ in f.booms if 0 <= w - o < 0.6)
         sx, sy = shake * math.sin(t * 91), shake * math.cos(t * 77)
         c.clear(0xFF151A33)
         c.save()
@@ -382,43 +547,60 @@ class Painter:
             y = p.get("y", p.get("a", (0, 0))[1])
             if top - 500 < y < low + 500:
                 self.obstacle(c, p, world_t)
-        for i in range(4):
-            for back in range(14, 0, -2):
-                b = f.balls[max(0, k - back)][i]
-                if b and row[i] and over <= 0:
-                    c.drawCircle(b[0], b[1], R * (1 - back / 17), self.paint(CAST[i][1], alpha=0.16))
+        for o, x, y in f.booms:
+            age = w - o
+            if 0 <= age < 0.45:
+                g = 1 - age / 0.45
+                for size, col in ((330, 0xFFFF7A1A), (230, 0xFFFFD23C), (120, 0xFFFFFFFF)):
+                    c.drawCircle(x, y, size * (0.4 + 0.8 * age / 0.45), self.paint(col, alpha=g))
         saw = f.saw[k] - max(0, over) * 9
         self.saws(c, saw, t)
+        for o, i, how in f.outs:
+            if o <= w:
+                self.exit(c, w, o, i, how)
+        for i in range(4):
+            for back in range(14, 0, -2):
+                b = f.balls[max(0, k - back * 4)][i]
+                if b and row[i] and over <= 0:
+                    c.drawCircle(b[0], b[1], R * (1 - back / 17), self.paint(CAST[i][1], alpha=0.16))
         leader = max((b[1], i) for i, b in enumerate(row) if b)[1]
+        danger = [p["y"] for p in f.parts if p["k"] in ("laser", "crush")]
         for i, b in enumerate(row):
             if b:
-                mood = "happy" if over > 0 else "scared" if b[1] - saw < 420 else "happy" if i == leader and world_t > OPEN_AT else "calm"
-                hop = -abs(math.sin(over / 9)) * 46 if over > 0 else 0
+                afraid = b[1] - saw < 480 or any(-60 < y - b[1] < 260 for y in danger) or any(0 <= world_t - o < 0.5 and abs(y - b[1]) < 500 for o, _, y in f.booms)
+                mood = "happy" if over > 0 else "scared" if afraid else "happy" if i == leader and world_t > OPEN_AT else "calm"
+                hop = -abs(math.sin(over / 8)) * 60 if over > 0 else 0
                 self.character(c, i, b[0], b[1] + hop, R, *((0, 0) if over > 0 else b[2:]), mood, t)
-        for o, i in f.outs:
-            age = t - o
-            if 0 <= age < 1.2:
-                b = f.balls[max(0, int(o * FPS) - 2)][i]
-                if b:
-                    rng = np.random.default_rng(i + 5)
-                    for a, v, s in zip(rng.uniform(0, 6.28, 46), rng.uniform(250, 1000, 46), rng.uniform(7, 22, 46), strict=True):
-                        c.drawCircle(b[0] + math.cos(a) * v * age, b[1] + math.sin(a) * v * age + 900 * age * age, s * (1 - age / 1.2), self.paint(CAST[i][1]))
         c.restore()
+        flash = max([0.55 * math.exp(-(w - o) * 16) for o, *_ in f.outs if w >= o], default=0)
+        if flash > 0.01:
+            c.drawRect(sk.Rect.MakeWH(W, H), self.paint(0xFFFFFFFF, alpha=flash))
         if over > 0:
             rng = np.random.default_rng(3)
-            for x, y, v, w in zip(rng.uniform(0, W, 90), rng.uniform(-1500, 0, 90), rng.uniform(500, 900, 90), rng.integers(0, 4, 90), strict=True):
+            for x, y, v, who in zip(rng.uniform(0, W, 90), rng.uniform(-1500, 0, 90), rng.uniform(600, 1100, 90), rng.integers(0, 4, 90), strict=True):
                 c.save()
                 c.translate(x + 30 * math.sin(t * 4 + x), (y + v * over / FPS))
                 c.rotate(t * 200 + x)
-                c.drawRect(sk.Rect.MakeXYWH(-9, -14, 18, 28), self.paint(CAST[w][1]))
+                c.drawRect(sk.Rect.MakeXYWH(-9, -14, 18, 28), self.paint(CAST[who][1]))
                 c.restore()
         self.scoreboard(c, t, leader, over)
+        for o, i, _ in f.outs:  # a little ghost flies home to its place on the board
+            age = t - f.at(o) - 0.35
+            if 0 <= age < 1.2:
+                b = self.last_seen(o, i)
+                x, y = self.screen(b[0], b[1], (cx, cy, zoom))
+                e = (age / 1.2) ** 2
+                x, y = x + (180 + i * 240 - x) * e + 50 * math.sin(age * 9) * (1 - e), max(420, y) + (222 - max(420, y)) * e
+                c.saveLayerAlpha(None, 170)
+                self.character(c, i, x, y, 60, mood="calm", t=t)
+                c.drawOval(sk.Rect.MakeXYWH(x - 36, y - 145, 72, 22), self.paint(0xFFFFF27A, 9))
+                c.restore()
         return self.surface.makeImageSnapshot().toarray(colorType=self.sk.kRGBA_8888_ColorType).tobytes()
 
     def scoreboard(self, c, t, leader, over):
         sk = self.sk
         c.drawRoundRect(sk.Rect.MakeXYWH(60, 130, 960, 210), 44, 44, self.paint(0xFF0B0E1A, alpha=0.88))
-        dead = {i: o for o, i in self.f.outs if o <= t}
+        dead = {i: o for o, i, _ in self.f.outs if self.f.at(o) <= t}
         for i in range(4):
             x = 180 + i * 240
             if i in dead:
@@ -430,20 +612,20 @@ class Painter:
                 for a in (-1, 1):
                     c.drawLine(x - 40, 222 - 40 * a, x + 40, 222 + 40 * a, self.paint(0xFFFF3B4E, 15))
         now = [(at, s) for at, s in self.caps if at <= t]
-        if now and t - now[-1][0] < (OUTRO if over > 0 else 2.2):
+        if now and t - now[-1][0] < (OUTRO if over > 0 else 1.7):
             at, said = now[-1]
             first, _, rest = said.partition("! ")
-            pop = 1 + 0.35 * math.exp(-(t - at) * 13)
-            color = next((col for name, col in CAST if first.startswith(name)), 0xFFFFFFFF)
+            pop = 1 + 0.15 * math.exp(-(t - at) * 13)
+            color = next((col for name, col in CAST if name in first), 0xFFFFFFFF)
             c.save()
             c.translate(W / 2, 470)
             c.scale(pop, pop)
-            self.text(c, first.upper().rstrip("!") + "!", 0, 0, 78 if len(first) < 21 else 64, color, 22)
+            self.text(c, first.upper().rstrip("!") + "!", 0, 0, 84, color, 22)
             if rest:
                 self.text(c, rest.upper(), 0, 82, 56, edge=18)
             c.restore()
-        if 0.9 < t < OPEN_AT + 0.35:
-            number = math.ceil((OPEN_AT - t) * 2)
+        if OPEN_AT - 1.2 < t < OPEN_AT + 0.35:
+            number = math.ceil((OPEN_AT - t) / 0.4)
             self.text(c, str(number) if number > 0 else "GO!", W / 2, 1010, 260, edge=40)
 
 
@@ -493,13 +675,14 @@ def soundtrack(f: Fight, seconds: float, seed: int) -> np.ndarray:
         t = np.arange(int(length * RATE)) / RATE
         return (rng.standard_normal(len(t)) * np.exp(-t * decay)).astype(np.float32)
     # original beat: it gains a layer each time somebody goes out
-    beat, root = 60 / float(rng.integers(132, 148)), 55 * 2 ** (rng.integers(0, 6) / 12)
+    exits = [(f.at(t), i, how) for t, i, how in f.outs]
+    beat, root = 60 / float(rng.integers(156, 172)), 55 * 2 ** (rng.integers(0, 6) / 12)
     riff = rng.choice([0, 0, 3, 5, 7, 10, 12], 16)
     kick, hat = tone(120, 0.2, 18, -350), noise(0.05, 90)
-    end = f.outs[-1][0]
+    end = exits[-1][0]
     for i in range(int(seconds / (beat / 4))):
         at = i * beat / 4
-        level = sum(at > o for o, _ in f.outs[:2])
+        level = sum(at > o for o, *_ in exits[:2])
         if at < OPEN_AT:
             continue
         if i % 4 == 0:
@@ -513,24 +696,47 @@ def soundtrack(f: Fight, seconds: float, seed: int) -> np.ndarray:
             _add(music, at, 0.22 * noise(0.14, 26))
     music[int(end * RATE) :] *= 0.35
     for i in range(4):
-        _add(effects, 0.9 + i * 0.5, 0.25 * tone(880 if i == 3 else 440, 0.16, 16))
+        _add(effects, OPEN_AT - 1.2 + i * 0.4, 0.25 * tone(880 if i == 3 else 440, 0.16, 16))
     heard = -1.0
     for at, who, power in f.hits:
+        at = f.at(at)
         if at - heard > 0.045:
-            _add(effects, at, (0.06 + 0.2 * power) * tone([523, 392, 330, 659][who], 0.18, 22, 200))
+            _add(effects, at, (0.06 + 0.2 * power) * tone([523, 392, 330, 659][who], 0.2, 16, 1500 * power))
             heard = at
-    near = np.repeat([max(0.05, 1 - min(b[1] for b in row if b) / 900 + s / 900) for row, s in zip(f.balls, f.saw, strict=True)], RATE // FPS)[:n]
+    near = np.repeat([max(0.05, 1 - (min(b[1] for b in f.balls[k] if b) - f.saw[k]) / 900) for k in f.shown], RATE // FPS)[:n]
     buzz_t = np.arange(len(near)) / RATE
     effects[: len(near)] += (0.07 * np.clip(near, 0, 1) * np.sign(np.sin(2 * np.pi * 96 * buzz_t)) * (0.7 + 0.3 * np.sin(2 * np.pi * 23 * buzz_t))).astype(np.float32)
-    for at, _ in f.outs:
-        _add(effects, at, 0.45 * noise(0.45, 9))
-        _add(effects, at, 0.45 * tone(620, 0.55, 5, -1000))
+
+    def scream(pitch, length=0.75):
+        """A cartoon "aaah": a wobbling, falling voice made of harmonics shaped like an open mouth."""
+        t = np.arange(int(length * RATE)) / RATE
+        base = pitch * (1.25 - 0.7 * t / length) * (1 + 0.05 * np.sin(2 * np.pi * 13 * t))
+        phase, out = 2 * np.pi * np.cumsum(base) / RATE, 0
+        for h in range(1, 14):
+            out = out + np.sin(h * phase) * (np.exp(-(((h * base - 900) / 320) ** 2)) + 0.7 * np.exp(-(((h * base - 1500) / 380) ** 2)) + 0.12 / h)
+        return (0.3 * out * np.minimum(1, t / 0.02) * np.minimum(1, (length - t) / 0.2)).astype(np.float32)
+
+    def low(length, decay):
+        return np.convolve(noise(length, decay), np.ones(60) / 8, mode="same").astype(np.float32)
+
+    for at, *_ in f.booms:
+        _add(effects, f.at(at), 0.5 * low(0.7, 6) + 0.5 * tone(95, 0.7, 6, -60))
+    for at, who, how in exits:
+        _add(effects, at - 0.55, scream([430, 520, 340, 610][who]))
+        if how == "zap":
+            z = np.arange(int(0.5 * RATE)) / RATE
+            _add(effects, at, (0.35 * np.sign(np.sin(2 * np.pi * 120 * z)) * rng.uniform(0.2, 1, len(z)) * np.exp(-z * 5)).astype(np.float32))
+        else:
+            _add(effects, at, 0.6 * low(0.5, 9))
+            _add(effects, at, 0.5 * tone(180, 0.35, 9, -350))
+        _add(effects, at + 0.35, 0.18 * tone(300, 0.9, 2.5, 900))  # the ghost leaves
     for k, step in enumerate((0, 4, 7, 12, 16)):
         _add(effects, end + 0.1 + k * 0.09, 0.2 * tone(523 * 2 ** (step / 12), 0.7, 5))
     speech = np.zeros(n, np.float32)
     free = 0.0
     for at, text in lines(f):
         said = voice.speak(text)
+        said = np.interp(np.arange(0, len(said), 1.12), np.arange(len(said)), said).astype(np.float32)  # faster and sillier
         at = max(at, free)
         _add(speech, at, 0.95 * said / (np.abs(said).max() + 1e-6))
         free = at + len(said) / RATE + 0.05
@@ -542,9 +748,9 @@ def soundtrack(f: Fight, seconds: float, seed: int) -> np.ndarray:
 def details(f: Fight, number: int) -> dict:
     """Never gives the winner away."""
     return {"title": f"Pick one: who survives? Round {number}",
-            "description": f"Blaze, Drip, Moss or Volt? Comment your pick before the saws catch up.\n\nReal physics simulation. We simulate many random courses and show one exactly as it happened.\n"
+            "description": f"Blaze, Drip, Moss or Volt? Comment your pick before the saws, hammers, lasers and bombs do their job.\n\nReal physics simulation. We simulate many random courses and show one with its real result; only the exits are slowed down.\n"
                            f"Course code: {f.seed}\n\n#shorts #whosurvives #simulation #satisfying #marblerace",
-            "winner": CAST[f.winner][0], "seconds": round(f.seconds + OUTRO, 1), "seed": f.seed}
+            "winner": CAST[f.winner][0], "seconds": round(len(f.shown) / FPS + OUTRO, 1), "seed": f.seed}
 
 
 def build(seed: int, number: int, out: Path) -> dict:
@@ -552,7 +758,7 @@ def build(seed: int, number: int, out: Path) -> dict:
 
     out.mkdir(parents=True, exist_ok=True)
     f = pick(seed)
-    total = len(f.balls) + int(OUTRO * FPS)
+    total = len(f.shown) + int(OUTRO * FPS)
     cuts = np.linspace(0, total, 9).astype(int)
     with ProcessPoolExecutor() as pool:
         names = list(pool.map(_segment, [(f, int(a), int(b), str(out / f"part{i}.mp4")) for i, (a, b) in enumerate(zip(cuts, cuts[1:], strict=False))]))

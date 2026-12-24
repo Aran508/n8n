@@ -57,6 +57,6 @@ tests). The scripts in `samples/` show the drawing format. Their sources have no
 
 ## Who Survives? battle videos
 
-`uv run aimos battle-video 3` makes round 3: four characters, one random course, real physics, one survivor.
-It takes about a minute, costs nothing and never edits the result. It is not yet connected to the approval and
+`uv run aimos battle-video 3` makes round 3: four characters, hammers, crushers, lasers, bombs and saws, real physics, one survivor.
+It takes about a minute, costs nothing and never changes the result; exits play in slow motion. It is not yet connected to the approval and
 publishing steps.

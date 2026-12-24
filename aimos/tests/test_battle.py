@@ -10,15 +10,15 @@ from engine import battle
 
 @pytest.fixture(scope="module")
 def fight():
-    return battle.simulate(1071)
+    return next(f for f in map(battle.simulate, range(1000, 1400)) if battle.excitement(f) > 0)
 
 
 def test_same_course_gives_the_same_fight(fight):
-    assert battle.simulate(1071).balls == fight.balls
+    assert battle.simulate(fight.seed).balls == fight.balls
 
 
 def test_exactly_one_survivor(fight):
-    gone = [i for _, i in fight.outs]
+    gone = [i for _, i, _ in fight.outs]
     assert len(set(gone)) == 3 and fight.winner not in gone and battle.excitement(fight) > 0
 
 
@@ -29,9 +29,18 @@ def test_no_character_is_favoured():
 
 def test_commentary_is_true(fight):
     said = battle.lines(fight)
-    for (at, who), (when, text) in zip(fight.outs[:2], [x for x in said if " is out" in x[1]], strict=True):
-        assert at == when and text.startswith(battle.CAST[who][0])
+    exits = [x for x in said if " left!" in x[1]]
+    for (at, who, how), (when, text) in zip(fight.outs[:2], exits, strict=True):
+        assert 0 <= when - fight.at(at) < 0.5
+        assert any(text.startswith(joke.format(battle.CAST[who][0])) for joke in battle.JOKES[how])
     assert said[-1][1].startswith(battle.CAST[fight.winner][0] + " survives")
+
+
+def test_slow_motion_shows_every_moment_in_order(fight):
+    assert fight.shown == sorted(set(fight.shown)) and fight.shown[-1] == len(fight.balls) - 1
+    for t, i, _ in fight.outs:  # the first frame of an exit is the first frame without the character
+        n = round(fight.at(t) * battle.FPS)
+        assert fight.balls[fight.shown[n]][i] is None and fight.balls[fight.shown[n - 1]][i]
 
 
 def test_title_and_description_do_not_spoil_the_winner(fight):
@@ -44,6 +53,6 @@ def test_title_and_description_do_not_spoil_the_winner(fight):
 def test_real_video(tmp_path):
     out = tmp_path / "round"
     facts = battle.build(1000, 1, out)
-    assert 25 <= facts["seconds"] <= 45 and -16 <= facts["lufs"] <= -12 and facts["peak_db"] < 0
+    assert 15 <= facts["seconds"] <= 34 and -16 <= facts["lufs"] <= -12 and facts["peak_db"] < 0
     assert sorted(p.name for p in out.iterdir()) == ["cover.jpg", "details.json", "final.mp4"]
     assert json.loads((out / "details.json").read_text())["seed"] == facts["seed"]
