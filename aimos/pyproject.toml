@@ -8,8 +8,10 @@ dependencies = [
   "httpx>=0.28",
   "numpy>=2.1",
   "pydantic>=2.10",
+  "pymunk>=7.4.0",
   "python-dotenv>=1.0",
   "pyyaml>=6",
+  "skia-python>=144.1",
   "sqlalchemy>=2.0.36",
   "tzdata>=2025.1",
 ]

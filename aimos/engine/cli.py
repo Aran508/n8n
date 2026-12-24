@@ -208,6 +208,14 @@ def preview(a):
     print(out / "final.mp4")
 
 
+@command(arg("number", type=int), arg("--out", type=Path))
+def battle_video(a):
+    """make one "Who Survives?" video; every round number gets its own courses"""
+    out = a.out or data_dir() / "battles" / str(a.number)
+    print(json.dumps(battle.build(a.number * 1000, a.number, out), indent=1))
+    print(out / "final.mp4")
+
+
 @command(ID)
 def show(a):
     """show one video's script, sources and history"""
