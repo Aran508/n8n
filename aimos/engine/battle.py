@@ -15,7 +15,7 @@ from pathlib import Path
 import numpy as np
 import pymunk
 
-from . import producer, voice
+from . import faces, producer, voice
 from .voice import RATE
 
 W, H, FPS, HZ, R = 1080, 1920, 60, 240, 54
@@ -348,7 +348,6 @@ class Painter:
         c.drawString(s, x, y, font, self.paint(color))
 
     def character(self, c, i, x, y, r, vx=0.0, vy=0.0, mood="calm", t=0.0):
-        dark, color = 0xFF0B0E1A, CAST[i][1]
         speed = min(1.0, math.hypot(vx, vy) / 1700)
         c.save()
         c.translate(x, y)
@@ -357,29 +356,7 @@ class Painter:
         c.scale(1 + 0.3 * speed, 1 - 0.22 * speed)
         c.rotate(-angle)
         c.scale(r / 46, r / 46)
-        # each one has its own silhouette, so they are recognisable without colour
-        p, sk = sk_path(self.sk, i, t), self.sk
-        c.drawPath(p, self.paint(dark, 14))
-        c.drawPath(p, self.paint(color))
-        c.drawCircle(0, 0, 46, self.paint(dark, 12))
-        c.drawCircle(0, 0, 46, self.paint(color))
-        c.drawOval(sk.Rect.MakeXYWH(-30, -40, 34, 18), self.paint(0xFFFFFFFF, alpha=0.35))
-        lx, ly = 7 * vx / 900, 7 * max(-1, min(1, vy / 900))
-        big = 20 if mood == "scared" else 14
-        for ex in (-17, 17):
-            c.drawCircle(ex, -6, big, self.paint(0xFFFFFFFF))
-            c.drawCircle(ex, -6, big, self.paint(dark, 3))
-            c.drawCircle(ex + max(-6, min(6, lx)), -6 + ly, 5 if mood == "scared" else 7.5, self.paint(dark))
-        if mood == "scared":
-            jaw = 4 * math.sin(t * 40)
-            c.drawOval(sk.Rect.MakeXYWH(-15, 9, 30, 28 + jaw), self.paint(dark))
-            c.drawOval(sk.Rect.MakeXYWH(-8, 24 + jaw, 16, 10), self.paint(0xFFFF6B7A))
-        elif mood == "happy":
-            c.drawArc(sk.Rect.MakeXYWH(-19, 1, 38, 32), 0, 180, True, self.paint(dark))
-        else:
-            c.drawLine(-10, 22, 10, 20, self.paint(dark, 5))
-            c.drawLine(-31, -26, -8, -19, self.paint(dark, 6))
-            c.drawLine(31, -26, 8, -19, self.paint(dark, 6))
+        faces.draw(self.sk, c, i, mood, t, 6 * vx / 900, 6 * max(-1, min(1, vy / 900)))
         c.restore()
 
     def obstacle(self, c, p, t):
@@ -605,7 +582,7 @@ class Painter:
             x = 180 + i * 240
             if i in dead:
                 c.saveLayerAlpha(None, 75)
-            self.character(c, i, x, 222, 50, mood="scared" if i in dead else "happy" if i == leader and t > OPEN_AT else "calm", t=t)
+            self.character(c, i, x, 226, 43, mood="scared" if i in dead else "happy" if i == leader and t > OPEN_AT else "calm", t=t)
             self.text(c, CAST[i][0], x, 316, 34, CAST[i][1])
             if i in dead:
                 c.restore()
@@ -627,19 +604,6 @@ class Painter:
         if OPEN_AT - 1.2 < t < OPEN_AT + 0.35:
             number = math.ceil((OPEN_AT - t) / 0.4)
             self.text(c, str(number) if number > 0 else "GO!", W / 2, 1010, 260, edge=40)
-
-
-def sk_path(skia, i: int, t: float):
-    """The part that makes each silhouette different: flame, drop, leaf, lightning."""
-    p, w = skia.Path(), 5 * math.sin(t * 11 + i)
-    points = [
-        [(-34, -28), (-30 + w, -78), (-10, -54), (4 + w, -96), (14, -54), (34 + w, -74), (34, -28)],
-        [(-30, -32), (-8, -62), (6 + w, -98), (14, -60), (30, -32)],
-        [(-4, -40), (-34 + w, -88), (-2, -72), (2, -58), (30 - w, -92), (8, -40)],
-        [(-14, -38), (-30 + w, -72), (-6, -68), (-10 + w, -102), (26, -62), (6, -62), (16, -38)],
-    ][i]
-    p.addPoly([skia.Point(*q) for q in points], True)
-    return p
 
 
 def _segment(args) -> str:
