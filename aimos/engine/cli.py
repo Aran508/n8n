@@ -217,6 +217,13 @@ def battle_video(a):
     print(out / "final.mp4")
 
 
+@command(arg("season", type=int), arg("--out", type=Path))
+def tournament(a):
+    """make five linked videos: four semi-finals and a grand final"""
+    out = a.out or data_dir() / "tournaments" / str(a.season)
+    print(json.dumps(battle.tournament(a.season, out), indent=1))
+
+
 @command(ID)
 def show(a):
     """show one video's script, sources and history"""

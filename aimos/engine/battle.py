@@ -20,7 +20,11 @@ from .voice import RATE
 
 W, H, FPS, HZ, R = 1080, 1920, 60, 240, 54
 OPEN_AT, OUTRO = 1.6, 3.0
-CAST = [("Blaze", 0xFFFF4D4D), ("Drip", 0xFF3DA9FF), ("Moss", 0xFF43D675), ("Volt", 0xFFFFC93C)]
+CAST = [("Blaze", 0xFFFF4D4D), ("Drip", 0xFF3DA9FF), ("Moss", 0xFF43D675), ("Volt", 0xFFFFC93C),
+        ("Kicko", 0xFFFF8A2B), ("Glitz", 0xFFFF6FC8), ("Sensei", 0xFFE4E9FA), ("Dusty", 0xFFCB8A4E),
+        ("Rusto", 0xFF9FABD6), ("Hexa", 0xFFA874FF), ("Goop", 0xFFB4F000), ("Nibbles", 0xFFFF3355),
+        ("Boo", 0xFFCDB8FF), ("Zorp", 0xFF35D9C2), ("Sneak", 0xFF6F82FF), ("Wrappy", 0xFFEFE2BF)]
+GROUPS = ["heroes", "superstars", "villains", "weirdos"]  # four fighters each, in the order above
 SECTIONS = ["pegs", "spinners", "funnel", "bumpers", "hammers", "crusher", "laser", "mines", "hammers", "crusher", "laser", "mines"]
 JOKES = {
     "saw": ["{} got shredded!", "{} is confetti!", "Bye bye, {}!"],
@@ -40,6 +44,17 @@ class Fight:
     booms: list[tuple[float, float, float]] = field(default_factory=list)
     winner: int = -1
     shown: list[int] = field(default_factory=list)                 # which step each video frame shows
+    team: list[int] = field(default_factory=lambda: [0, 1, 2, 3])  # who is fighting (numbers in CAST)
+    episode: int = 0                                               # 1-4 semi-finals, 5 the final, 0 a single round
+    finalists: list[int] = field(default_factory=list)             # winners of the earlier episodes
+
+    @property
+    def cast(self) -> list[tuple[str, int]]:
+        return [CAST[i] for i in self.team]
+
+    @property
+    def outro(self) -> float:
+        return 4.4 if self.episode else OUTRO
 
     @property
     def seconds(self) -> float:
@@ -293,12 +308,19 @@ def camera(f: Fight) -> list[tuple[float, float]]:
 def lines(f: Fight) -> list[tuple[float, str]]:
     """Commentary in video time, built only from what really happened."""
     rng = np.random.default_rng(f.seed)
-    names, left = [n for n, _ in CAST], ["Three left!", "Only two left!"]
-    said = [(0.05, "Pick one! Three get destroyed.")]
+    names, left = [n for n, _ in f.cast], ["Three left!", "Only two left!"]
+    opening, ending = "Pick one! Three get destroyed.", f"{names[f.winner]} survives! Who gets wrecked next?"
+    if f.episode:
+        before = CAST[f.finalists[-1]][0] if f.finalists else ""
+        opening = ["Only one reaches the final! Pick your hero.", f"{before} waits in the final! Who is next?",
+                   f"{before} is through! Now the villains.", "Last ticket to the final! Pick one.", "The grand final! Four enter, one wins."][f.episode - 1]
+        ending = names[f.winner] + [" is in the final! Next: the superstars.", " is in the final! Next: the villains.", " is in the final! Next: the weirdos.",
+                                    " takes the last ticket! Next: the grand final.", " is the champion! Who can beat them?"][f.episode - 1]
+    said = [(0.05, opening)]
     events = []
     for n, (t, i, how) in enumerate(f.outs[:2]):
         events.append((f.at(t) + 0.1, f"{str(rng.choice(JOKES[how])).format(names[i])} {left[n]}"))
-    events.append((f.at(f.outs[-1][0]) + 0.25, f"{names[f.winner]} survives! Who gets wrecked next?"))
+    events.append((f.at(f.outs[-1][0]) + 0.25, ending))
     busy = [(t - 1.9, t + 2.3) for t, _ in events] + [(0, OPEN_AT + 1.0)]
     leader, since = None, 0.0
     for n in range(0, len(f.shown), 6):
@@ -356,7 +378,7 @@ class Painter:
         c.scale(1 + 0.3 * speed, 1 - 0.22 * speed)
         c.rotate(-angle)
         c.scale(r / 46, r / 46)
-        faces.draw(self.sk, c, i, mood, t, 6 * vx / 900, 6 * max(-1, min(1, vy / 900)))
+        faces.draw(self.sk, c, self.f.team[i], mood, t, 6 * vx / 900, 6 * max(-1, min(1, vy / 900)))
         c.restore()
 
     def obstacle(self, c, p, t):
@@ -458,7 +480,7 @@ class Painter:
 
     def exit(self, c, t, o, i, how):
         """A cartoon exit: goo, bouncing eyeballs, a pancake or a pile of ash."""
-        b, age, rng, color = self.last_seen(o, i), t - o, np.random.default_rng(i + 5), CAST[i][1]
+        b, age, rng, color = self.last_seen(o, i), t - o, np.random.default_rng(i + 5), self.f.cast[i][1]
         if how != "zap":
             for a, d, s in zip(rng.uniform(0, 6.28, 13), rng.uniform(0, 130, 13), rng.uniform(12, 44, 13), strict=True):
                 c.drawCircle(b[0] + d * 1.6 * math.cos(a), b[1] + d * math.sin(a), s * min(1, age * 14), self.paint(color, alpha=0.75))
@@ -539,7 +561,7 @@ class Painter:
             for back in range(14, 0, -2):
                 b = f.balls[max(0, k - back * 4)][i]
                 if b and row[i] and over <= 0:
-                    c.drawCircle(b[0], b[1], R * (1 - back / 17), self.paint(CAST[i][1], alpha=0.16))
+                    c.drawCircle(b[0], b[1], R * (1 - back / 17), self.paint(self.f.cast[i][1], alpha=0.16))
         leader = max((b[1], i) for i, b in enumerate(row) if b)[1]
         danger = [p["y"] for p in f.parts if p["k"] in ("laser", "crush")]
         for i, b in enumerate(row):
@@ -558,9 +580,11 @@ class Painter:
                 c.save()
                 c.translate(x + 30 * math.sin(t * 4 + x), (y + v * over / FPS))
                 c.rotate(t * 200 + x)
-                c.drawRect(sk.Rect.MakeXYWH(-9, -14, 18, 28), self.paint(CAST[who][1]))
+                c.drawRect(sk.Rect.MakeXYWH(-9, -14, 18, 28), self.paint(self.f.cast[who][1]))
                 c.restore()
         self.scoreboard(c, t, leader, over)
+        if f.episode and over > 50:
+            self.bracket(c, t, min(1, (over - 50) / 14))
         for o, i, _ in f.outs:  # a little ghost flies home to its place on the board
             age = t - f.at(o) - 0.35
             if 0 <= age < 1.2:
@@ -574,6 +598,28 @@ class Painter:
                 c.restore()
         return self.surface.makeImageSnapshot().toarray(colorType=self.sk.kRGBA_8888_ColorType).tobytes()
 
+    def bracket(self, c, t, e):
+        """The cliffhanger: who is already in the final and which places are still a mystery."""
+        f, sk = self.f, self.sk
+        y = 1230 + 500 * (1 - e) ** 2
+        c.drawRoundRect(sk.Rect.MakeXYWH(60, y, 960, 300), 44, 44, self.paint(0xFF0B0E1A, alpha=0.92))
+        c.drawRoundRect(sk.Rect.MakeXYWH(60, y, 960, 300), 44, 44, self.paint(0xFFFFC93C, 6))
+        final = f.episode == 5
+        self.text(c, "CHAMPION" if final else "GRAND FINAL", W / 2, y + 66, 50, 0xFFFFC93C)
+        places = [f.team[f.winner]] if final else [*f.finalists, f.team[f.winner]]
+        for k in range(1 if final else 4):
+            x = W / 2 if final else 180 + k * 240
+            if k < len(places):
+                c.save()
+                c.translate(x, y + 178 - (abs(math.sin(t * 7)) * 14 if k == len(places) - 1 else 0))
+                c.scale(1.05, 1.05)
+                faces.draw(sk, c, places[k], "happy", t)
+                c.restore()
+                self.text(c, CAST[places[k]][0], x, y + 278, 36, CAST[places[k]][1])
+            else:
+                c.drawCircle(x, y + 172, 52, self.paint(0xFF2B3463))
+                self.text(c, "?", x, y + 200, 80 + 8 * math.sin(t * 8 + k), 0xFFFFFFFF)
+
     def scoreboard(self, c, t, leader, over):
         sk = self.sk
         c.drawRoundRect(sk.Rect.MakeXYWH(60, 130, 960, 210), 44, 44, self.paint(0xFF0B0E1A, alpha=0.88))
@@ -583,17 +629,17 @@ class Painter:
             if i in dead:
                 c.saveLayerAlpha(None, 75)
             self.character(c, i, x, 226, 43, mood="scared" if i in dead else "happy" if i == leader and t > OPEN_AT else "calm", t=t)
-            self.text(c, CAST[i][0], x, 316, 34, CAST[i][1])
+            self.text(c, self.f.cast[i][0], x, 316, 34, self.f.cast[i][1])
             if i in dead:
                 c.restore()
                 for a in (-1, 1):
                     c.drawLine(x - 40, 222 - 40 * a, x + 40, 222 + 40 * a, self.paint(0xFFFF3B4E, 15))
         now = [(at, s) for at, s in self.caps if at <= t]
-        if now and t - now[-1][0] < (OUTRO if over > 0 else 1.7):
+        if now and t - now[-1][0] < (self.f.outro if over > 0 else 1.7):
             at, said = now[-1]
             first, _, rest = said.partition("! ")
             pop = 1 + 0.15 * math.exp(-(t - at) * 13)
-            color = next((col for name, col in CAST if name in first), 0xFFFFFFFF)
+            color = next((col for name, col in self.f.cast if name in first), 0xFFFFFFFF)
             c.save()
             c.translate(W / 2, 470)
             c.scale(pop, pop)
@@ -711,18 +757,26 @@ def soundtrack(f: Fight, seconds: float, seed: int) -> np.ndarray:
 
 def details(f: Fight, number: int) -> dict:
     """Never gives the winner away."""
-    return {"title": f"Pick one: who survives? Round {number}",
-            "description": f"Blaze, Drip, Moss or Volt? Comment your pick before the saws, hammers, lasers and bombs do their job.\n\nReal physics simulation. We simulate many random courses and show one with its real result; only the exits are slowed down.\n"
-                           f"Course code: {f.seed}\n\n#shorts #whosurvives #simulation #satisfying #marblerace",
-            "winner": CAST[f.winner][0], "seconds": round(len(f.shown) / FPS + OUTRO, 1), "seed": f.seed}
+    names = [n for n, _ in f.cast]
+    title = f"Pick one: who survives? Round {number}"
+    if f.episode:
+        title = ["Only 1 of these heroes reaches the final 😱", "The superstars fight for the final 😳", "4 villains, 1 ticket to the final 😈",
+                 "Last ticket to the grand final 👀", "GRAND FINAL: only one champion 🏆"][f.episode - 1] + f" | Who Survives? Ep {f.episode}"
+    return {"title": title,
+            "description": f"{', '.join(names[:3])} or {names[3]}? Comment your pick before the saws, hammers, lasers and bombs do their job.\n\nReal physics simulation. We simulate many random courses and show one with its real result; only the exits are slowed down.\n"
+                           f"Course code: {f.seed}\n\n#shorts #whosurvives #simulation #animation #marblerace",
+            "winner": names[f.winner], "winner_id": f.team[f.winner], "seconds": round(len(f.shown) / FPS + f.outro, 1), "seed": f.seed}
 
 
-def build(seed: int, number: int, out: Path) -> dict:
+def build(seed: int, number: int, out: Path, episode: int = 0, finalists: list[int] | None = None) -> dict:
     import wave
 
     out.mkdir(parents=True, exist_ok=True)
     f = pick(seed)
-    total = len(f.shown) + int(OUTRO * FPS)
+    if episode:
+        f.episode, f.finalists = episode, finalists or []
+        f.team = list(f.finalists) if episode == 5 else [(episode - 1) * 4 + i for i in range(4)]
+    total = len(f.shown) + int(f.outro * FPS)
     cuts = np.linspace(0, total, 9).astype(int)
     with ProcessPoolExecutor() as pool:
         names = list(pool.map(_segment, [(f, int(a), int(b), str(out / f"part{i}.mp4")) for i, (a, b) in enumerate(zip(cuts, cuts[1:], strict=False))]))
@@ -744,3 +798,13 @@ def build(seed: int, number: int, out: Path) -> dict:
     facts = {**details(f, number), **producer.loudness(out / "final.mp4"), "voice": voice.engine_name()}
     (out / "details.json").write_text(json.dumps(facts, indent=1), encoding="utf-8")
     return facts
+
+
+def tournament(season: int, out: Path) -> list[dict]:
+    """Five linked videos: four semi-finals, then a final between their real winners."""
+    made, winners = [], []
+    for episode in range(1, 6):
+        made.append(build(season * 100_000 + episode * 1000, episode, out / f"ep{episode}", episode, winners))
+        winners = [*winners, made[-1]["winner_id"]]
+        print(f"Episode {episode} is ready.", flush=True)
+    return made

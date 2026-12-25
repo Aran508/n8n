@@ -56,3 +56,15 @@ def test_real_video(tmp_path):
     assert 15 <= facts["seconds"] <= 34 and -16 <= facts["lufs"] <= -12 and facts["peak_db"] < 0
     assert sorted(p.name for p in out.iterdir()) == ["cover.jpg", "details.json", "final.mp4"]
     assert json.loads((out / "details.json").read_text())["seed"] == facts["seed"]
+
+
+def test_tournament_episodes_never_spoil_and_always_tease(fight):
+    f = battle.simulate(fight.seed)
+    for episode in range(1, 6):
+        f.episode, f.finalists = episode, [0, 5, 9, 14][: min(4, episode - 1)]
+        f.team = f.finalists if episode == 5 else [(episode - 1) * 4 + i for i in range(4)]
+        said, title = battle.lines(f), battle.details(f, episode)["title"]
+        winner = f.cast[f.winner][0]
+        assert said[-1][1].startswith(winner) and winner not in title and len(title) <= 100
+        assert ("Next: " in said[-1][1]) == (episode < 5)
+    assert len(battle.CAST) == len({n for n, _ in battle.CAST}) == 16
