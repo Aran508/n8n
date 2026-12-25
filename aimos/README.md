@@ -71,3 +71,8 @@ Sixty videos, two a day: twelve arenas, each with four semi-finals and a final. 
 4. `uv run aimos send-battle FOLDER ADDRESS` uploads the video and writes `published/log.json`, which is then pushed.
 
 The log decides what comes next. An episode that is in it is never posted again, and posts are at least 5 hours apart.
+
+### Weapon Duel in 3D (sample stage)
+
+`engine/duel.py` simulates the fight and `stage/` draws it with Three.js (MIT licence). Run `npm install` in `stage/` once; it also needs Playwright with Chromium.
+So far it has two fighters, Blaze and Drip, and one arena. It is not part of the 30-day plan yet.
