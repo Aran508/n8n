@@ -60,3 +60,14 @@ tests). The scripts in `samples/` show the drawing format. Their sources have no
 `uv run aimos battle-video 3` makes round 3: four characters, hammers, crushers, lasers, bombs and saws, real physics, one survivor.
 It takes about a minute, costs nothing and never changes the result; exits play in slow motion. It is not yet connected to the approval and
 publishing steps.
+
+### The 30-day plan
+
+Sixty videos, two a day: twelve arenas, each with four semi-finals and a final. A scheduled cloud session runs these steps:
+
+1. `./cloud.sh` prepares a fresh machine and checks that it can push.
+2. `uv run aimos next-battle FOLDER` makes the next video, `sheet.png` to check it, and `request.json`.
+3. YouTube opens an upload address through the owner's own connection, using `request.json`.
+4. `uv run aimos send-battle FOLDER ADDRESS` uploads the video and writes `published/log.json`, which is then pushed.
+
+The log decides what comes next. An episode that is in it is never posted again, and posts are at least 5 hours apart.

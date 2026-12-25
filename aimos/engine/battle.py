@@ -10,12 +10,14 @@ import math
 import subprocess
 from concurrent.futures import ProcessPoolExecutor
 from dataclasses import dataclass, field
+from functools import partial
 from pathlib import Path
 
+import httpx
 import numpy as np
 import pymunk
 
-from . import faces, producer, voice
+from . import faces, producer, seasons, voice
 from .voice import RATE
 
 W, H, FPS, HZ, R = 1080, 1920, 60, 240, 54
@@ -25,7 +27,6 @@ CAST = [("Blaze", 0xFFFF4D4D), ("Drip", 0xFF3DA9FF), ("Moss", 0xFF43D675), ("Vol
         ("Rusto", 0xFF9FABD6), ("Hexa", 0xFFA874FF), ("Goop", 0xFFB4F000), ("Nibbles", 0xFFFF3355),
         ("Boo", 0xFFCDB8FF), ("Zorp", 0xFF35D9C2), ("Sneak", 0xFF6F82FF), ("Wrappy", 0xFFEFE2BF)]
 GROUPS = ["heroes", "superstars", "villains", "weirdos"]  # four fighters each, in the order above
-SECTIONS = ["pegs", "spinners", "funnel", "bumpers", "hammers", "crusher", "laser", "mines", "hammers", "crusher", "laser", "mines"]
 JOKES = {
     "saw": ["{} got shredded!", "{} is confetti!", "Bye bye, {}!"],
     "crush": ["{} is a pancake!", "{} got flattened!", "{} went flat!"],
@@ -45,6 +46,7 @@ class Fight:
     winner: int = -1
     shown: list[int] = field(default_factory=list)                 # which step each video frame shows
     team: list[int] = field(default_factory=lambda: [0, 1, 2, 3])  # who is fighting (numbers in CAST)
+    season: int = 0                                                # picks the arena
     episode: int = 0                                               # 1-4 semi-finals, 5 the final, 0 a single round
     finalists: list[int] = field(default_factory=list)             # winners of the earlier episodes
 
@@ -75,10 +77,10 @@ class Fight:
         return bisect.bisect_left(self.shown, round(t * HZ) - 1) / FPS
 
 
-def course(rng: np.random.Generator) -> list[dict]:
+def course(rng: np.random.Generator, sections: tuple[str, ...] = seasons.CLASSIC.sections) -> list[dict]:
     parts, y, last = [], 520.0, ""
     while y < 34_000:
-        kind = str(rng.choice([k for k in SECTIONS if k != last]))
+        kind = str(rng.choice([k for k in sections if k != last]))
         last, flip = kind, int(rng.choice([-1, 1]))
         if kind == "pegs":
             for row in range(3):
@@ -134,11 +136,12 @@ def hammer_angle(p: dict, t: float) -> float:
     return 1.15 * math.sin(p["w"] * t + p["phase"])
 
 
-def simulate(seed: int, limit: float = 40) -> Fight:
+def simulate(seed: int, limit: float = 40, season: int = 0) -> Fight:
     rng = np.random.default_rng(seed)
-    fight = Fight(seed, course(rng))
+    arena = seasons.arena(season)
+    fight = Fight(seed, course(rng, arena.sections), season=season)
     space = pymunk.Space()
-    space.gravity = (0, 1750)
+    space.gravity = (0, arena.gravity)
     fixed = space.static_body
     for x in (0, W):
         wall = pymunk.Segment(fixed, (x, -3000), (x, 40_000), 30)
@@ -218,7 +221,7 @@ def simulate(seed: int, limit: float = 40) -> Fight:
         for body, p, side in blocks:
             body.velocity = ((540 + side * crush_gap(p, t + step) - body.position.x) / step, 0)
         if opened:  # the same rule for everyone: the further behind the saws are, the faster they come
-            saw += (330 + 8 * (t - OPEN_AT) + 0.45 * max(0, min(bodies[i].position.y for i in alive) - saw - 800)) * step
+            saw += (arena.saws + 8 * (t - OPEN_AT) + 0.45 * max(0, min(bodies[i].position.y for i in alive) - saw - 800)) * step
         space.step(step)
         clock[0] = t = t + step
         for s in blown:
@@ -271,16 +274,17 @@ def excitement(f: Fight) -> float:
     return 4 * min(changes, 12) / 12 + 3 * comeback + 4 * max(0, 1 - apart / 1400) + 1.6 * kinds + 0.25 * min(len(f.booms), 8) + 2 * (1 - gaps.std() / gaps.mean())
 
 
-def _score(seed: int) -> tuple[float, int]:
-    return excitement(simulate(seed)), seed
+def _score(seed: int, season: int = 0) -> tuple[float, int]:
+    return excitement(simulate(seed, season=season)), seed
 
 
-def pick(start: int, count: int = 400) -> Fight:
+def pick(start: int, count: int = 400, season: int = 0) -> Fight:
     with ProcessPoolExecutor() as pool:
-        best = max(pool.map(_score, range(start, start + count), chunksize=8))
-    if best[0] < 0:
-        raise RuntimeError("No good fight in this batch. Try another --seed.")
-    return simulate(best[1])
+        for first in (start, start + count):
+            best = max(pool.map(partial(_score, season=season), range(first, first + count), chunksize=8))
+            if best[0] > 0:
+                return simulate(best[1], season=season)
+    raise RuntimeError("No good fight in these two batches.")
 
 
 # --- pictures ---------------------------------------------------------------
@@ -316,6 +320,13 @@ def lines(f: Fight) -> list[tuple[float, str]]:
                    f"{before} is through! Now the villains.", "Last ticket to the final! Pick one.", "The grand final! Four enter, one wins."][f.episode - 1]
         ending = names[f.winner] + [" is in the final! Next: the superstars.", " is in the final! Next: the villains.", " is in the final! Next: the weirdos.",
                                     " takes the last ticket! Next: the grand final.", " is the champion! Who can beat them?"][f.episode - 1]
+    if f.episode and f.season >= seasons.FIRST_SEASON:
+        place = seasons.arena(f.season).name
+        opening = [f"Welcome to the {place}! Only one gets out.", f"{before} waits in the final! Who joins?", f"{before} is through! Who is next?",
+                   "Last ticket to the final! Pick one.", f"{place} final! Only one champion."][f.episode - 1]
+        if f.episode < 4:
+            rivals = [CAST[i][0] for i in seasons.team(f.season, f.episode + 1)]
+            ending = f"{names[f.winner]} is in the final! Next: {rivals[0]} meets {rivals[1]}."
     said = [(0.05, opening)]
     events = []
     for n, (t, i, how) in enumerate(f.outs[:2]):
@@ -345,6 +356,7 @@ class Painter:
     def __init__(self, f: Fight):
         import skia
 
+        self.arena = seasons.arena(f.season)
         self.sk, self.f, self.cam = skia, f, camera(f)
         family = "Inter" if skia.FontMgr().matchFamily("Inter").count() else None
         self.face = skia.Typeface(family, skia.FontStyle.Bold())
@@ -526,7 +538,7 @@ class Painter:
             cx, cy, zoom = 540 + (win[0] - 540) * e, cy + (win[1] - cy) * e, zoom + (1.7 - zoom) * e
         shake = sum(30 * math.exp(-(w - o) * 8) for o, *_ in f.outs if 0 <= w - o < 0.8) + sum(20 * math.exp(-(w - o) * 9) for o, *_ in f.booms if 0 <= w - o < 0.6)
         sx, sy = shake * math.sin(t * 91), shake * math.cos(t * 77)
-        c.clear(0xFF151A33)
+        c.clear(self.arena.back)
         c.save()
         c.translate(W / 2 + sx, H / 2 + sy)
         c.scale(zoom, zoom)
@@ -535,11 +547,11 @@ class Painter:
         for y in range(int(top // 240) * 240, int(low), 240):  # moving stripes make the speed visible
             path = sk.Path()
             path.addPoly([sk.Point(30, y), sk.Point(540, y + 110), sk.Point(1050, y), sk.Point(1050, y + 100), sk.Point(540, y + 210), sk.Point(30, y + 100)], True)
-            c.drawPath(path, self.paint(0xFF1C2344))
+            c.drawPath(path, self.paint(self.arena.stripe))
         for x in (-600, 1050):
-            c.drawRect(sk.Rect.MakeXYWH(x, top, 630, low - top), self.paint(0xFF2B3463))
-        c.drawLine(30, top, 30, low, self.paint(0xFF5B6BC7, 8))
-        c.drawLine(1050, top, 1050, low, self.paint(0xFF5B6BC7, 8))
+            c.drawRect(sk.Rect.MakeXYWH(x, top, 630, low - top), self.paint(self.arena.side))
+        c.drawLine(30, top, 30, low, self.paint(self.arena.edge, 8))
+        c.drawLine(1050, top, 1050, low, self.paint(self.arena.edge, 8))
         if world_t < OPEN_AT:
             c.drawLine(30, 330, 1050, 330, self.paint(0xFFFFFFFF, 26))
         for p in f.parts:
@@ -762,20 +774,24 @@ def details(f: Fight, number: int) -> dict:
     if f.episode:
         title = ["Only 1 of these heroes reaches the final 😱", "The superstars fight for the final 😳", "4 villains, 1 ticket to the final 😈",
                  "Last ticket to the grand final 👀", "GRAND FINAL: only one champion 🏆"][f.episode - 1] + f" | Who Survives? Ep {f.episode}"
-    return {"title": title,
+    if f.episode and f.season >= seasons.FIRST_SEASON:
+        a = seasons.arena(f.season)
+        title = [f"{' vs '.join(names)} in the {a.name} {a.emoji}", f"{names[0]} or {names[1]}? Only one can reach the final {a.emoji}", f"Can {names[2]} survive the {a.name}? {a.emoji}",
+                 f"Last ticket to the {a.name} final {a.emoji}", f"{a.name} GRAND FINAL: {' vs '.join(names)} {a.emoji}"][f.episode - 1] + " | Who Survives?"
+    return {"title": title, "season": f.season, "episode": f.episode,
             "description": f"{', '.join(names[:3])} or {names[3]}? Comment your pick before the saws, hammers, lasers and bombs do their job.\n\nReal physics simulation. We simulate many random courses and show one with its real result; only the exits are slowed down.\n"
                            f"Course code: {f.seed}\n\n#shorts #whosurvives #simulation #animation #marblerace",
             "winner": names[f.winner], "winner_id": f.team[f.winner], "seconds": round(len(f.shown) / FPS + f.outro, 1), "seed": f.seed}
 
 
-def build(seed: int, number: int, out: Path, episode: int = 0, finalists: list[int] | None = None) -> dict:
+def build(seed: int, number: int, out: Path, episode: int = 0, finalists: list[int] | None = None, season: int = 0) -> dict:
     import wave
 
     out.mkdir(parents=True, exist_ok=True)
-    f = pick(seed)
+    f = pick(seed, season=season)
     if episode:
         f.episode, f.finalists = episode, finalists or []
-        f.team = list(f.finalists) if episode == 5 else [(episode - 1) * 4 + i for i in range(4)]
+        f.team = list(f.finalists) if episode == 5 else seasons.team(season, episode)
     total = len(f.shown) + int(f.outro * FPS)
     cuts = np.linspace(0, total, 9).astype(int)
     with ProcessPoolExecutor() as pool:
@@ -804,7 +820,42 @@ def tournament(season: int, out: Path) -> list[dict]:
     """Five linked videos: four semi-finals, then a final between their real winners."""
     made, winners = [], []
     for episode in range(1, 6):
-        made.append(build(season * 100_000 + episode * 1000, episode, out / f"ep{episode}", episode, winners))
+        made.append(build(season * 100_000 + episode * 1000, episode, out / f"ep{episode}", episode, winners, season))
         winners = [*winners, made[-1]["winner_id"]]
         print(f"Episode {episode} is ready.", flush=True)
     return made
+
+
+def prepare_next(out: Path) -> dict | None:
+    """Make the next video of the 30-day plan, with a picture sheet to check and the upload request to send."""
+    plan = seasons.upcoming()
+    if plan is None:
+        return None
+    season, episode, finalists = plan
+    facts = build(season * 100_000 + episode * 1000, episode, out, episode, finalists, season)
+    video = out / "final.mp4"
+    producer.run([producer.ffmpeg(), "-v", "error", "-y", "-i", str(video), "-vf", "fps=1/2.6,scale=270:-1,tile=6x2", "-frames:v", "1", "-update", "1", str(out / "sheet.png")])
+    request = {
+        "method": "POST", "url": "https://www.googleapis.com/upload/youtube/v3/videos",
+        "querystring": {"uploadType": "resumable", "part": "snippet,status"},
+        "headers": {"Content-Type": "application/json; charset=UTF-8", "X-Upload-Content-Type": "video/mp4", "X-Upload-Content-Length": str(video.stat().st_size)},
+        "body": json.dumps({"snippet": {"title": facts["title"], "description": facts["description"], "tags": ["who survives", "simulation", "marble race", "animation", "tournament"],
+                                        "categoryId": "24", "defaultLanguage": "en", "defaultAudioLanguage": "en"}, "status": {"privacyStatus": "public"}}, ensure_ascii=False),
+    }
+    (out / "request.json").write_text(json.dumps(request, indent=1, ensure_ascii=False), encoding="utf-8")
+    return facts
+
+
+def send(out: Path, url: str) -> dict:
+    """Send the video to an upload address that YouTube opened, then write it in the posting log."""
+    if not url.startswith("https://www.googleapis.com/upload/youtube/v3/videos?"):
+        raise ValueError("That is not a YouTube upload address.")
+    facts = json.loads((out / "details.json").read_text(encoding="utf-8"))
+    plan = seasons.upcoming()
+    if plan is None or plan[:2] != (facts["season"], facts["episode"]) or seasons.too_soon():
+        raise ValueError("This episode is not due: it was already posted, or the last post was too recent.")
+    reply = httpx.put(url, content=(out / "final.mp4").read_bytes(), headers={"Content-Type": "video/mp4"}, timeout=300)
+    reply.raise_for_status()
+    video = reply.json()
+    seasons.record(facts, video["id"])
+    return {"link": f"https://www.youtube.com/shorts/{video['id']}", "title": video["snippet"]["title"], **video["status"]}

@@ -24,6 +24,7 @@ from . import (
     products,
     publisher,
     scout,
+    seasons,
     telegram,
     voice,
     writer,
@@ -222,6 +223,22 @@ def tournament(a):
     """make five linked videos: four semi-finals and a grand final"""
     out = a.out or data_dir() / "tournaments" / str(a.season)
     print(json.dumps(battle.tournament(a.season, out), indent=1))
+
+
+@command(arg("out", type=Path))
+def next_battle(a):
+    """30-day plan: make the next video, a picture sheet and the upload request"""
+    if seasons.too_soon():
+        print("TOO SOON: the last video was posted less than 5 hours ago.")
+        return
+    facts = battle.prepare_next(a.out)
+    print(json.dumps(facts, indent=1, ensure_ascii=False) if facts else "FINISHED: all 60 videos are posted.")
+
+
+@command(arg("out", type=Path), arg("url"))
+def send_battle(a):
+    """30-day plan: send the prepared video to the address YouTube opened, and log it"""
+    print(json.dumps(battle.send(a.out, a.url), indent=1, ensure_ascii=False))
 
 
 @command(ID)
