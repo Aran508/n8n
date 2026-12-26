@@ -9,7 +9,7 @@ import numpy as np
 from .config import ROOT
 
 LOG = ROOT / "published" / "log.json"
-VIDEOS, FIRST_SEASON, HOURS_APART = 60, 2, 5
+VIDEOS, FIRST_SEASON, HOURS_APART = 60, 2, 4
 ALL = ["pegs", "spinners", "funnel", "bumpers", "hammers", "crusher", "laser", "mines", "hammers", "crusher", "laser", "mines"]
 
 

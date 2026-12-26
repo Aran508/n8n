@@ -70,7 +70,7 @@ Sixty videos, two a day: twelve arenas, each with four semi-finals and a final. 
 3. YouTube opens an upload address through the owner's own connection, using `request.json`.
 4. `uv run aimos send-battle FOLDER ADDRESS` uploads the video and writes `published/log.json`, which is then pushed.
 
-The log decides what comes next. An episode that is in it is never posted again, and posts are at least 5 hours apart.
+The log decides what comes next. An episode that is in it is never posted again, and posts are at least 4 hours apart.
 
 ### Weapon Duel in 3D (sample stage)
 

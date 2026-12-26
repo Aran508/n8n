@@ -229,7 +229,7 @@ def tournament(a):
 def next_battle(a):
     """30-day plan: make the next video, a picture sheet and the upload request"""
     if seasons.too_soon():
-        print("TOO SOON: the last video was posted less than 5 hours ago.")
+        print("TOO SOON: the last video was posted less than 4 hours ago.")
         return
     facts = battle.prepare_next(a.out)
     print(json.dumps(facts, indent=1, ensure_ascii=False) if facts else "FINISHED: all 60 videos are posted.")
