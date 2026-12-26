@@ -75,4 +75,4 @@ The log decides what comes next. An episode that is in it is never posted again,
 ### Weapon Duel in 3D (sample stage)
 
 `engine/duel.py` simulates the fight and `stage/` draws it with Three.js (MIT licence). Run `npm install` in `stage/` once; it also needs Playwright with Chromium.
-So far it has two fighters, Blaze and Drip, and one arena. It is not part of the 30-day plan yet.
+It has all 16 fighters, each with a weapon, and four arenas (lava, ice, swamp, neon). `node render.cjs duel.json OUT -1` draws the line-up. It is not part of the 30-day plan yet.

@@ -123,7 +123,7 @@ def pick(start: int, count: int = 120) -> dict:
     return simulate(best[1])
 
 
-def direct(d: dict, names: list[str]) -> dict:
+def direct(d: dict, names: list[str], arena: str = "lava") -> dict:
     """Turn a simulated duel into video frames: slow motion, camera and captions."""
     frames, i, last = [], 0.0, len(d["rows"]) - 1
     hits = [e for e in d["events"] if e["kind"] == "hit"]
@@ -186,13 +186,13 @@ def direct(d: dict, names: list[str]) -> dict:
             busy = t + 1.9
     end = at(d["ko"])
     captions += [[round(end + 0.05, 3), "K.O.!", 1.3], [round(at(d["ko"] + 1.5) + 0.1, 3), f"{names[1 - d['loser']]} wins!", 3]]
-    return {**{k: d[k] for k in ("seed", "events", "loser", "ko", "launch", "koAt")}, "names": names, "fps": FPS, "radius": RADIUS, "start": START, "frames": frames,
+    return {**{k: d[k] for k in ("seed", "events", "loser", "ko", "launch", "koAt")}, "names": names, "arena": arena, "fps": FPS, "radius": RADIUS, "start": START, "frames": frames,
             "captions": captions, "video_times": [{"t": at(e["t"]), "kind": e["kind"], "who": e["who"], "dmg": e.get("dmg", 0)} for e in d["events"]], "end": end}
 
 
-def write(seed: int, names: list[str], out: Path) -> dict:
+def write(seed: int, names: list[str], out: Path, arena: str = "lava") -> dict:
     out.mkdir(parents=True, exist_ok=True)
-    scene = direct(pick(seed), names)
+    scene = direct(pick(seed), names, arena)
     (out / "duel.json").write_text(json.dumps(scene, default=float), encoding="utf-8")
     return scene
 
@@ -258,9 +258,9 @@ def soundtrack(scene: dict, seconds: float) -> np.ndarray:
     return np.tanh(speech + (music * 0.75 + effects) * duck)
 
 
-def build(seed: int, names: list[str], out: Path) -> dict:
+def build(seed: int, names: list[str], out: Path, arena: str = "lava") -> dict:
     """Make one finished duel video."""
-    scene = write(seed, names, out)
+    scene = write(seed, names, out, arena)
     seconds = len(scene["frames"]) / FPS
     producer.run([producer.tool("node", "Install Node.js."), str(ROOT / "stage" / "render.cjs"), str(out / "duel.json"), str(out)], timeout=1500)
     audio = soundtrack(scene, seconds)

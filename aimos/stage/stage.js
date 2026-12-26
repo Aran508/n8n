@@ -1,5 +1,6 @@
 // The 3D stage for Weapon Duel. Every frame depends only on its number, so parts of a video can be drawn in parallel.
 import * as THREE from 'three';
+import { ARENAS, MORE, arm, dress } from './cast.js';
 
 const W = 1080, H = 1920, DARK = 0x120c1c;
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
@@ -45,6 +46,7 @@ function lock(points, width) {
 
 const LOOKS = {
   Blaze: { skin: 0xffd2ad, hair: 0xff3b30, tip: 0xffa22e, cloth: 0x8e1b2c, trim: 0xffc23c, boots: 0x3a1420, iris: '#ff7a00', glow: 0xff6a1f },
+  ...MORE,
   Drip: { skin: 0xf4e4f4, hair: 0x35a0ff, tip: 0xbfeeff, cloth: 0x23489e, trim: 0xe8f6ff, boots: 0x14264f, iris: '#7a4dff', glow: 0x4cc9ff },
 };
 
@@ -94,12 +96,13 @@ class Fighter {
     patch.scale.set(1.04, 0.96, 1); patch.renderOrder = 2; head.add(patch);
     this.locks = [];
     const hair = (pts, w, c = L.hair) => { const m = part(head, lock(pts, w), c, [0, 0, 0], { line: 0.03 }); this.locks.push(m); return m; };
-    part(head, new THREE.SphereGeometry(0.79, 30, 20, 0, 7, 0, 1.12), L.hair, [0, 0.02, -0.06], { rot: [-0.32, 0, 0] });
+    if (MORE[name]) dress(name, { part, lock, toon, ball, pill, head, body, hair, L });
+    else part(head, new THREE.SphereGeometry(0.79, 30, 20, 0, 7, 0, 1.12), L.hair, [0, 0.02, -0.06], { rot: [-0.32, 0, 0] });
     if (name === 'Blaze') {
       for (let i = 0; i < 11; i++) { const a = (i / 11) * 6.283, r = 0.5; hair([[Math.cos(a) * r, 0.38, Math.sin(a) * r - 0.1], [Math.cos(a) * 0.8, 0.78, Math.sin(a) * 0.8 - 0.16], [Math.cos(a + 0.25) * 0.86, 1.32 + 0.22 * rand(i), Math.sin(a + 0.25) * 0.75 - 0.34]], 0.27, i % 3 ? L.hair : L.tip); }
       for (const [x, k] of [[0, 1.65], [-0.26, 1.42], [0.28, 1.4]]) hair([[x, 0.5, -0.05], [x * 1.1, 1, -0.12], [x * 1.5 + 0.1, k, -0.34]], 0.31, x ? L.hair : L.tip);
       for (const x of [-0.48, -0.17, 0.16, 0.46]) hair([[x * 0.8, 0.66, 0.36], [x * 1.05, 0.52, 0.66], [x * 1.25 + 0.05, 0.26, 0.79 - Math.abs(x) * 0.35]], 0.17);
-    } else {
+    } else if (name === 'Drip') {
       for (let i = 0; i < 9; i++) { const a = Math.PI + 0.12 + (i / 8) * (Math.PI - 0.24); hair([[Math.cos(a) * 0.55, 0.42, Math.sin(a) * 0.5], [Math.cos(a) * 0.86, -0.25, Math.sin(a) * 0.76], [Math.cos(a) * 1.02, -1.05 - 0.18 * rand(i), Math.sin(a) * 0.9 - 0.12]], 0.25, i % 4 === 2 ? L.tip : L.hair); }
       hair([[0.18, 0.72, 0.32], [-0.34, 0.5, 0.68], [-0.6, -0.12, 0.62]], 0.24); hair([[0.18, 0.72, 0.32], [0.42, 0.5, 0.62], [0.66, 0.06, 0.5]], 0.2); hair([[0.05, 0.74, 0.34], [0.02, 0.56, 0.68], [-0.12, 0.26, 0.8]], 0.14, L.tip);
       part(head, new THREE.OctahedronGeometry(0.17), 0xd8fbff, [0.34, 0.8, 0.3], { rot: [0.3, 0.4, 0.3], mat: toon(0x9be6ff) });
@@ -120,7 +123,8 @@ class Fighter {
       const e = new THREE.ExtrudeGeometry(s, { depth: 0.07, bevelEnabled: true, bevelSize: 0.03, bevelThickness: 0.03, bevelSegments: 2 }); e.rotateX(-Math.PI / 2);
       part(blade, e, 0xffe3c0, [0, 0, 0], { mat: toon(0xff8a2a) });
       const c = new THREE.Mesh(new THREE.PlaneGeometry(0.8, 0.13), solid(0xffe9a0, 0.95)); c.rotation.x = -Math.PI / 2; c.position.set(0.42, 0.13, 0); blade.add(c);
-    } else {
+    } else if (MORE[name]) arm(name, { part, lock, ball, blade, L });
+    else {
       const shaft = part(blade, new THREE.CylinderGeometry(0.045, 0.045, 0.7, 10), 0xe8f6ff, [0.32, 0.03, 0], { rot: [0, 0, Math.PI / 2] }); shaft.castShadow = true;
       for (const [x, z, k] of [[0.82, 0, 1], [0.66, 0.15, 0.55], [0.66, -0.15, 0.55]]) part(blade, new THREE.OctahedronGeometry(0.2), 0xa9ecff, [x, 0.03, z], { scale: [1.75 * k, 0.55, 0.95 * k], rot: [0, -z * 2.2, 0], mat: toon(0x55c8ff) });
     }
@@ -138,13 +142,13 @@ class Fighter {
 
 export class Stage {
   constructor(duel) {
-    this.duel = duel;
+    this.duel = duel; const A = (this.arena = ARENAS[duel.arena || 'lava']);
     const r = (this.renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }));
     r.setSize(W, H); r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap; r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 1.25;
     this.out = document.createElement('canvas'); this.out.width = W; this.out.height = H; this.ctx = this.out.getContext('2d');
-    const s = (this.scene = new THREE.Scene()); s.background = new THREE.Color(0x24102e); s.fog = new THREE.Fog(0x3a1430, 20, 46);
+    const s = (this.scene = new THREE.Scene()); s.background = new THREE.Color(A.sky); s.fog = new THREE.Fog(A.fog, 20, 46);
     this.camera = new THREE.PerspectiveCamera(46, W / H, 0.1, 120);
-    s.add(new THREE.HemisphereLight(0xcfd8ff, 0xff6a3c, 1.7));
+    s.add(new THREE.HemisphereLight(0xcfd8ff, A.under, 1.7));
     const sun = (this.sun = new THREE.DirectionalLight(0xfff0dc, 3.1)); sun.position.set(-5, 13, 6); sun.castShadow = true; sun.shadow.mapSize.set(1536, 1536);
     Object.assign(sun.shadow.camera, { left: -6, right: 6, top: 6, bottom: -6 }); sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.03; s.add(sun);
     this.world();
@@ -153,26 +157,26 @@ export class Stage {
     this.chunk = new THREE.TetrahedronGeometry(0.13); this.ring = new THREE.RingGeometry(0.82, 1, 48); this.star = new THREE.CircleGeometry(1, 24);
   }
   world() {
-    const s = this.scene, R = this.duel.radius + 0.75;
+    const s = this.scene, R = this.duel.radius + 0.75, A = this.arena, [hue, sat, lum] = A.floor;
     const top = document.createElement('canvas'); top.width = top.height = 1024; const c = top.getContext('2d');
-    c.fillStyle = '#40375c'; c.fillRect(0, 0, 1024, 1024);
-    for (let ring = 0; ring < 6; ring++) { const n = 6 + ring * 6; for (let i = 0; i < n; i++) { const a = (i / n) * 6.283, b = ((i + 1) / n) * 6.283, r0 = ring * 86, r1 = r0 + 86, q = rand(ring * 50 + i); c.fillStyle = `hsl(${252 + q * 14},${20 + q * 8}%,${30 + q * 9}%)`; c.beginPath(); c.arc(512, 512, r1 - 4, a + 0.012, b - 0.012); c.arc(512, 512, r0 + 4, b - 0.012, a + 0.012, true); c.fill(); } }
-    c.strokeStyle = '#ffb347'; c.lineWidth = 11; c.shadowColor = '#ff7a1a'; c.shadowBlur = 34; for (const r of [190, 458]) { c.beginPath(); c.arc(512, 512, r, 0, 7); c.stroke(); }
+    c.fillStyle = `hsl(${hue},${sat}%,${lum - 9}%)`; c.fillRect(0, 0, 1024, 1024);
+    for (let ring = 0; ring < 6; ring++) { const n = 6 + ring * 6; for (let i = 0; i < n; i++) { const a = (i / n) * 6.283, b = ((i + 1) / n) * 6.283, r0 = ring * 86, r1 = r0 + 86, q = rand(ring * 50 + i); c.fillStyle = `hsl(${hue + q * 14},${sat - 2 + q * 8}%,${lum + q * 9}%)`; c.beginPath(); c.arc(512, 512, r1 - 4, a + 0.012, b - 0.012); c.arc(512, 512, r0 + 4, b - 0.012, a + 0.012, true); c.fill(); } }
+    c.strokeStyle = A.trim; c.lineWidth = 11; c.shadowColor = A.trim; c.shadowBlur = 34; for (const r of [190, 458]) { c.beginPath(); c.arc(512, 512, r, 0, 7); c.stroke(); }
     for (let i = 0; i < 8; i++) { const a = i * 0.7854; c.beginPath(); c.moveTo(512 + 60 * Math.cos(a), 512 + 60 * Math.sin(a)); c.lineTo(512 + (i % 2 ? 130 : 188) * Math.cos(a), 512 + (i % 2 ? 130 : 188) * Math.sin(a)); c.stroke(); }
     const map = new THREE.CanvasTexture(top); map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = 8;
     const floor = new THREE.Mesh(new THREE.CircleGeometry(R, 72), new THREE.MeshToonMaterial({ map, gradientMap: steps })); floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; s.add(floor);
-    part(s, new THREE.CylinderGeometry(R + 0.02, R - 0.35, 0.7, 72, 1, true), 0x4b4270, [0, -0.36, 0], { line: 0 });
-    part(s, new THREE.ConeGeometry(R - 0.35, 5, 14, 3, true), 0x382f58, [0, -3.2, 0], { rot: [Math.PI, 0.2, 0], line: 0 });
-    for (let i = 0; i < 20; i++) { const a = (i / 20) * 6.283; part(s, new THREE.BoxGeometry(0.62, 0.32 + 0.14 * rand(i), 0.36), i % 5 ? 0x857bb0 : 0xffb347, [Math.cos(a) * (R - 0.12), 0.14, Math.sin(a) * (R - 0.12)], { rot: [0, -a + Math.PI / 2, 0] }); }
+    part(s, new THREE.CylinderGeometry(R + 0.02, R - 0.35, 0.7, 72, 1, true), A.wall, [0, -0.36, 0], { line: 0 });
+    part(s, new THREE.ConeGeometry(R - 0.35, 5, 14, 3, true), A.wall, [0, -3.2, 0], { rot: [Math.PI, 0.2, 0], line: 0 });
+    for (let i = 0; i < 20; i++) { const a = (i / 20) * 6.283; part(s, new THREE.BoxGeometry(0.62, 0.32 + 0.14 * rand(i), 0.36), i % 5 ? A.stone : new THREE.Color(A.trim), [Math.cos(a) * (R - 0.12), 0.14, Math.sin(a) * (R - 0.12)], { rot: [0, -a + Math.PI / 2, 0] }); }
     this.braziers = [];
-    for (let i = 0; i < 6; i++) { const a = (i / 6) * 6.283 + 0.52, x = Math.cos(a) * (R + 1.7), z = Math.sin(a) * (R + 1.7); part(s, new THREE.CylinderGeometry(0.42, 0.55, 4.6, 8), 0x5a5084, [x, -0.9, z]); part(s, new THREE.CylinderGeometry(0.62, 0.42, 0.36, 8), 0xffb347, [x, 1.55, z]); const f = new THREE.Group(); f.position.set(x, 1.7, z); for (let k = 0; k < 3; k++) { const m = new THREE.Mesh(new THREE.ConeGeometry(0.44 - k * 0.12, 1.25 - k * 0.25, 9), new THREE.MeshBasicMaterial({ color: [0xff4a12, 0xff9a1f, 0xfff0a0][k] })); m.position.y = 0.55 - k * 0.1; f.add(m); } s.add(f); this.braziers.push(f); }
-    this.lava = new THREE.ShaderMaterial({ uniforms: { t: { value: 0 } }, vertexShader: 'varying vec2 p;void main(){p=position.xy;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-      fragmentShader: `varying vec2 p;uniform float t;vec2 h(vec2 q){return fract(sin(vec2(dot(q,vec2(127.1,311.7)),dot(q,vec2(269.5,183.3))))*43758.5);}
-      void main(){vec2 q=p*.42+vec2(t*.12,sin(t*.3)*.2);vec2 i=floor(q),f=fract(q);float a=9.,b=9.;for(int y=-1;y<2;y++)for(int x=-1;x<2;x++){vec2 g=vec2(x,y);vec2 o=.5+.42*sin(t*.7+6.28*h(i+g));float d=length(g+o-f);if(d<a){b=a;a=d;}else if(d<b)b=d;}
-      float e=smoothstep(.02,.24,b-a);vec3 c=mix(vec3(1.,.72,.18),vec3(.62,.09,.05),e);c=mix(c,vec3(.2,.03,.07),smoothstep(.25,.8,b-a));float r=length(p);c=mix(c,vec3(.14,.05,.17),smoothstep(14.,40.,r));gl_FragColor=vec4(c,1.);}` });
+    for (let i = 0; i < 6; i++) { const a = (i / 6) * 6.283 + 0.52, x = Math.cos(a) * (R + 1.7), z = Math.sin(a) * (R + 1.7); part(s, new THREE.CylinderGeometry(0.42, 0.55, 4.6, 8), A.wall, [x, -0.9, z]); part(s, new THREE.CylinderGeometry(0.62, 0.42, 0.36, 8), new THREE.Color(A.trim), [x, 1.55, z]); const f = new THREE.Group(); f.position.set(x, 1.7, z); for (let k = 0; k < 3; k++) { const m = new THREE.Mesh(new THREE.ConeGeometry(0.44 - k * 0.12, 1.25 - k * 0.25, 9), new THREE.MeshBasicMaterial({ color: A.flame[k] })); m.position.y = 0.55 - k * 0.1; f.add(m); } s.add(f); this.braziers.push(f); }
+    this.lava = new THREE.ShaderMaterial({ uniforms: { t: { value: 0 }, a: { value: new THREE.Vector3(...A.sea[0]) }, b: { value: new THREE.Vector3(...A.sea[1]) }, d: { value: new THREE.Vector3(...A.sea[2]) } }, vertexShader: 'varying vec2 p;void main(){p=position.xy;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+      fragmentShader: `varying vec2 p;uniform float t;uniform vec3 a,b,d;vec2 h(vec2 q){return fract(sin(vec2(dot(q,vec2(127.1,311.7)),dot(q,vec2(269.5,183.3))))*43758.5);}
+      void main(){vec2 q=p*.42+vec2(t*.12,sin(t*.3)*.2);vec2 i=floor(q),f=fract(q);float m=9.,k=9.;for(int y=-1;y<2;y++)for(int x=-1;x<2;x++){vec2 g=vec2(x,y);vec2 o=.5+.42*sin(t*.7+6.28*h(i+g));float l=length(g+o-f);if(l<m){k=m;m=l;}else if(l<k)k=l;}
+      float e=smoothstep(.02,.24,k-m);vec3 c=mix(a,b,e);c=mix(c,d,smoothstep(.25,.8,k-m));float r=length(p);c=mix(c,d*.8,smoothstep(14.,40.,r));gl_FragColor=vec4(c,1.);}` });
     const sea = new THREE.Mesh(new THREE.PlaneGeometry(110, 110), this.lava); sea.rotation.x = -Math.PI / 2; sea.position.y = -5; s.add(sea);
-    for (let i = 0; i < 16; i++) { const a = rand(i) * 6.283, d = 11 + rand(i + 40) * 15, h = 3 + rand(i + 80) * 8; part(s, new THREE.ConeGeometry(1 + rand(i + 9) * 1.6, h, 6), 0x33204a, [Math.cos(a) * d, -5 + h / 2, Math.sin(a) * d - 3], { line: 0.07 }); }
-    this.embers = new THREE.Group(); for (let i = 0; i < 70; i++) this.embers.add(new THREE.Mesh(new THREE.CircleGeometry(0.035 + 0.05 * rand(i), 6), glow(i % 3 ? 0xff8a2b : 0xffe08a, 0.9))); s.add(this.embers);
+    for (let i = 0; i < 16; i++) { const a = rand(i) * 6.283, d = 11 + rand(i + 40) * 15, h = 3 + rand(i + 80) * 8; part(s, new THREE.ConeGeometry(1 + rand(i + 9) * 1.6, h, 6), A.wall, [Math.cos(a) * d, -5 + h / 2, Math.sin(a) * d - 3], { line: 0.07 }); }
+    this.embers = new THREE.Group(); for (let i = 0; i < 70; i++) this.embers.add(new THREE.Mesh(new THREE.CircleGeometry(0.035 + 0.05 * rand(i), 6), glow(i % 3 ? A.spark : 0xffffff, 0.9))); s.add(this.embers);
   }
   pose(f, i, st, t, vt) {
     const d = this.duel, other = st[1 - i], me = st[i], [x, z, vx, vz, ang, len, hp, spin] = me;
@@ -217,7 +221,7 @@ export class Stage {
       if (age < 0.16) { const f = add(this.star, glow(0xffffff, 1 - age / 0.16), e.x, 1.1, e.z, (0.4 + age * 6) * big); f.lookAt(this.camera.position); }
     });
     const d = this.duel, splash = t - d.ko - 1.42; // the lava answers
-    if (splash > 0 && splash < 1.2) { const l = d.launch, p = d.koAt; for (let i = 0; i < 40; i++) { const a = rand(i) * 6.283, v = 1 + 3 * rand(i + 3); add(this.chunk, solid(i % 2 ? 0xff7a1a : 0xffe08a, 1 - splash / 1.2), p[0] + l[0] * 9.7 + Math.cos(a) * v * splash, -5 + (5 + 7 * rand(i + 8)) * splash - 8 * splash * splash, p[1] + l[1] * 9.7 + Math.sin(a) * v * splash, 2.3); } }
+    if (splash > 0 && splash < 1.2) { const l = d.launch, p = d.koAt; for (let i = 0; i < 40; i++) { const a = rand(i) * 6.283, v = 1 + 3 * rand(i + 3); add(this.chunk, solid(this.arena.flame[1 + (i % 2)], 1 - splash / 1.2), p[0] + l[0] * 9.7 + Math.cos(a) * v * splash, -5 + (5 + 7 * rand(i + 8)) * splash - 8 * splash * splash, p[1] + l[1] * 9.7 + Math.sin(a) * v * splash, 2.3); } }
   }
   hud(n, t, vt, st) {
     const c = this.ctx, d = this.duel; c.drawImage(this.renderer.domElement, 0, 0);
@@ -236,7 +240,13 @@ export class Stage {
     const fl = d.events.filter((e) => e.kind === 'hit' && t >= e.t && t - e.t < 0.1).at(-1); if (fl) { c.fillStyle = `rgba(255,255,255,${0.32 * (1 - (t - fl.t) / 0.1)})`; c.fillRect(0, 0, W, H); }
     const left = d.start - t; if (left < 1.2 && left > -0.35) { const q = left > 0 ? String(Math.ceil(left / 0.4)) : 'FIGHT!', b = left > 0 ? 1 - (left / 0.4) % 1 : -left; write(q, 540, 1040, (left > 0 ? 330 : 250) * (1.35 - 0.35 * ease(b * 3)), left > 0 ? '#fff' : '#ffd23c', 52); }
   }
+  lineup() { // every fighter on one picture, to check the designs
+    this.fighters.forEach((f) => { f.root.visible = false; });
+    Object.keys(LOOKS).forEach((name, i) => { const f = new Fighter(name); f.root.position.set((i % 4 - 1.5) * 2.7, 6.5 - Math.floor(i / 4) * 3.75, 12); f.body.rotation.y = i % 2 ? 0.25 : -0.25; f.setMood(['angry', 'joy'][i % 2], false); f.weapon.rotation.set(0.9, 0.35, 0); f.weapon.position.set(0.05, 0.75, 0.5); f.blade.scale.set(1, 1.4, 1.5); f.aura.visible = f.trail.visible = false; this.scene.add(f.root); });
+    this.scene.fog = null; this.scene.children.filter((m) => m.isMesh || (m.isGroup && this.braziers.includes(m))).forEach((m) => { m.visible = false; }); this.embers.visible = false; this.camera.position.set(0.35, 2.4, 37.5); this.camera.lookAt(0.35, 2.2, 12); this.renderer.render(this.scene, this.camera); this.ctx.drawImage(this.renderer.domElement, 0, 0); return this.out;
+  }
   draw(n) {
+    if (n < 0) return this.lineup();
     const d = this.duel, { t, st, cam } = d.frames[n], vt = n / d.fps;
     let shake = 0; for (const e of d.events) { const a = t - e.t; if (a >= 0 && a < 0.5 && e.kind !== 'wall') shake += (e.kind === 'hit' ? 0.03 * e.dmg / 12 : 0.012) * Math.exp(-a * 9) * 10; }
     const [cx, cz, dist, orbit, pitch] = cam;
