@@ -1,1 +1,18 @@
-[]
+[
+ {
+  "number": 1,
+  "round": "Round 1",
+  "cup": 1,
+  "match": 0,
+  "names": [
+   "Volt",
+   "Wrappy"
+  ],
+  "arena": "lava",
+  "title": "Lightning Bolt vs Golden Sickle! Volt or Wrappy? 🌋 | Cup 1",
+  "winner": "Volt",
+  "seed": 1001100,
+  "video_id": "qz_0FnYTzj0",
+  "posted_at": "2026-12-26T08:16:55+00:00"
+ }
+]
