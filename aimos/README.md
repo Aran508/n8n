@@ -63,16 +63,16 @@ publishing steps.
 
 ### The 30-day plan
 
-Sixty videos, two a day: twelve arenas, each with four semi-finals and a final. A scheduled cloud session runs these steps:
+Sixty 3D videos: three knockout cups with all 16 fighters, and a friendly country battle in every group of four videos. A scheduled cloud session runs these steps:
 
 1. `./cloud.sh` prepares a fresh machine and checks that it can push.
 2. `uv run aimos next-battle FOLDER` makes the next video, `sheet.png` to check it, and `request.json`.
 3. YouTube opens an upload address through the owner's own connection, using `request.json`.
 4. `uv run aimos send-battle FOLDER ADDRESS` uploads the video and writes `published/log.json`, which is then pushed.
 
-The log decides what comes next. An episode that is in it is never posted again, and posts are at least 4 hours apart.
+The log decides what comes next. A video that is in it is never posted again, and posts are at least 3 hours apart.
 
-### Weapon Duel in 3D (sample stage)
+### Weapon Duel in 3D 
 
 `engine/duel.py` simulates the fight and `stage/` draws it with Three.js (MIT licence). Run `npm install` in `stage/` once; it also needs Playwright with Chromium.
-It has all 16 fighters, each with a weapon, and four arenas (lava, ice, swamp, neon). `node render.cjs duel.json OUT -1` draws the line-up. It is not part of the 30-day plan yet.
+It has all 16 fighters, each with a weapon, and four arenas (lava, ice, swamp, neon). `node render.cjs duel.json OUT -1` draws the line-up.

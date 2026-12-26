@@ -13,7 +13,6 @@ from dataclasses import dataclass, field
 from functools import partial
 from pathlib import Path
 
-import httpx
 import numpy as np
 import pymunk
 
@@ -824,38 +823,3 @@ def tournament(season: int, out: Path) -> list[dict]:
         winners = [*winners, made[-1]["winner_id"]]
         print(f"Episode {episode} is ready.", flush=True)
     return made
-
-
-def prepare_next(out: Path) -> dict | None:
-    """Make the next video of the 30-day plan, with a picture sheet to check and the upload request to send."""
-    plan = seasons.upcoming()
-    if plan is None:
-        return None
-    season, episode, finalists = plan
-    facts = build(season * 100_000 + episode * 1000, episode, out, episode, finalists, season)
-    video = out / "final.mp4"
-    producer.run([producer.ffmpeg(), "-v", "error", "-y", "-i", str(video), "-vf", "fps=1/2.6,scale=270:-1,tile=6x2", "-frames:v", "1", "-update", "1", str(out / "sheet.png")])
-    request = {
-        "method": "POST", "url": "https://www.googleapis.com/upload/youtube/v3/videos",
-        "querystring": {"uploadType": "resumable", "part": "snippet,status"},
-        "headers": {"Content-Type": "application/json; charset=UTF-8", "X-Upload-Content-Type": "video/mp4", "X-Upload-Content-Length": str(video.stat().st_size)},
-        "body": json.dumps({"snippet": {"title": facts["title"], "description": facts["description"], "tags": ["who survives", "simulation", "marble race", "animation", "tournament"],
-                                        "categoryId": "24", "defaultLanguage": "en", "defaultAudioLanguage": "en"}, "status": {"privacyStatus": "public"}}, ensure_ascii=False),
-    }
-    (out / "request.json").write_text(json.dumps(request, indent=1, ensure_ascii=False), encoding="utf-8")
-    return facts
-
-
-def send(out: Path, url: str) -> dict:
-    """Send the video to an upload address that YouTube opened, then write it in the posting log."""
-    if not url.startswith("https://www.googleapis.com/upload/youtube/v3/videos?"):
-        raise ValueError("That is not a YouTube upload address.")
-    facts = json.loads((out / "details.json").read_text(encoding="utf-8"))
-    plan = seasons.upcoming()
-    if plan is None or plan[:2] != (facts["season"], facts["episode"]) or seasons.too_soon():
-        raise ValueError("This episode is not due: it was already posted, or the last post was too recent.")
-    reply = httpx.put(url, content=(out / "final.mp4").read_bytes(), headers={"Content-Type": "video/mp4"}, timeout=300)
-    reply.raise_for_status()
-    video = reply.json()
-    seasons.record(facts, video["id"])
-    return {"link": f"https://www.youtube.com/shorts/{video['id']}", "title": video["snippet"]["title"], **video["status"]}

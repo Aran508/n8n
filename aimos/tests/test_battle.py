@@ -5,7 +5,7 @@ import shutil
 
 import pytest
 
-from engine import battle, seasons
+from engine import battle
 
 
 @pytest.fixture(scope="module")
@@ -68,33 +68,3 @@ def test_tournament_episodes_never_spoil_and_always_tease(fight):
         assert said[-1][1].startswith(winner) and winner not in title and len(title) <= 100
         assert ("Next: " in said[-1][1]) == (episode < 5)
     assert len(battle.CAST) == len({n for n, _ in battle.CAST}) == 16
-
-
-def test_thirty_day_plan_never_repeats_or_posts_twice(tmp_path, monkeypatch):
-    monkeypatch.setattr(seasons, "LOG", tmp_path / "log.json")
-    monkeypatch.setattr(seasons, "HOURS_APART", 0)
-    seen, titles = set(), set()
-    for _ in range(seasons.VIDEOS):
-        season, episode, finalists = seasons.upcoming()
-        assert len(finalists) == episode - 1 and (season, episode) not in seen
-        seen.add((season, episode))
-        team = finalists if episode == 5 else seasons.team(season, episode)
-        f = battle.Fight(1, [], winner=0, team=team, episode=episode, season=season, finalists=finalists)
-        facts = battle.details(f, episode)
-        assert len(facts["title"]) <= 100
-        titles.add(facts["title"])
-        seasons.record(facts, "x")
-        with pytest.raises(ValueError):
-            seasons.record(facts, "x")
-    assert seasons.upcoming() is None and len(titles) == seasons.VIDEOS
-
-
-def test_send_refuses_wrong_address_and_early_posts(tmp_path, monkeypatch):
-    monkeypatch.setattr(seasons, "LOG", tmp_path / "log.json")
-    facts = {"season": 2, "episode": 1, "title": "t", "winner": "w", "winner_id": 1, "seed": 1}
-    with pytest.raises(ValueError):
-        battle.send(tmp_path, "https://example.com/upload")
-    seasons.record(facts, "x")
-    (tmp_path / "details.json").write_text(json.dumps({**facts, "episode": 2}))
-    with pytest.raises(ValueError, match="not due"):
-        battle.send(tmp_path, "https://www.googleapis.com/upload/youtube/v3/videos?upload_id=1")

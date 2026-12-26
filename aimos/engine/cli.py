@@ -19,12 +19,12 @@ from . import (
     analyst,
     battle,
     dashboard,
+    league,
     pipeline,
     producer,
     products,
     publisher,
     scout,
-    seasons,
     telegram,
     voice,
     writer,
@@ -228,17 +228,17 @@ def tournament(a):
 @command(arg("out", type=Path))
 def next_battle(a):
     """30-day plan: make the next video, a picture sheet and the upload request"""
-    if seasons.too_soon():
-        print("TOO SOON: the last video was posted less than 4 hours ago.")
+    if league.too_soon():
+        print("TOO SOON: the last video was posted less than 3 hours ago.")
         return
-    facts = battle.prepare_next(a.out)
+    facts = league.prepare(a.out)
     print(json.dumps(facts, indent=1, ensure_ascii=False) if facts else "FINISHED: all 60 videos are posted.")
 
 
 @command(arg("out", type=Path), arg("url"))
 def send_battle(a):
     """30-day plan: send the prepared video to the address YouTube opened, and log it"""
-    print(json.dumps(battle.send(a.out, a.url), indent=1, ensure_ascii=False))
+    print(json.dumps(league.send(a.out, a.url), indent=1, ensure_ascii=False))
 
 
 @command(ID)

@@ -1,6 +1,7 @@
 // The 3D stage for Weapon Duel. Every frame depends only on its number, so parts of a video can be drawn in parallel.
 import * as THREE from 'three';
 import { ARENAS, MORE, arm, dress } from './cast.js';
+import { COUNTRIES, flag } from './flags.js';
 
 const W = 1080, H = 1920, DARK = 0x120c1c;
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
@@ -50,6 +51,9 @@ const LOOKS = {
   Drip: { skin: 0xf4e4f4, hair: 0x35a0ff, tip: 0xbfeeff, cloth: 0x23489e, trim: 0xe8f6ff, boots: 0x14264f, iris: '#7a4dff', glow: 0x4cc9ff },
 };
 
+const flagPicture = (name) => { const c = document.createElement('canvas'); c.width = 384; c.height = 256; const g = c.getContext('2d'); g.beginPath(); g.rect(0, 0, 384, 256); g.clip(); flag(g, name, 384, 256); return c; };
+for (const [name, [cloth, trim, glow]] of Object.entries(COUNTRIES)) LOOKS[name] = { skin: 0xf6f2ff, hair: cloth, tip: trim, cloth, trim, boots: 0x2a2438, iris: '#4a3aa8', glow };
+
 function face(ctx, look, mood, blink) {
   ctx.clearRect(0, 0, 512, 512);
   const line = (w, c, pts) => { ctx.strokeStyle = c; ctx.lineWidth = w; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(pts[0], pts[1]); ctx.quadraticCurveTo(pts[2], pts[3], pts[4], pts[5]); ctx.stroke(); };
@@ -96,7 +100,15 @@ class Fighter {
     patch.scale.set(1.04, 0.96, 1); patch.renderOrder = 2; head.add(patch);
     this.locks = [];
     const hair = (pts, w, c = L.hair) => { const m = part(head, lock(pts, w), c, [0, 0, 0], { line: 0.03 }); this.locks.push(m); return m; };
-    if (MORE[name]) dress(name, { part, lock, toon, ball, pill, head, body, hair, L });
+    if (COUNTRIES[name]) { // a mascot with a helmet in the national colours and a flag on its back
+      part(head, new THREE.SphereGeometry(0.8, 30, 20, 0, 7, 0, 1.2), L.hair, [0, 0.02, -0.04], { rot: [-0.25, 0, 0] });
+      part(head, new THREE.TorusGeometry(0.77, 0.065, 10, 36), L.tip, [0, 0.3, -0.02], { rot: [1.32, 0, 0] });
+      part(head, ball(0.13), L.tip, [0, 0.86, -0.1]);
+      this.pole = part(body, new THREE.CylinderGeometry(0.035, 0.035, 2.3, 8), 0xffffff, [0.3, 2.35, -0.55]);
+      const g = new THREE.PlaneGeometry(1.5, 1, 14, 1); g.translate(0.75, 0, 0);
+      const map = new THREE.CanvasTexture(flagPicture(name)); map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = 4;
+      this.flag = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ map, side: THREE.DoubleSide, toneMapped: false })); this.flag.position.set(0.32, 3, -0.55); this.flag.userData.rest = g.attributes.position.array.slice(); body.add(this.flag);
+    } else if (MORE[name]) dress(name, { part, lock, toon, ball, pill, head, body, hair, L });
     else part(head, new THREE.SphereGeometry(0.79, 30, 20, 0, 7, 0, 1.12), L.hair, [0, 0.02, -0.06], { rot: [-0.32, 0, 0] });
     if (name === 'Blaze') {
       for (let i = 0; i < 11; i++) { const a = (i / 11) * 6.283, r = 0.5; hair([[Math.cos(a) * r, 0.38, Math.sin(a) * r - 0.1], [Math.cos(a) * 0.8, 0.78, Math.sin(a) * 0.8 - 0.16], [Math.cos(a + 0.25) * 0.86, 1.32 + 0.22 * rand(i), Math.sin(a + 0.25) * 0.75 - 0.34]], 0.27, i % 3 ? L.hair : L.tip); }
@@ -117,12 +129,12 @@ class Fighter {
   makeWeapon(name) {
     const L = this.look, g = (this.weapon = new THREE.Group()), blade = (this.blade = new THREE.Group());
     part(g, new THREE.CylinderGeometry(0.055, 0.065, 0.5, 12), L.boots, [0.62, 0, 0], { rot: [0, 0, Math.PI / 2] });
-    if (name === 'Blaze') {
+    if (name === 'Blaze' || COUNTRIES[name]) {
       part(g, new THREE.BoxGeometry(0.12, 0.14, 0.62), L.trim, [0.88, 0, 0]);
       const s = new THREE.Shape([[0, -0.2], [0.72, -0.25], [0.86, -0.15], [1, 0.02], [0.72, 0.23], [0, 0.2]].map((p) => new THREE.Vector2(...p)));
       const e = new THREE.ExtrudeGeometry(s, { depth: 0.07, bevelEnabled: true, bevelSize: 0.03, bevelThickness: 0.03, bevelSegments: 2 }); e.rotateX(-Math.PI / 2);
-      part(blade, e, 0xffe3c0, [0, 0, 0], { mat: toon(0xff8a2a) });
-      const c = new THREE.Mesh(new THREE.PlaneGeometry(0.8, 0.13), solid(0xffe9a0, 0.95)); c.rotation.x = -Math.PI / 2; c.position.set(0.42, 0.13, 0); blade.add(c);
+      part(blade, e, 0xffe3c0, [0, 0, 0], { mat: toon(COUNTRIES[name] ? L.glow : 0xff8a2a) });
+      const c = new THREE.Mesh(new THREE.PlaneGeometry(0.8, 0.13), solid(COUNTRIES[name] ? 0xffffff : 0xffe9a0, COUNTRIES[name] ? 0.7 : 0.95)); c.rotation.x = -Math.PI / 2; c.position.set(0.42, 0.13, 0); blade.add(c);
     } else if (MORE[name]) arm(name, { part, lock, ball, blade, L });
     else {
       const shaft = part(blade, new THREE.CylinderGeometry(0.045, 0.045, 0.7, 10), 0xe8f6ff, [0.32, 0.03, 0], { rot: [0, 0, Math.PI / 2] }); shaft.castShadow = true;
@@ -198,6 +210,7 @@ export class Stage {
     f.weapon.rotation.set(0, ang, 0); f.weapon.position.y = 0.82; f.blade.scale.set(len, 1.3 + len * 0.15, 1.45 + (len - 0.8) * 0.6);
     f.swoosh(ang, spin, 0.9, 0.94 + len);
     f.aura.scale.setScalar(1 + 0.08 * Math.sin(vt * 9)); f.aura.material.opacity = 0.55;
+    if (f.flag) { const p = f.flag.geometry.attributes.position, o = f.flag.userData.rest; for (let k = 0; k < p.count; k++) { const u = o[k * 3]; p.setZ(k, Math.sin(u * 4.5 - vt * 11) * 0.11 * u); p.setY(k, o[k * 3 + 1] + Math.sin(u * 3 - vt * 8) * 0.05 * u); } p.needsUpdate = true; f.flag.rotation.y = -f.body.rotation.y; f.flag.visible = f.pole.visible = !lost; } // a flag never goes into the lava
     let mood = sinceTook < 0.6 ? 'hurt' : sinceGave < 0.8 ? 'joy' : 'angry';
     if (t < d.start) { mood = 'angry'; f.trail.visible = false; }
     if (won) { mood = 'joy'; f.trail.visible = false; const j = Math.abs(Math.sin(age * 5.5)); y = j * 0.75; sq = 0.86 + 0.24 * j; f.arms.forEach((a, k) => a.rotation.set(-2.9, 0, (k ? 1 : -1) * 0.45)); f.weapon.position.y = 0.82 + y; f.weapon.rotation.set(0, ang + age * 7, 0.25); }
@@ -226,27 +239,28 @@ export class Stage {
   hud(n, t, vt, st) {
     const c = this.ctx, d = this.duel; c.drawImage(this.renderer.domElement, 0, 0);
     const v = c.createRadialGradient(W / 2, H / 2, 620, W / 2, H / 2, 1250); v.addColorStop(0, 'rgba(10,2,20,0)'); v.addColorStop(1, 'rgba(10,2,20,.62)'); c.fillStyle = v; c.fillRect(0, 0, W, H);
-    const write = (s, x, y, size, color, edge = size * 0.24, align = 'center') => { c.font = `900 ${size}px Inter, sans-serif`; c.textAlign = align; const w = c.measureText(s).width; if (w > 980) c.font = `900 ${size * 980 / w}px Inter, sans-serif`; c.lineJoin = 'round'; c.lineWidth = edge; c.strokeStyle = '#120c1c'; c.strokeText(s, x, y); c.fillStyle = color; c.fillText(s, x, y); };
+    const write = (s, x, y, size, color, edge = size * 0.24, align = 'center', room = 980) => { c.font = `900 ${size}px Inter, sans-serif`; c.textAlign = align; const w = c.measureText(s).width; if (w > room) c.font = `900 ${size * room / w}px Inter, sans-serif`; c.lineJoin = 'round'; c.lineWidth = edge; c.strokeStyle = '#120c1c'; c.strokeText(s, x, y); c.fillStyle = color; c.fillText(s, x, y); };
     d.names.forEach((name, i) => {
       const hp = clamp(st[i][6] / 100), late = clamp(st[i][8] / 100), x = i ? 548 : 72, col = css(LOOKS[name].glow), hit = d.events.filter((e) => e.kind === 'hit' && e.who !== i && e.t <= t).at(-1), k = hit ? Math.max(0, 1 - (t - hit.t) / 0.35) : 0, sx = Math.sin(vt * 90) * 13 * k;
       c.save(); c.translate(sx, 0); c.fillStyle = '#120c1c'; c.beginPath(); c.roundRect(x - 8, 202, 476, 66, 26); c.fill(); c.fillStyle = '#3a2c50'; c.beginPath(); c.roundRect(x, 210, 460, 50, 20); c.fill(); c.save(); c.clip();
       const bar = (f, color) => { c.fillStyle = color; c.fillRect(i ? x : x + 460 * (1 - f), 210, 460 * f, 50); }; bar(late, '#fff'); bar(hp, hp < 0.3 ? (Math.sin(vt * 16) > 0 ? '#ff3b4e' : '#ff8a96') : col); c.fillStyle = 'rgba(255,255,255,.3)'; c.fillRect(x, 214, 460, 13); c.restore();
-      write(name.toUpperCase(), i ? 1020 : 60, 184, 62, col, 15, i ? 'right' : 'left'); write(String(Math.max(0, Math.ceil(st[i][6]))), i ? 640 : 440, 184, 54, '#fff', 13); c.restore();
+      write(name.toUpperCase(), i ? 1020 : 60, 184, 62, col, 15, i ? 'right' : 'left', 285); write(String(Math.max(0, Math.ceil(st[i][6]))), i ? 640 : 440, 184, 54, '#fff', 13); c.restore();
     });
     write('VS', 540, 190, 62, '#ffd23c', 17);
+    d.names.forEach((name, i) => { if (!COUNTRIES[name]) return; const x = i ? 864 : 60; c.fillStyle = '#120c1c'; c.fillRect(x - 6, 282, 168, 116); c.drawImage((this.flags ||= {})[name] ||= flagPicture(name), x, 288, 156, 104); });
     for (const e of d.events) { const age = t - e.t; if (e.kind !== 'hit' || age < 0 || age > 0.8) continue; const p = new THREE.Vector3(e.x, 2.7, e.z).project(this.camera), k = Math.min(1, age / 0.1); c.globalAlpha = clamp((0.8 - age) / 0.25); write('-' + e.dmg, (p.x * 0.5 + 0.5) * W, (0.5 - p.y * 0.5) * H - ease(age) * 130, (e.dmg > 17 ? 150 : 108) * (1.5 - 0.5 * k), e.dmg > 17 ? '#ffe14d' : '#fff'); c.globalAlpha = 1; }
     const said = d.captions.filter((q) => q[0] <= vt).at(-1);
-    if (said && vt - said[0] < said[2]) { const a = vt - said[0], k = 1 + 0.45 * Math.exp(-a * 15) * Math.cos(a * 30); c.save(); c.translate(540, 420); c.scale(k, k); c.rotate(-0.025); const who = d.names.find((q) => said[1].toUpperCase().includes(q.toUpperCase())); write(said[1].toUpperCase(), 0, 0, 96, who && !said[1].includes(' or ') ? css(LOOKS[who].glow) : '#fff', 26); c.restore(); }
+    if (said && vt - said[0] < said[2]) { const a = vt - said[0], k = 1 + 0.45 * Math.exp(-a * 15) * Math.cos(a * 30); c.save(); c.translate(540, COUNTRIES[d.names[0]] ? 470 : 420); c.scale(k, k); c.rotate(-0.025); const who = said[1].startsWith('Next') ? null : d.names.find((q) => said[1].toUpperCase().includes(q.toUpperCase())); write(said[1].toUpperCase(), 0, 0, 96, who && !said[1].includes(' or ') ? css(LOOKS[who].glow) : '#fff', 26); c.restore(); }
     const fl = d.events.filter((e) => e.kind === 'hit' && t >= e.t && t - e.t < 0.1).at(-1); if (fl) { c.fillStyle = `rgba(255,255,255,${0.32 * (1 - (t - fl.t) / 0.1)})`; c.fillRect(0, 0, W, H); }
     const left = d.start - t; if (left < 1.2 && left > -0.35) { const q = left > 0 ? String(Math.ceil(left / 0.4)) : 'FIGHT!', b = left > 0 ? 1 - (left / 0.4) % 1 : -left; write(q, 540, 1040, (left > 0 ? 330 : 250) * (1.35 - 0.35 * ease(b * 3)), left > 0 ? '#fff' : '#ffd23c', 52); }
   }
-  lineup() { // every fighter on one picture, to check the designs
+  lineup(n) { // every fighter on one picture, to check the designs
     this.fighters.forEach((f) => { f.root.visible = false; });
-    Object.keys(LOOKS).forEach((name, i) => { const f = new Fighter(name); f.root.position.set((i % 4 - 1.5) * 2.7, 6.5 - Math.floor(i / 4) * 3.75, 12); f.body.rotation.y = i % 2 ? 0.25 : -0.25; f.setMood(['angry', 'joy'][i % 2], false); f.weapon.rotation.set(0.9, 0.35, 0); f.weapon.position.set(0.05, 0.75, 0.5); f.blade.scale.set(1, 1.4, 1.5); f.aura.visible = f.trail.visible = false; this.scene.add(f.root); });
+    Object.keys(LOOKS).slice(n === -2 ? 16 : 0, n === -2 ? 34 : 16).forEach((name, i) => { const f = new Fighter(name); f.root.position.set((i % 4 - 1.5) * 2.7, 6.5 - Math.floor(i / 4) * 3.75, 12); f.body.rotation.y = i % 2 ? 0.25 : -0.25; f.setMood(['angry', 'joy'][i % 2], false); f.weapon.rotation.set(0.9, 0.35, 0); f.weapon.position.set(0.05, 0.75, 0.5); f.blade.scale.set(1, 1.4, 1.5); f.aura.visible = f.trail.visible = false; this.scene.add(f.root); });
     this.scene.fog = null; this.scene.children.filter((m) => m.isMesh || (m.isGroup && this.braziers.includes(m))).forEach((m) => { m.visible = false; }); this.embers.visible = false; this.camera.position.set(0.35, 2.4, 37.5); this.camera.lookAt(0.35, 2.2, 12); this.renderer.render(this.scene, this.camera); this.ctx.drawImage(this.renderer.domElement, 0, 0); return this.out;
   }
   draw(n) {
-    if (n < 0) return this.lineup();
+    if (n < 0) return this.lineup(n);
     const d = this.duel, { t, st, cam } = d.frames[n], vt = n / d.fps;
     let shake = 0; for (const e of d.events) { const a = t - e.t; if (a >= 0 && a < 0.5 && e.kind !== 'wall') shake += (e.kind === 'hit' ? 0.03 * e.dmg / 12 : 0.012) * Math.exp(-a * 9) * 10; }
     const [cx, cz, dist, orbit, pitch] = cam;

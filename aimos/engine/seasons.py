@@ -1,15 +1,10 @@
-"""Twelve arenas for the 30-day plan. Each one changes the look, the physics and the mix of traps."""
+"""Twelve arenas for the 2D battles. Each one changes the look, the physics and the mix of traps."""
 
-import json
 from dataclasses import dataclass
-from datetime import UTC, datetime
 
 import numpy as np
 
-from .config import ROOT
-
-LOG = ROOT / "published" / "log.json"
-VIDEOS, FIRST_SEASON, HOURS_APART = 60, 2, 4
+FIRST_SEASON = 2
 ALL = ["pegs", "spinners", "funnel", "bumpers", "hammers", "crusher", "laser", "mines", "hammers", "crusher", "laser", "mines"]
 
 
@@ -51,30 +46,3 @@ def team(season: int, episode: int) -> list[int]:
     """Four fighters for a semi-final. New groups every season, so rivals change."""
     order = np.arange(16) if season < FIRST_SEASON else np.random.default_rng(season).permutation(16)
     return [int(i) for i in order[(episode - 1) * 4 : episode * 4]]
-
-
-def posted() -> list[dict]:
-    return json.loads(LOG.read_text(encoding="utf-8")) if LOG.exists() else []
-
-
-def upcoming() -> tuple[int, int, list[int]] | None:
-    """The next season, episode and finalists so far, or None when the plan is finished."""
-    done = posted()
-    if len(done) >= VIDEOS:
-        return None
-    season, episode = FIRST_SEASON + len(done) // 5, len(done) % 5 + 1
-    return season, episode, [d["winner_id"] for d in done if d["season"] == season]
-
-
-def too_soon() -> bool:
-    done = posted()
-    return bool(done) and (datetime.now(UTC) - datetime.fromisoformat(done[-1]["posted_at"])).total_seconds() < HOURS_APART * 3600
-
-
-def record(facts: dict, video_id: str) -> None:
-    done = posted()
-    if any((d["season"], d["episode"]) == (facts["season"], facts["episode"]) for d in done):
-        raise ValueError("This episode is already in the posting log.")
-    keep = {k: facts[k] for k in ("season", "episode", "title", "winner", "winner_id", "seed")}
-    done.append({**keep, "video_id": video_id, "posted_at": datetime.now(UTC).isoformat(timespec="seconds")})
-    LOG.write_text(json.dumps(done, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")

@@ -16,7 +16,7 @@ from .config import ROOT
 
 RATE = voice.RATE
 
-RADIUS, BODY, HZ, FPS, START, AFTER = 4.0, 0.72, 240, 60, 1.7, 3.6
+RADIUS, BODY, HZ, FPS, START, AFTER = 4.0, 0.72, 240, 60, 1.7, 5.0
 
 
 def _gap(p, q, a, b):
@@ -123,7 +123,7 @@ def pick(start: int, count: int = 120) -> dict:
     return simulate(best[1])
 
 
-def direct(d: dict, names: list[str], arena: str = "lava") -> dict:
+def direct(d: dict, names: list[str], arena: str = "lava", opening: str = "", teaser=None) -> dict:
     """Turn a simulated duel into video frames: slow motion, camera and captions."""
     frames, i, last = [], 0.0, len(d["rows"]) - 1
     hits = [e for e in d["events"] if e["kind"] == "hit"]
@@ -164,7 +164,7 @@ def direct(d: dict, names: list[str], arena: str = "lava") -> dict:
     def at(t: float) -> float:
         return float(np.searchsorted(shown, t)) / FPS
 
-    captions = [[0.0, f"{names[0]} or {names[1]}?", 1.4]]
+    captions = [[0.0, opening or f"{names[0]} or {names[1]}?", 1.6]]
     busy, leader = at(START) + 0.8, None
     for n, e in enumerate(hits[:-1]):
         t = at(e["t"])
@@ -185,14 +185,16 @@ def direct(d: dict, names: list[str], arena: str = "lava") -> dict:
             captions.append([round(t + 0.05, 3), text, 1.3])
             busy = t + 1.9
     end = at(d["ko"])
-    captions += [[round(end + 0.05, 3), "K.O.!", 1.3], [round(at(d["ko"] + 1.5) + 0.1, 3), f"{names[1 - d['loser']]} wins!", 3]]
+    captions += [[round(end + 0.05, 3), "K.O.!", 1.3], [round(at(d["ko"] + 1.5) + 0.1, 3), f"{names[1 - d['loser']]} wins!", 1.6]]
+    if teaser:
+        captions.append([round(at(d["ko"] + 3.3), 3), teaser(names[1 - d["loser"]]), 3])
     return {**{k: d[k] for k in ("seed", "events", "loser", "ko", "launch", "koAt")}, "names": names, "arena": arena, "fps": FPS, "radius": RADIUS, "start": START, "frames": frames,
             "captions": captions, "video_times": [{"t": at(e["t"]), "kind": e["kind"], "who": e["who"], "dmg": e.get("dmg", 0)} for e in d["events"]], "end": end}
 
 
-def write(seed: int, names: list[str], out: Path, arena: str = "lava") -> dict:
+def write(seed: int, names: list[str], out: Path, arena: str = "lava", opening: str = "", teaser=None) -> dict:
     out.mkdir(parents=True, exist_ok=True)
-    scene = direct(pick(seed), names, arena)
+    scene = direct(pick(seed), names, arena, opening, teaser)
     (out / "duel.json").write_text(json.dumps(scene, default=float), encoding="utf-8")
     return scene
 
@@ -258,9 +260,9 @@ def soundtrack(scene: dict, seconds: float) -> np.ndarray:
     return np.tanh(speech + (music * 0.75 + effects) * duck)
 
 
-def build(seed: int, names: list[str], out: Path, arena: str = "lava") -> dict:
+def build(seed: int, names: list[str], out: Path, arena: str = "lava", opening: str = "", teaser=None) -> dict:
     """Make one finished duel video."""
-    scene = write(seed, names, out, arena)
+    scene = write(seed, names, out, arena, opening, teaser)
     seconds = len(scene["frames"]) / FPS
     producer.run([producer.tool("node", "Install Node.js."), str(ROOT / "stage" / "render.cjs"), str(out / "duel.json"), str(out)], timeout=1500)
     audio = soundtrack(scene, seconds)
