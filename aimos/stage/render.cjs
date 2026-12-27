@@ -1,8 +1,8 @@
-// node render.cjs duel.json out-folder [frame ...]   Without frame numbers it draws the whole video, silent.
+// node render.cjs duel.json|story.json out-folder [frame ...]   Without frame numbers it draws the whole video, silent.
 const fs = require('fs'), http = require('http'), path = require('path'), { spawn } = require('child_process'), { chromium } = require('playwright');
 const [, , file, out, ...stills] = process.argv, WORKERS = Number(process.env.AIMOS_STAGE_WORKERS || 4);
 const html = `<!doctype html><script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js"}}</script><script type="module">
-import { Stage } from '/stage.js'; await document.fonts.load('900 40px Inter'); const s = new Stage(await (await fetch('/duel.json')).json());
+const data = await (await fetch('/duel.json')).json(), { Stage } = await import(data.shots ? '/story.js' : '/stage.js'); await document.fonts.load('900 40px Inter'); const s = new Stage(data);
 window.shot = async (n) => { const b = await new Promise((r) => s.draw(n).toBlob(r, 'image/jpeg', 0.93)); await fetch('/frame/' + n, { method: 'POST', body: b }); }; window.ready = true;</script>`;
 (async () => {
   fs.mkdirSync(out, { recursive: true });
@@ -15,7 +15,7 @@ window.shot = async (n) => { const b = await new Promise((r) => s.draw(n).toBlob
     r.setHeader('content-type', f.endsWith('json') ? 'application/json' : 'text/javascript'); fs.createReadStream(f).pipe(r);
   }).listen(0, '127.0.0.1');
   await new Promise((r) => server.once('listening', r));
-  const duel = JSON.parse(fs.readFileSync(file)), total = duel.frames.length, start = Date.now();
+  const duel = JSON.parse(fs.readFileSync(file)), total = duel.shots ? duel.total : duel.frames.length, start = Date.now();
   const work = async (list, k) => {
     const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }), page = await browser.newPage();
     page.on('pageerror', (e) => { console.error(String(e)); process.exit(1); }); page.on('console', (m) => m.type() === 'error' && console.error(m.text()));

@@ -1,0 +1,2032 @@
+{
+ "title": "The Boy Who Wasn't Allowed To Sleep 😨 | In This Town",
+ "description": "In this town, sleeping is illegal. Then Noah closed his eyes for three seconds... Would you stay awake?\n\nAn original 3D animated story with our own characters. Made with AI tools; not affiliated with any game.\n\n#shorts #scarystory #animation #mystery #inthistown",
+ "tags": [
+  "in this town",
+  "scary story",
+  "3d animation",
+  "blocky animation",
+  "mystery story",
+  "animated story"
+ ],
+ "cast": {
+  "noah": {
+   "skin": 15908240,
+   "hair": 3809334,
+   "top": 8011728,
+   "hood": 5909158,
+   "legs": 2899054,
+   "shoes": 15921396,
+   "style": "messy",
+   "size": 1
+  },
+  "mayor": {
+   "skin": 15258308,
+   "hair": 2760744,
+   "top": 1709602,
+   "legs": 1315098,
+   "shoes": 789008,
+   "style": "tophat",
+   "suit": true,
+   "moustache": true,
+   "size": 1.12
+  },
+  "mia": {
+   "skin": 14129766,
+   "hair": 9252636,
+   "top": 4173450,
+   "stripe": 16050368,
+   "legs": 3816026,
+   "style": "long",
+   "size": 1
+  }
+ },
+ "shots": [
+  {
+   "set": "town",
+   "say": "In this town, sleeping was ILLEGAL.",
+   "text": "NEVER\nFALL ASLEEP",
+   "moonSize": 1.5,
+   "moon": [
+    4,
+    34,
+    -110
+   ],
+   "cam": {
+    "at": [
+     -2.6,
+     2.2,
+     15
+    ],
+    "look": [
+     -4.0,
+     6.6,
+     0
+    ],
+    "to": [
+     -5.0,
+     4.0,
+     9.6
+    ],
+    "lookTo": [
+     -5.2,
+     5.6,
+     2.6
+    ],
+    "ease": "io",
+    "fov": 56,
+    "rollTo": -3
+   },
+   "actors": [
+    {
+     "who": "noah",
+     "at": [
+      -6.2,
+      2.8,
+      3.65
+     ],
+     "act": "tremble",
+     "mood": "scared"
+    },
+    {
+     "kind": "shade",
+     "at": [
+      -2.0,
+      -1.5,
+      -3
+     ],
+     "to": [
+      -2.4,
+      0,
+      -1.5
+     ],
+     "ease": "out",
+     "size": 1.75,
+     "act": "loom",
+     "eyes": "#ff2a1c"
+    }
+   ],
+   "fx": [
+    {
+     "kind": "dust",
+     "at": [
+      -6,
+      1,
+      6
+     ],
+     "color": "#ff7050"
+    }
+   ],
+   "sounds": [
+    [
+     0,
+     "boom"
+    ],
+    [
+     0.05,
+     "heart",
+     0.8
+    ],
+    [
+     0.45,
+     "growl",
+     0.7
+    ]
+   ]
+  },
+  {
+   "set": "room",
+   "say": "Because every night, something came looking",
+   "light": "room",
+   "moonSize": 1.2,
+   "cam": {
+    "at": [
+     0.5,
+     1.75,
+     4.6
+    ],
+    "look": [
+     0.1,
+     2.5,
+     -3
+    ],
+    "to": [
+     0.2,
+     1.9,
+     3.5
+    ],
+    "lookTo": [
+     0.1,
+     2.6,
+     -3
+    ],
+    "ease": "io",
+    "fov": 50
+   },
+   "actors": [
+    {
+     "who": "noah",
+     "at": [
+      -0.1,
+      0.7
+     ],
+     "act": "tremble",
+     "mood": "scared"
+    },
+    {
+     "kind": "shade",
+     "at": [
+      0.2,
+      -5,
+      -7
+     ],
+     "to": [
+      0.2,
+      -1.7,
+      -6.3
+     ],
+     "ease": "io",
+     "act": "loom",
+     "eyes": "#ff2a1c"
+    }
+   ],
+   "sounds": [
+    [
+     0.35,
+     "breath"
+    ],
+    [
+     0,
+     "heart",
+     0.6
+    ]
+   ]
+  },
+  {
+   "set": "room",
+   "say": "for people who closed their eyes.",
+   "light": "room",
+   "cam": {
+    "at": [
+     0.2,
+     2.9,
+     -1.2
+    ],
+    "look": [
+     0.2,
+     3.2,
+     -8
+    ],
+    "to": [
+     0.25,
+     3.15,
+     -4.75
+    ],
+    "lookTo": [
+     0.2,
+     3.25,
+     -8
+    ],
+    "ease": "in",
+    "fov": 48,
+    "rollTo": 5
+   },
+   "actors": [
+    {
+     "kind": "shade",
+     "at": [
+      0.2,
+      -1.7,
+      -8
+     ],
+     "act": "loom",
+     "eyes": "#ff2a1c"
+    }
+   ],
+   "sounds": [
+    [
+     0.3,
+     "growl"
+    ],
+    [
+     0.7,
+     "hit",
+     0.8
+    ]
+   ]
+  },
+  {
+   "set": "town",
+   "say": "Every citizen drank a special energy potion",
+   "cam": {
+    "at": [
+     2.2,
+     2.4,
+     -24.2
+    ],
+    "look": [
+     0.4,
+     1.8,
+     -29.5
+    ],
+    "to": [
+     -1,
+     2.1,
+     -24.9
+    ],
+    "lookTo": [
+     -0.3,
+     1.8,
+     -29.5
+    ],
+    "fov": 48
+   },
+   "crowd": {
+    "n": 14,
+    "across": 4,
+    "at": [
+     0,
+     -28.4
+    ],
+    "gap": 1.5,
+    "act": "drink",
+    "mood": [
+     "tired",
+     "tired",
+     "closed",
+     "calm"
+    ],
+    "seed": 3
+   },
+   "sounds": [
+    [
+     0.1,
+     "glass",
+     0.5
+    ],
+    [
+     0.55,
+     "gulp",
+     0.7
+    ]
+   ]
+  },
+  {
+   "set": "town",
+   "say": "to stay awake.",
+   "cam": {
+    "at": [
+     1.0,
+     2.2,
+     -24.8
+    ],
+    "look": [
+     0.1,
+     1.85,
+     -28.4
+    ],
+    "to": [
+     0.6,
+     2.15,
+     -25.3
+    ],
+    "lookTo": [
+     0.05,
+     1.95,
+     -28.4
+    ],
+    "fov": 42
+   },
+   "actors": [
+    {
+     "id": "mia",
+     "who": "mia",
+     "at": [
+      0,
+      -28.4
+     ],
+     "act": "hold",
+     "mood": "tired"
+    }
+   ],
+   "crowd": {
+    "n": 8,
+    "across": 4,
+    "at": [
+     0,
+     -31
+    ],
+    "act": "idle",
+    "mood": "tired",
+    "seed": 20
+   },
+   "sounds": [
+    [
+     0,
+     "glass",
+     0.6
+    ]
+   ]
+  },
+  {
+   "set": "town",
+   "say": "The mayor warned them",
+   "cam": {
+    "at": [
+     -1.7,
+     2.3,
+     -37.6
+    ],
+    "look": [
+     0,
+     3.4,
+     -43
+    ],
+    "to": [
+     -0.9,
+     2.1,
+     -38.6
+    ],
+    "lookTo": [
+     0,
+     3.6,
+     -43
+    ],
+    "ease": "out",
+    "fov": 52,
+    "rollTo": 4
+   },
+   "actors": [
+    {
+     "who": "mayor",
+     "at": [
+      0,
+      1.46,
+      -42.6
+     ],
+     "act": "warn",
+     "mood": "evil"
+    }
+   ],
+   "sounds": [
+    [
+     0,
+     "hit",
+     0.7
+    ]
+   ]
+  },
+  {
+   "set": "town",
+   "say": "that anyone who slept",
+   "clock": [
+    11.62,
+    12.0
+   ],
+   "cam": {
+    "at": [
+     1.5,
+     6,
+     -37
+    ],
+    "look": [
+     0,
+     12.8,
+     -47
+    ],
+    "to": [
+     0,
+     12.8,
+     -40
+    ],
+    "lookTo": [
+     0,
+     13.9,
+     -47
+    ],
+    "ease": "in",
+    "fov": 48,
+    "roll": -6,
+    "rollTo": 0
+   },
+   "sounds": [
+    [
+     0,
+     "ticks"
+    ],
+    [
+     0.85,
+     "gong"
+    ]
+   ]
+  },
+  {
+   "set": "town",
+   "say": "would disappear forever.",
+   "cam": {
+    "at": [
+     0.9,
+     2.2,
+     -24.7
+    ],
+    "look": [
+     0,
+     1.8,
+     -28.4
+    ],
+    "to": [
+     0.3,
+     2.1,
+     -25.5
+    ],
+    "lookTo": [
+     0,
+     1.8,
+     -28.4
+    ],
+    "fov": 46
+   },
+   "actors": [
+    {
+     "id": "mia",
+     "who": "mia",
+     "at": [
+      0,
+      -28.4
+     ],
+     "act": "nod",
+     "mood": "closed",
+     "then": [
+      [
+       0.42,
+       {
+        "gone": true
+       }
+      ]
+     ]
+    }
+   ],
+   "crowd": {
+    "n": 8,
+    "across": 4,
+    "at": [
+     0,
+     -31
+    ],
+    "act": "horror",
+    "mood": "shock",
+    "seed": 20
+   },
+   "fx": [
+    {
+     "kind": "vanish",
+     "at": [
+      0,
+      0.2,
+      -28.4
+     ],
+     "from": 0.38,
+     "n": 170,
+     "color": "#a35cff"
+    }
+   ],
+   "sounds": [
+    [
+     0.4,
+     "poof"
+    ],
+    [
+     0.5,
+     "sting",
+     0.6
+    ]
+   ]
+  },
+  {
+   "set": "room",
+   "say": "But one night, Noah couldn't stay awake.",
+   "light": "room",
+   "cam": {
+    "at": [
+     1.7,
+     1.9,
+     3.9
+    ],
+    "look": [
+     0.6,
+     1.8,
+     0.2
+    ],
+    "to": [
+     1.0,
+     1.95,
+     3.1
+    ],
+    "lookTo": [
+     0.6,
+     1.95,
+     0.2
+    ],
+    "fov": 46
+   },
+   "actors": [
+    {
+     "who": "noah",
+     "at": [
+      0.6,
+      0.2
+     ],
+     "face": 15,
+     "act": "nod",
+     "mood": "tired"
+    }
+   ],
+   "sounds": [
+    [
+     0.1,
+     "heart",
+     0.8
+    ]
+   ]
+  },
+  {
+   "set": "room",
+   "say": "He closed his eyes for just three seconds...",
+   "light": "room",
+   "count": [
+    "3",
+    "2",
+    "1"
+   ],
+   "cam": {
+    "at": [
+     0.75,
+     2.05,
+     2.25
+    ],
+    "look": [
+     0.6,
+     1.95,
+     0.2
+    ],
+    "to": [
+     0.62,
+     2.0,
+     1.75
+    ],
+    "lookTo": [
+     0.6,
+     1.98,
+     0.2
+    ],
+    "fov": 42
+   },
+   "actors": [
+    {
+     "who": "noah",
+     "at": [
+      0.6,
+      0.2
+     ],
+     "act": "idle",
+     "mood": "tired",
+     "then": [
+      [
+       0.15,
+       {
+        "mood": "closed"
+       }
+      ]
+     ]
+    }
+   ],
+   "hold": 0.12,
+   "music": "none",
+   "sounds": [
+    [
+     0.02,
+     "ticks",
+     0.5
+    ],
+    [
+     0.3,
+     "heart",
+     0.7
+    ]
+   ]
+  },
+  {
+   "set": "room",
+   "say": "and something knocked on his window.",
+   "light": "room",
+   "quiet": true,
+   "music": "none",
+   "hits": [
+    0.02,
+    0.13,
+    0.24
+   ],
+   "cam": {
+    "at": [
+     0.9,
+     1.9,
+     3.4
+    ],
+    "look": [
+     0.2,
+     2.5,
+     -3.6
+    ],
+    "to": [
+     0.5,
+     2.0,
+     2.5
+    ],
+    "lookTo": [
+     0.2,
+     2.7,
+     -4
+    ],
+    "ease": "out",
+    "fov": 50
+   },
+   "actors": [
+    {
+     "who": "noah",
+     "at": [
+      -0.3,
+      -0.6
+     ],
+     "face": 180,
+     "act": "idle",
+     "mood": "shock",
+     "then": [
+      [
+       0.42,
+       {
+        "act": "fall"
+       }
+      ]
+     ]
+    },
+    {
+     "kind": "shade",
+     "at": [
+      0.2,
+      -1.7,
+      -5.6
+     ],
+     "act": "knock",
+     "eyes": "#ffffff"
+    }
+   ],
+   "sounds": [
+    [
+     0.02,
+     "knock",
+     1.5
+    ],
+    [
+     0.13,
+     "knock",
+     1.5
+    ],
+    [
+     0.24,
+     "knock",
+     1.6
+    ],
+    [
+     0.42,
+     "sting",
+     0.8
+    ],
+    [
+     0.75,
+     "hit",
+     0.7
+    ]
+   ]
+  },
+  {
+   "set": "room",
+   "say": "But the monster didn't attack him.",
+   "light": "room",
+   "cam": {
+    "at": [
+     1.0,
+     1.5,
+     4.9
+    ],
+    "look": [
+     0.2,
+     2.1,
+     -2
+    ],
+    "to": [
+     0.7,
+     1.4,
+     4.2
+    ],
+    "lookTo": [
+     0.2,
+     2.2,
+     -2
+    ],
+    "fov": 52
+   },
+   "actors": [
+    {
+     "who": "noah",
+     "at": [
+      0.05,
+      1.0
+     ],
+     "face": 14,
+     "act": "floor",
+     "mood": "shock"
+    },
+    {
+     "kind": "shade",
+     "at": [
+      0.2,
+      -1.7,
+      -6
+     ],
+     "act": "idle",
+     "eyes": "#ffffff"
+    }
+   ],
+   "sounds": [
+    [
+     0.1,
+     "breath"
+    ]
+   ]
+  },
+  {
+   "set": "town",
+   "say": "It pointed towards the mayor's house.",
+   "cam": {
+    "at": [
+     34.4,
+     2.6,
+     23.4
+    ],
+    "look": [
+     35.2,
+     5.2,
+     10
+    ],
+    "to": [
+     34.8,
+     2.9,
+     22.6
+    ],
+    "lookTo": [
+     35.5,
+     5.8,
+     9
+    ],
+    "fov": 60
+   },
+   "moon": [
+    20,
+    40,
+    -100
+   ],
+   "actors": [
+    {
+     "kind": "shade",
+     "at": [
+      33.6,
+      0.3,
+      13.8
+     ],
+     "face": 8,
+     "size": 0.95,
+     "act": "aim",
+     "eyes": "#ffffff"
+    }
+   ],
+   "fx": [
+    {
+     "kind": "dust",
+     "at": [
+      33,
+      0,
+      10
+     ],
+     "color": "#9a8cff"
+    },
+    {
+     "kind": "glow",
+     "at": [
+      34,
+      4,
+      9
+     ],
+     "color": 9067775,
+     "size": 14,
+     "power": 0.5
+    }
+   ],
+   "sounds": [
+    [
+     0.2,
+     "riser",
+     0.6
+    ]
+   ],
+   "moonSize": 1.3
+  },
+  {
+   "set": "room",
+   "say": "Then it whispered...",
+   "light": "room",
+   "music": "none",
+   "cam": {
+    "at": [
+     0.2,
+     3.0,
+     -4.55
+    ],
+    "look": [
+     0.2,
+     3.2,
+     -8
+    ],
+    "to": [
+     0.2,
+     3.1,
+     -4.8
+    ],
+    "lookTo": [
+     0.2,
+     3.2,
+     -8
+    ],
+    "fov": 46
+   },
+   "actors": [
+    {
+     "kind": "shade",
+     "at": [
+      0.2,
+      -1.7,
+      -8.3
+     ],
+     "act": "whisper",
+     "eyes": "#ffffff"
+    }
+   ],
+   "hold": 0.15,
+   "sounds": [
+    [
+     0.1,
+     "whisper"
+    ]
+   ]
+  },
+  {
+   "set": "town",
+   "say": "HE IS THE REAL MONSTER.",
+   "monster": true,
+   "tentacles": true,
+   "light": "rednight",
+   "moon": [
+    52,
+    40,
+    -100
+   ],
+   "cam": {
+    "at": [
+     37.5,
+     7.4,
+     19
+    ],
+    "look": [
+     40,
+     8.6,
+     3
+    ],
+    "to": [
+     40,
+     9.2,
+     9.0
+    ],
+    "lookTo": [
+     40,
+     9.0,
+     3
+    ],
+    "ease": "in",
+    "fov": 52,
+    "rollTo": -6
+   },
+   "focus": [
+    40,
+    9,
+    3
+   ],
+   "actors": [
+    {
+     "who": "mayor",
+     "at": [
+      40,
+      7.35,
+      3.95
+     ],
+     "size": 1.22,
+     "act": "still",
+     "mood": "grin",
+     "eyes": "#ff2a1c",
+     "shade": 0.15
+    }
+   ],
+   "sounds": [
+    [
+     0,
+     "morph"
+    ],
+    [
+     0.25,
+     "riser"
+    ],
+    [
+     0.8,
+     "boom",
+     0.9
+    ]
+   ],
+   "hold": 0.15,
+   "fx": [
+    {
+     "kind": "glow",
+     "at": [
+      40,
+      9.2,
+      3.2
+     ],
+     "color": 16732192,
+     "size": 9,
+     "power": 0.5
+    }
+   ]
+  },
+  {
+   "set": "town",
+   "say": "Noah suddenly understood.",
+   "music": "chase",
+   "light": "bluenight",
+   "cam": {
+    "at": [
+     0.9,
+     1.7,
+     0.6
+    ],
+    "look": [
+     0,
+     1.75,
+     4.4
+    ],
+    "to": [
+     0.7,
+     1.6,
+     -10.2
+    ],
+    "lookTo": [
+     0,
+     1.75,
+     -6.6
+    ],
+    "ease": "line",
+    "fov": 50
+   },
+   "focus": [
+    0,
+    1,
+    -2
+   ],
+   "actors": [
+    {
+     "who": "noah",
+     "at": [
+      0,
+      4.6
+     ],
+     "to": [
+      0,
+      -6.4
+     ],
+     "act": "run",
+     "mood": "brave",
+     "face": 180
+    }
+   ],
+   "sounds": [
+    [
+     0,
+     "hit"
+    ]
+   ]
+  },
+  {
+   "set": "town",
+   "say": "The mayor had been stealing everyone's dreams",
+   "music": "chase",
+   "cam": {
+    "at": [
+     42.4,
+     3.6,
+     14.6
+    ],
+    "look": [
+     40,
+     4.8,
+     7
+    ],
+    "to": [
+     41,
+     3.4,
+     12.6
+    ],
+    "lookTo": [
+     40,
+     5,
+     7
+    ],
+    "fov": 54,
+    "rollTo": 4
+   },
+   "actors": [
+    {
+     "who": "mayor",
+     "at": [
+      40,
+      2.75,
+      8
+     ],
+     "act": "summon",
+     "mood": "evil",
+     "eyes": "#c04cff"
+    }
+   ],
+   "fx": [
+    {
+     "kind": "dreams",
+     "at": [
+      40,
+      3,
+      22
+     ],
+     "to": [
+      40,
+      6.6,
+      8
+     ],
+     "n": 90,
+     "wide": 16,
+     "deep": 18
+    },
+    {
+     "kind": "glow",
+     "at": [
+      40,
+      6.6,
+      8
+     ],
+     "color": 11563263,
+     "size": 5
+    }
+   ],
+   "sounds": [
+    [
+     0,
+     "morph",
+     0.7
+    ],
+    [
+     0.4,
+     "whisper",
+     0.7
+    ]
+   ]
+  },
+  {
+   "set": "tower",
+   "light": "tower",
+   "say": "to keep an ancient monster asleep.",
+   "music": "chase",
+   "cam": {
+    "at": [
+     2.6,
+     1.6,
+     9.5
+    ],
+    "look": [
+     0,
+     3.7,
+     -5
+    ],
+    "to": [
+     1.4,
+     2,
+     8
+    ],
+    "lookTo": [
+     0,
+     3.7,
+     -5
+    ],
+    "fov": 52
+   },
+   "actors": [
+    {
+     "kind": "beast",
+     "at": [
+      0,
+      -0.3,
+      -5
+     ],
+     "size": 0.86,
+     "act": "asleep"
+    }
+   ],
+   "fx": [
+    {
+     "kind": "dust",
+     "at": [
+      0,
+      0,
+      -1
+     ],
+     "color": "#8f7cff"
+    }
+   ],
+   "sounds": [
+    [
+     0.2,
+     "breath",
+     1.2
+    ]
+   ],
+   "nochain": true
+  },
+  {
+   "set": "tower",
+   "light": "tower",
+   "say": "And now... the monster was waking up.",
+   "music": "chase",
+   "cam": {
+    "at": [
+     0.8,
+     1.8,
+     8
+    ],
+    "look": [
+     0,
+     3.8,
+     -5
+    ],
+    "to": [
+     0,
+     2.4,
+     4.6
+    ],
+    "lookTo": [
+     0,
+     3.9,
+     -4
+    ],
+    "ease": "in",
+    "fov": 56,
+    "shake": 0.9
+   },
+   "actors": [
+    {
+     "kind": "beast",
+     "at": [
+      0,
+      -0.3,
+      -5
+     ],
+     "to": [
+      0,
+      -0.3,
+      -3.6
+     ],
+     "size": 0.86,
+     "act": "wake"
+    }
+   ],
+   "fx": [
+    {
+     "kind": "dust",
+     "at": [
+      0,
+      2,
+      -2
+     ],
+     "color": "#ff6040",
+     "n": 90,
+     "speed": 5
+    }
+   ],
+   "sounds": [
+    [
+     0.28,
+     "boom",
+     0.8
+    ],
+    [
+     0.42,
+     "roar",
+     1.3
+    ]
+   ],
+   "hold": 0.1,
+   "nochain": true
+  },
+  {
+   "set": "town",
+   "hold": 1.15,
+   "music": "chase",
+   "light": "rednight",
+   "cam": {
+    "at": [
+     1.2,
+     1.3,
+     -15.5
+    ],
+    "look": [
+     0,
+     3.4,
+     -24
+    ],
+    "to": [
+     0.8,
+     1.4,
+     -24.5
+    ],
+    "lookTo": [
+     0,
+     4.6,
+     -34
+    ],
+    "ease": "line",
+    "fov": 58,
+    "shake": 0.4
+   },
+   "focus": [
+    0,
+    1,
+    -22
+   ],
+   "actors": [
+    {
+     "who": "noah",
+     "at": [
+      0,
+      -19.6
+     ],
+     "to": [
+      0,
+      -28.8
+     ],
+     "face": 180,
+     "act": "run",
+     "mood": "brave"
+    }
+   ]
+  },
+  {
+   "set": "tower",
+   "light": "tower",
+   "hold": 1.25,
+   "music": "chase",
+   "pull": true,
+   "cam": {
+    "at": [
+     1.9,
+     1.2,
+     4.7
+    ],
+    "look": [
+     0.1,
+     2.5,
+     0.4
+    ],
+    "to": [
+     1.4,
+     1.0,
+     3.9
+    ],
+    "lookTo": [
+     0,
+     2.7,
+     0.2
+    ],
+    "ease": "out",
+    "fov": 52,
+    "shake": 0.7,
+    "roll": -4
+   },
+   "actors": [
+    {
+     "who": "noah",
+     "at": [
+      0,
+      1.35
+     ],
+     "face": 38,
+     "act": "pull",
+     "mood": "brave"
+    },
+    {
+     "kind": "beast",
+     "at": [
+      -0.6,
+      -0.3,
+      -4.6
+     ],
+     "size": 0.86,
+     "act": "roar"
+    }
+   ],
+   "fx": [
+    {
+     "kind": "dust",
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "color": "#ffc040",
+     "n": 80,
+     "speed": 6
+    }
+   ],
+   "sounds": [
+    [
+     0.1,
+     "chain",
+     1.3
+    ],
+    [
+     0.2,
+     "roar",
+     0.7
+    ],
+    [
+     0.3,
+     "riser",
+     0.8
+    ]
+   ]
+  },
+  {
+   "set": "tower",
+   "light": "tower",
+   "hold": 0.7,
+   "music": "magic",
+   "flash": true,
+   "ring": 0,
+   "cam": {
+    "at": [
+     0.6,
+     3.4,
+     6.4
+    ],
+    "look": [
+     0,
+     7,
+     0.8
+    ],
+    "to": [
+     0,
+     4.4,
+     5.2
+    ],
+    "lookTo": [
+     0,
+     7.4,
+     0.8
+    ],
+    "ease": "out",
+    "fov": 54,
+    "shake": 1
+   },
+   "fx": [
+    {
+     "kind": "burst",
+     "at": [
+      0,
+      7.2,
+      0.8
+     ],
+     "n": 160
+    }
+   ],
+   "sounds": [
+    [
+     0,
+     "bell",
+     1.3
+    ]
+   ]
+  },
+  {
+   "set": "town",
+   "hold": 1.25,
+   "music": "magic",
+   "flash": true,
+   "light": "bluenight",
+   "cam": {
+    "at": [
+     1.5,
+     2.6,
+     -18
+    ],
+    "look": [
+     0,
+     9,
+     -51
+    ],
+    "to": [
+     1.2,
+     2.8,
+     -15
+    ],
+    "lookTo": [
+     0,
+     8,
+     -51
+    ],
+    "ease": "out",
+    "fov": 62,
+    "shake": 1
+   },
+   "focus": [
+    0,
+    1,
+    -28
+   ],
+   "fx": [
+    {
+     "kind": "wave",
+     "at": [
+      0,
+      13.5,
+      -47
+     ],
+     "wide": 62
+    },
+    {
+     "kind": "burst",
+     "at": [
+      0,
+      14,
+      -46
+     ],
+     "n": 160,
+     "size": 1.4
+    }
+   ],
+   "crowd": {
+    "n": 8,
+    "across": 4,
+    "at": [
+     0,
+     -24.5
+    ],
+    "act": "cheer",
+    "mood": "happy",
+    "face": 180,
+    "seed": 3
+   },
+   "sounds": [
+    [
+     0,
+     "blast",
+     1.2
+    ]
+   ]
+  },
+  {
+   "set": "town",
+   "say": "The mayor vanished.",
+   "music": "magic",
+   "cam": {
+    "at": [
+     41.4,
+     4.3,
+     12.6
+    ],
+    "look": [
+     40,
+     4.5,
+     8
+    ],
+    "to": [
+     40.8,
+     4.4,
+     11.8
+    ],
+    "lookTo": [
+     40,
+     4.6,
+     8
+    ],
+    "fov": 48
+   },
+   "actors": [
+    {
+     "who": "mayor",
+     "at": [
+      40,
+      2.75,
+      8
+     ],
+     "act": "horror",
+     "mood": "shock",
+     "then": [
+      [
+       0.5,
+       {
+        "gone": true
+       }
+      ]
+     ]
+    }
+   ],
+   "fx": [
+    {
+     "kind": "glow",
+     "at": [
+      40,
+      4.5,
+      6
+     ],
+     "color": 16756784,
+     "size": 14,
+     "power": 0.6
+    },
+    {
+     "kind": "vanish",
+     "at": [
+      40,
+      2.8,
+      8
+     ],
+     "from": 0.4,
+     "n": 200,
+     "color": "#ffb030"
+    }
+   ],
+   "sounds": [
+    [
+     0.42,
+     "poof"
+    ]
+   ]
+  },
+  {
+   "set": "town",
+   "say": "The monsters disappeared.",
+   "music": "magic",
+   "light": "dawn",
+   "cam": {
+    "at": [
+     1.6,
+     2.2,
+     2.2
+    ],
+    "look": [
+     0,
+     3.5,
+     -6
+    ],
+    "to": [
+     1.0,
+     2.4,
+     1.2
+    ],
+    "lookTo": [
+     0,
+     3.8,
+     -6
+    ],
+    "fov": 54
+   },
+   "focus": [
+    0,
+    2,
+    -6
+   ],
+   "actors": [
+    {
+     "kind": "shade",
+     "at": [
+      0,
+      0.1,
+      -6
+     ],
+     "size": 0.95,
+     "act": "wave",
+     "eyes": "#fff3a0",
+     "then": [
+      [
+       0.55,
+       {
+        "gone": true
+       }
+      ]
+     ]
+    }
+   ],
+   "fx": [
+    {
+     "kind": "vanish",
+     "at": [
+      0,
+      0.4,
+      -6
+     ],
+     "from": 0.48,
+     "n": 240,
+     "color": "#ffc850",
+     "tall": 2.2,
+     "size": 0.7
+    }
+   ],
+   "sounds": [
+    [
+     0.5,
+     "poof",
+     0.8
+    ]
+   ]
+  },
+  {
+   "set": "town",
+   "say": "And for the first time in 100 years, the town finally slept.",
+   "music": "calm",
+   "light": "dawn",
+   "cam": {
+    "at": [
+     1.2,
+     5.2,
+     -21.6
+    ],
+    "look": [
+     0,
+     0.6,
+     -27.5
+    ],
+    "to": [
+     -0.6,
+     4.0,
+     -22.6
+    ],
+    "lookTo": [
+     0,
+     1.4,
+     -29
+    ],
+    "fov": 52
+   },
+   "focus": [
+    0,
+    1,
+    -28
+   ],
+   "crowd": {
+    "n": 12,
+    "across": 3,
+    "at": [
+     0,
+     -26
+    ],
+    "gap": 1.9,
+    "deep": 2.9,
+    "act": "sleep",
+    "mood": "peace",
+    "seed": 3,
+    "vary": 16
+   },
+   "fx": [
+    {
+     "kind": "zzz",
+     "at": [
+      0.2,
+      1.3,
+      -26.6
+     ]
+    },
+    {
+     "kind": "zzz",
+     "at": [
+      -1.7,
+      1.3,
+      -27.2
+     ]
+    }
+   ],
+   "sounds": [
+    [
+     0,
+     "birds"
+    ],
+    [
+     0.4,
+     "birds",
+     0.8
+    ]
+   ]
+  },
+  {
+   "set": "mirror",
+   "light": "morning",
+   "say": "But when Noah",
+   "music": "calm",
+   "cam": {
+    "at": [
+     -0.7,
+     2.1,
+     -0.7
+    ],
+    "look": [
+     0,
+     1.95,
+     2.4
+    ],
+    "to": [
+     -0.45,
+     2.05,
+     -0.2
+    ],
+    "lookTo": [
+     0,
+     1.95,
+     2.4
+    ],
+    "fov": 44
+   },
+   "actors": [
+    {
+     "who": "noah",
+     "at": [
+      0,
+      2.4
+     ],
+     "face": 180,
+     "act": "breathe",
+     "mood": "closed"
+    }
+   ]
+  },
+  {
+   "set": "mirror",
+   "light": "morning",
+   "say": "looked into the mirror...",
+   "music": "none",
+   "quiet": true,
+   "cam": {
+    "at": [
+     0.95,
+     2.5,
+     6.2
+    ],
+    "look": [
+     -0.05,
+     1.95,
+     -1.4
+    ],
+    "to": [
+     0.8,
+     2.4,
+     5.6
+    ],
+    "lookTo": [
+     -0.05,
+     1.95,
+     -1.4
+    ],
+    "fov": 46
+   },
+   "actors": [
+    {
+     "who": "noah",
+     "at": [
+      1.42,
+      2.5
+     ],
+     "face": 182,
+     "act": "breathe",
+     "mood": "closed"
+    },
+    {
+     "id": "twin",
+     "who": "noah",
+     "at": [
+      -0.1,
+      -1.5
+     ],
+     "act": "breathe",
+     "mood": "closed"
+    }
+   ],
+   "hold": 0.15,
+   "sounds": [
+    [
+     0.2,
+     "heart",
+     0.8
+    ]
+   ]
+  },
+  {
+   "set": "mirror",
+   "light": "morning",
+   "say": "HIS REFLECTION",
+   "music": "none",
+   "quiet": true,
+   "cam": {
+    "at": [
+     0.5,
+     2.2,
+     2.6
+    ],
+    "look": [
+     -0.1,
+     1.95,
+     -1.5
+    ],
+    "to": [
+     0.2,
+     2.1,
+     1.6
+    ],
+    "lookTo": [
+     -0.1,
+     1.95,
+     -1.5
+    ],
+    "fov": 44
+   },
+   "actors": [
+    {
+     "id": "twin",
+     "who": "noah",
+     "at": [
+      -0.1,
+      -1.5
+     ],
+     "act": "still",
+     "mood": "closed",
+     "then": [
+      [
+       0.3,
+       {
+        "mood": "calm"
+       }
+      ],
+      [
+       0.7,
+       {
+        "mood": "smile"
+       }
+      ]
+     ]
+    }
+   ],
+   "sounds": [
+    [
+     0,
+     "heart",
+     1
+    ]
+   ]
+  },
+  {
+   "set": "mirror",
+   "light": "dread",
+   "say": "WAS STILL AWAKE.",
+   "music": "none",
+   "quiet": true,
+   "cam": {
+    "at": [
+     0.2,
+     2.1,
+     1.6
+    ],
+    "look": [
+     -0.1,
+     1.95,
+     -1.5
+    ],
+    "to": [
+     -0.1,
+     2.0,
+     0.35
+    ],
+    "lookTo": [
+     -0.1,
+     1.97,
+     -1.5
+    ],
+    "ease": "in",
+    "fov": 44,
+    "shake": 0.25,
+    "rollTo": 6
+   },
+   "actors": [
+    {
+     "id": "twin",
+     "who": "noah",
+     "at": [
+      -0.1,
+      -1.5
+     ],
+     "act": "still",
+     "mood": "grin",
+     "eyes": "#ff2018"
+    }
+   ],
+   "sounds": [
+    [
+     0,
+     "sting",
+     1.2
+    ],
+    [
+     0.1,
+     "growl",
+     0.8
+    ]
+   ],
+   "hold": 0.25
+  },
+  {
+   "set": "void",
+   "say": "See you tonight.",
+   "monster": true,
+   "music": "none",
+   "quiet": true,
+   "eyes": "#ff2018",
+   "sounds": [
+    [
+     0,
+     "hit"
+    ],
+    [
+     0.72,
+     "boom",
+     1.3
+    ]
+   ],
+   "hold": 0.35
+  }
+ ]
+}

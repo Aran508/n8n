@@ -49,3 +49,10 @@ def test_send_refuses_wrong_address_and_early_posts(tmp_path, monkeypatch):
     (tmp_path / "details.json").write_text(json.dumps({"number": 2}))
     with pytest.raises(ValueError, match="not due"):
         league.send(tmp_path, league.UPLOAD + "?upload_id=1")
+
+
+def test_stories_and_duels_share_one_log(tmp_path, monkeypatch):
+    monkeypatch.setattr(league, "LOG", tmp_path / "log.json")
+    league._log({"kind": "story", "slug": "a", "title": "A", "video_id": "x"})
+    assert league.upcoming()["number"] == 1 and league.too_soon()
+    assert league.told("a", "other") and league.told("other", "A") and not league.told("b", "B")

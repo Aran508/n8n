@@ -25,6 +25,7 @@ from . import (
     products,
     publisher,
     scout,
+    story,
     telegram,
     voice,
     writer,
@@ -235,9 +236,23 @@ def next_battle(a):
     print(json.dumps(facts, indent=1, ensure_ascii=False) if facts else "FINISHED: all 60 videos are posted.")
 
 
+@command(arg("script", type=Path), arg("out", type=Path))
+def check_story(a):
+    """draw three moments of every shot of a story on one picture, to check it quickly"""
+    print(story.check(a.script, a.out))
+
+
+@command(arg("script", type=Path), arg("out", type=Path))
+def make_story(a):
+    """make a story video, a picture sheet and the upload request"""
+    if league.too_soon():
+        print("TOO SOON to post it yet: the last video was posted less than 3 hours ago.")
+    print(json.dumps(league.prepare_story(a.script, a.out), indent=1, ensure_ascii=False))
+
+
 @command(arg("out", type=Path), arg("url"))
 def send_battle(a):
-    """30-day plan: send the prepared video to the address YouTube opened, and log it"""
+    """send a prepared story or battle to the address YouTube opened, and log it"""
     print(json.dumps(league.send(a.out, a.url), indent=1, ensure_ascii=False))
 
 

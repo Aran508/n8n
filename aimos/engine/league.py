@@ -7,11 +7,12 @@ from pathlib import Path
 import httpx
 import numpy as np
 
-from . import duel, producer
+from . import duel, producer, story
 from .config import ROOT
 
 LOG = ROOT / "published" / "log.json"
 VIDEOS, HOURS_APART = 60, 3
+LAST_DUEL = 4  # stories replace the duels after this one
 UPLOAD = "https://www.googleapis.com/upload/youtube/v3/videos"
 WEAPONS = {
     "Blaze": "Fire Sword", "Drip": "Ice Spear", "Moss": "Mushroom Club", "Volt": "Lightning Bolt", "Kicko": "Football Flail", "Glitz": "Star Wand",
@@ -31,8 +32,14 @@ COUNTRY_PAIRS = [
 ]
 
 
-def posted() -> list[dict]:
+def everything() -> list[dict]:
+    """The posting log: duels and stories, oldest first."""
     return json.loads(LOG.read_text(encoding="utf-8")) if LOG.exists() else []
+
+
+def posted() -> list[dict]:
+    """Only the duels."""
+    return [d for d in everything() if d.get("kind") != "story"]
 
 
 def _pair(cup: int, match: int, done: list[dict]) -> list[str] | None:
@@ -73,6 +80,8 @@ def words(plan: dict) -> dict:
 
 def teaser(plan: dict, winner: str) -> str:
     """The last line of the video: a reason to come back."""
+    if plan["number"] >= LAST_DUEL:
+        return "New scary stories next!"
     if plan["round"] == "Countries":
         return "Which country is next?"
     if plan["round"] == "Grand Final":
@@ -82,7 +91,7 @@ def teaser(plan: dict, winner: str) -> str:
 
 
 def too_soon() -> bool:
-    done = posted()
+    done = everything()
     return bool(done) and (datetime.now(UTC) - datetime.fromisoformat(done[-1]["posted_at"])).total_seconds() < HOURS_APART * 3600
 
 
@@ -91,8 +100,41 @@ def record(facts: dict, video_id: str) -> None:
     if facts["number"] != len(done) + 1:
         raise ValueError("This video is already in the posting log, or it is not the next one.")
     keep = {k: facts[k] for k in ("number", "round", "cup", "match", "names", "arena", "title", "winner", "seed") if k in facts}
-    done.append({**keep, "video_id": video_id, "posted_at": datetime.now(UTC).isoformat(timespec="seconds")})
+    _log({**keep, "video_id": video_id})
+
+
+def _log(entry: dict) -> None:
+    done = [*everything(), {**entry, "posted_at": datetime.now(UTC).isoformat(timespec="seconds")}]
     LOG.write_text(json.dumps(done, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+
+
+def upload_request(video: Path, title: str, description: str, tags: list[str]) -> dict:
+    snippet = {"title": title, "description": description, "tags": tags, "categoryId": "24", "defaultLanguage": "en", "defaultAudioLanguage": "en"}
+    return {
+        "method": "POST", "url": UPLOAD, "querystring": {"uploadType": "resumable", "part": "snippet,status"},
+        "headers": {"Content-Type": "application/json; charset=UTF-8", "X-Upload-Content-Type": "video/mp4", "X-Upload-Content-Length": str(video.stat().st_size)},
+        "body": json.dumps({"snippet": snippet, "status": {"privacyStatus": "public"}}, ensure_ascii=False),
+    }
+
+
+def told(slug: str, title: str) -> bool:
+    return any(d.get("slug") == slug or d["title"] == title for d in everything())
+
+
+def prepare_story(script: Path, out: Path) -> dict:
+    """Make a story video, a picture sheet to check, and the upload request to send."""
+    data = json.loads(script.read_text(encoding="utf-8"))
+    if told(script.stem, data["title"]):
+        raise ValueError("This story was already posted.")
+    if len(data["title"]) > 100:
+        raise ValueError("The title is longer than 100 characters.")
+    facts = {"kind": "story", "slug": script.stem, **story.build(script, out)}
+    (out / "details.json").write_text(json.dumps(facts, indent=1, ensure_ascii=False), encoding="utf-8")
+    video = out / "final.mp4"
+    step = facts["seconds"] / 24
+    producer.run([producer.ffmpeg(), "-v", "error", "-y", "-i", str(video), "-vf", f"fps=1/{step:.3f},scale=240:-1,tile=8x3", "-frames:v", "1", "-update", "1", str(out / "sheet.png")])
+    (out / "request.json").write_text(json.dumps(upload_request(video, data["title"], data["description"], data["tags"]), indent=1, ensure_ascii=False), encoding="utf-8")
+    return facts
 
 
 def prepare(out: Path) -> dict | None:
@@ -106,13 +148,7 @@ def prepare(out: Path) -> dict | None:
     (out / "details.json").write_text(json.dumps(facts, indent=1, ensure_ascii=False), encoding="utf-8")
     video = out / "final.mp4"
     producer.run([producer.ffmpeg(), "-v", "error", "-y", "-i", str(video), "-vf", "fps=1/1.9,scale=270:-1,tile=8x2", "-frames:v", "1", "-update", "1", str(out / "sheet.png")])
-    snippet = {"title": facts["title"], "description": facts["description"], "tags": ["weapon duel", "3d animation", "simulation", "battle", *plan["names"]],
-               "categoryId": "24", "defaultLanguage": "en", "defaultAudioLanguage": "en"}
-    request = {
-        "method": "POST", "url": UPLOAD, "querystring": {"uploadType": "resumable", "part": "snippet,status"},
-        "headers": {"Content-Type": "application/json; charset=UTF-8", "X-Upload-Content-Type": "video/mp4", "X-Upload-Content-Length": str(video.stat().st_size)},
-        "body": json.dumps({"snippet": snippet, "status": {"privacyStatus": "public"}}, ensure_ascii=False),
-    }
+    request = upload_request(video, facts["title"], facts["description"], ["weapon duel", "3d animation", "simulation", "battle", *plan["names"]])
     (out / "request.json").write_text(json.dumps(request, indent=1, ensure_ascii=False), encoding="utf-8")
     return facts
 
@@ -122,11 +158,16 @@ def send(out: Path, url: str) -> dict:
     if not url.startswith(UPLOAD + "?"):
         raise ValueError("That is not a YouTube upload address.")
     facts = json.loads((out / "details.json").read_text(encoding="utf-8"))
-    plan = upcoming()
-    if plan is None or plan["number"] != facts["number"] or too_soon():
+    is_story = facts.get("kind") == "story"
+    plan = None if is_story else upcoming()
+    due = not told(facts["slug"], facts["title"]) if is_story else plan is not None and plan["number"] == facts["number"]
+    if not due or too_soon():
         raise ValueError("This video is not due: it was already posted, or the last post was too recent.")
     reply = httpx.put(url, content=(out / "final.mp4").read_bytes(), headers={"Content-Type": "video/mp4"}, timeout=300)
     reply.raise_for_status()
     video = reply.json()
-    record(facts, video["id"])
+    if is_story:
+        _log({k: facts[k] for k in ("kind", "slug", "title", "seconds")} | {"video_id": video["id"]})
+    else:
+        record(facts, video["id"])
     return {"link": f"https://www.youtube.com/shorts/{video['id']}", "title": video["snippet"]["title"], **video["status"]}
