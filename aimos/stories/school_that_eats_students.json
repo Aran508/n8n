@@ -1,0 +1,1655 @@
+{
+ "title": "The School That Eats Students 😱 | In This Town",
+ "description": "Every midnight, one classroom disappears. Leo stayed after dark to find out why... Did you see the ending coming?\n\nAn original 3D animated story with our own characters. Made with AI tools; not affiliated with any game.\n\n#shorts #scarystory #animation #mystery #inthistown",
+ "tags": [
+  "in this town",
+  "scary story",
+  "school horror story",
+  "3d animation",
+  "blocky animation",
+  "animated story"
+ ],
+ "cast": {
+  "leo": {
+   "skin": 14129766,
+   "hair": 2038314,
+   "top": 15238698,
+   "stripe": 16773328,
+   "legs": 2902638,
+   "shoes": 15921396,
+   "style": "short",
+   "size": 1
+  },
+  "miss": {
+   "skin": 15911076,
+   "hair": 8010276,
+   "top": 4161418,
+   "legs": 3811908,
+   "style": "bun",
+   "size": 1.05
+  },
+  "head": {
+   "skin": 13157560,
+   "hair": 3815994,
+   "top": 2765360,
+   "legs": 1580060,
+   "style": "bald",
+   "suit": true,
+   "size": 1.42
+  },
+  "extra": {
+   "skin": 13157560,
+   "hair": 2763306,
+   "top": 2765360,
+   "legs": 1580060,
+   "style": "short",
+   "suit": true,
+   "size": 0.98
+  }
+ },
+ "shots": [
+  {
+   "set": "hall",
+   "light": "hall",
+   "say": "In this town, the school was ALWAYS hungry.",
+   "text": "NEVER STAY\nAFTER DARK",
+   "alive": true,
+   "cam": {
+    "at": [
+     0.9,
+     1.5,
+     -1.5
+    ],
+    "look": [
+     0,
+     2.3,
+     -10
+    ],
+    "to": [
+     0.6,
+     1.6,
+     4.2
+    ],
+    "lookTo": [
+     0,
+     2.2,
+     -6
+    ],
+    "ease": "line",
+    "fov": 56,
+    "shake": 0.4
+   },
+   "focus": [
+    0,
+    1,
+    -3
+   ],
+   "actors": [
+    {
+     "who": "leo",
+     "at": [
+      0,
+      -6.5
+     ],
+     "to": [
+      0,
+      0.2
+     ],
+     "act": "run",
+     "mood": "shock"
+    }
+   ],
+   "sounds": [
+    [
+     0,
+     "boom"
+    ],
+    [
+     0.35,
+     "roar",
+     0.8
+    ]
+   ]
+  },
+  {
+   "set": "classroom",
+   "light": "school",
+   "say": "Every midnight, one classroom disappeared,",
+   "bite": [
+    0,
+    0.55
+   ],
+   "clock": [
+    11.9,
+    12
+   ],
+   "cam": {
+    "at": [
+     1.4,
+     2.5,
+     6.4
+    ],
+    "look": [
+     0,
+     2.6,
+     -2
+    ],
+    "to": [
+     0.4,
+     2.3,
+     5
+    ],
+    "lookTo": [
+     0,
+     2.6,
+     -2
+    ],
+    "fov": 56
+   },
+   "crowd": {
+    "n": 9,
+    "across": 3,
+    "at": [
+     0,
+     1.4
+    ],
+    "gap": 1.7,
+    "deep": 1.6,
+    "seed": 30,
+    "act": "tremble",
+    "mood": [
+     "scared",
+     "shock"
+    ]
+   },
+   "sounds": [
+    [
+     0.1,
+     "gong",
+     0.8
+    ],
+    [
+     0.5,
+     "growl"
+    ]
+   ]
+  },
+  {
+   "set": "classroom",
+   "light": "school",
+   "say": "with everyone inside.",
+   "bite": [
+    0.55,
+    1
+   ],
+   "cam": {
+    "at": [
+     0,
+     2.7,
+     5
+    ],
+    "look": [
+     0,
+     3.2,
+     -2
+    ],
+    "to": [
+     0,
+     3,
+     3
+    ],
+    "lookTo": [
+     0,
+     3.2,
+     -2
+    ],
+    "ease": "in",
+    "fov": 56,
+    "shake": 0.6
+   },
+   "hits": [
+    0.7
+   ],
+   "crowd": {
+    "n": 6,
+    "across": 3,
+    "at": [
+     0,
+     -3.4
+    ],
+    "gap": 1.7,
+    "deep": 1.6,
+    "seed": 30,
+    "act": "horror",
+    "mood": "shock"
+   },
+   "sounds": [
+    [
+     0.66,
+     "boom"
+    ],
+    [
+     0.6,
+     "knock",
+     1.2
+    ]
+   ],
+   "clock": [
+    12,
+    12.03
+   ]
+  },
+  {
+   "set": "hall",
+   "light": "hall",
+   "say": "The teachers just painted over the door,",
+   "cam": {
+    "at": [
+     1.9,
+     2.1,
+     -12.4
+    ],
+    "look": [
+     -0.05,
+     1.9,
+     -18
+    ],
+    "to": [
+     1.5,
+     2.1,
+     -13.0
+    ],
+    "lookTo": [
+     -0.1,
+     1.9,
+     -18
+    ],
+    "fov": 50
+   },
+   "focus": [
+    0,
+    1,
+    -17
+   ],
+   "actors": [
+    {
+     "who": "miss",
+     "at": [
+      -0.4,
+      -17.6
+     ],
+     "face": 160,
+     "turn": 25,
+     "act": "point",
+     "mood": "tired"
+    }
+   ],
+   "sounds": [
+    [
+     0.1,
+     "whisper",
+     0.6
+    ]
+   ]
+  },
+  {
+   "set": "hall",
+   "light": "hall",
+   "say": "and nobody said a word.",
+   "cam": {
+    "at": [
+     0.6,
+     2.0,
+     -14.2
+    ],
+    "look": [
+     0,
+     1.95,
+     -17.4
+    ],
+    "to": [
+     0.35,
+     2.0,
+     -14.9
+    ],
+    "lookTo": [
+     0,
+     1.95,
+     -17.4
+    ],
+    "fov": 42
+   },
+   "focus": [
+    0,
+    1,
+    -17
+   ],
+   "actors": [
+    {
+     "who": "miss",
+     "at": [
+      0,
+      -17.4
+     ],
+     "act": "still",
+     "mood": "scared"
+    }
+   ],
+   "sounds": [
+    [
+     0,
+     "heart",
+     0.6
+    ]
+   ]
+  },
+  {
+   "set": "hall",
+   "light": "hall",
+   "say": "But Leo saw the painted door...",
+   "music": "none",
+   "cam": {
+    "at": [
+     -0.8,
+     2,
+     -11.4
+    ],
+    "look": [
+     0,
+     1.95,
+     -14.4
+    ],
+    "to": [
+     -0.45,
+     2,
+     -12.1
+    ],
+    "lookTo": [
+     0,
+     1.95,
+     -14.4
+    ],
+    "fov": 42
+   },
+   "focus": [
+    0,
+    1,
+    -14
+   ],
+   "actors": [
+    {
+     "who": "leo",
+     "at": [
+      0,
+      -14.4
+     ],
+     "act": "idle",
+     "mood": "calm",
+     "then": [
+      [
+       0.55,
+       {
+        "mood": "shock"
+       }
+      ]
+     ]
+    }
+   ],
+   "hold": 0.1
+  },
+  {
+   "set": "hall",
+   "light": "hall",
+   "say": "BREATHING.",
+   "breath": true,
+   "music": "none",
+   "cam": {
+    "at": [
+     0.4,
+     1.9,
+     -14.4
+    ],
+    "look": [
+     0,
+     1.8,
+     -20
+    ],
+    "to": [
+     0.1,
+     1.7,
+     -15.5
+    ],
+    "lookTo": [
+     0,
+     1.7,
+     -20
+    ],
+    "ease": "in",
+    "fov": 48
+   },
+   "focus": [
+    0,
+    1,
+    -19
+   ],
+   "hold": 0.5,
+   "sounds": [
+    [
+     0,
+     "breath",
+     1.6
+    ],
+    [
+     0.1,
+     "sting",
+     0.6
+    ]
+   ]
+  },
+  {
+   "set": "classroom",
+   "light": "school",
+   "say": "That night, he hid under a desk.",
+   "cam": {
+    "at": [
+     1.0,
+     1.3,
+     3.2
+    ],
+    "look": [
+     0,
+     1.5,
+     -2.4
+    ],
+    "to": [
+     0.5,
+     1.2,
+     2.0
+    ],
+    "lookTo": [
+     0,
+     1.45,
+     -2.4
+    ],
+    "fov": 48
+   },
+   "focus": [
+    0,
+    1,
+    -2
+   ],
+   "actors": [
+    {
+     "who": "leo",
+     "at": [
+      0,
+      -2.3
+     ],
+     "act": "hide",
+     "mood": "scared"
+    }
+   ],
+   "sounds": [
+    [
+     0,
+     "heart",
+     0.9
+    ]
+   ],
+   "clock": [
+    11.6,
+    11.65
+   ]
+  },
+  {
+   "set": "classroom",
+   "light": "school",
+   "say": "The clock struck twelve.",
+   "clock": [
+    11.85,
+    12
+   ],
+   "cam": {
+    "at": [
+     0.6,
+     4.6,
+     -1.4
+    ],
+    "look": [
+     0,
+     5.3,
+     -5.3
+    ],
+    "to": [
+     0,
+     5.3,
+     -3
+    ],
+    "lookTo": [
+     0,
+     5.4,
+     -5.3
+    ],
+    "ease": "in",
+    "fov": 46
+   },
+   "focus": [
+    0,
+    5,
+    -5
+   ],
+   "sounds": [
+    [
+     0,
+     "ticks",
+     0.8
+    ],
+    [
+     0.6,
+     "gong",
+     1.2
+    ]
+   ]
+  },
+  {
+   "set": "classroom",
+   "light": "school",
+   "say": "The walls grew teeth.",
+   "bite": [
+    0,
+    0.5
+   ],
+   "cam": {
+    "at": [
+     -1.6,
+     2.2,
+     5.6
+    ],
+    "look": [
+     0,
+     3.2,
+     -2
+    ],
+    "to": [
+     -0.6,
+     2.3,
+     4.4
+    ],
+    "lookTo": [
+     0,
+     3.2,
+     -2
+    ],
+    "fov": 60,
+    "roll": -4,
+    "rollTo": 3,
+    "shake": 0.5
+   },
+   "sounds": [
+    [
+     0,
+     "morph"
+    ],
+    [
+     0.5,
+     "growl"
+    ]
+   ],
+   "clock": [
+    12,
+    12.03
+   ]
+  },
+  {
+   "set": "classroom",
+   "light": "school",
+   "say": "The floor began to chew.",
+   "bite": [
+    0.35,
+    0.85
+   ],
+   "cam": {
+    "at": [
+     0.5,
+     1.4,
+     5.2
+    ],
+    "look": [
+     0,
+     1.9,
+     1.6
+    ],
+    "to": [
+     0.3,
+     1.5,
+     4.5
+    ],
+    "lookTo": [
+     0,
+     2,
+     1.6
+    ],
+    "fov": 52,
+    "shake": 1.1
+   },
+   "hits": [
+    0.2,
+    0.6
+   ],
+   "actors": [
+    {
+     "who": "leo",
+     "at": [
+      0,
+      1.6
+     ],
+     "act": "horror",
+     "mood": "shock"
+    }
+   ],
+   "sounds": [
+    [
+     0.2,
+     "knock"
+    ],
+    [
+     0.6,
+     "knock",
+     1.2
+    ],
+    [
+     0.7,
+     "roar",
+     0.8
+    ]
+   ],
+   "clock": [
+    12,
+    12.03
+   ]
+  },
+  {
+   "set": "hall",
+   "light": "hall",
+   "say": "Leo ran for the exit,",
+   "music": "chase",
+   "alive": true,
+   "cam": {
+    "at": [
+     0.8,
+     1.7,
+     -7.2
+    ],
+    "look": [
+     0,
+     1.8,
+     -12
+    ],
+    "to": [
+     0.7,
+     1.7,
+     1
+    ],
+    "lookTo": [
+     0,
+     1.8,
+     -3.8
+    ],
+    "ease": "line",
+    "fov": 50
+   },
+   "focus": [
+    0,
+    1,
+    -7
+   ],
+   "actors": [
+    {
+     "who": "leo",
+     "at": [
+      0,
+      -11.4
+     ],
+     "to": [
+      0,
+      -3.2
+     ],
+     "act": "run",
+     "mood": "scared"
+    }
+   ]
+  },
+  {
+   "set": "hall",
+   "light": "alarm",
+   "say": "but the hallway was a throat.",
+   "music": "chase",
+   "alive": true,
+   "cam": {
+    "at": [
+     0,
+     1.4,
+     -2
+    ],
+    "look": [
+     0,
+     2.6,
+     -20
+    ],
+    "to": [
+     0,
+     1.8,
+     -10.5
+    ],
+    "lookTo": [
+     0,
+     2.7,
+     -20
+    ],
+    "ease": "in",
+    "fov": 62,
+    "rollTo": 9,
+    "shake": 0.6
+   },
+   "focus": [
+    0,
+    1,
+    -14
+   ],
+   "sounds": [
+    [
+     0,
+     "riser"
+    ],
+    [
+     0.55,
+     "roar",
+     1.2
+    ]
+   ]
+  },
+  {
+   "set": "hall",
+   "light": "hall",
+   "say": "Then he heard knocking.",
+   "music": "none",
+   "quiet": true,
+   "cam": {
+    "at": [
+     -0.5,
+     2,
+     0.4
+    ],
+    "look": [
+     0,
+     1.95,
+     -2.6
+    ],
+    "to": [
+     -0.3,
+     2,
+     -0.1
+    ],
+    "lookTo": [
+     0,
+     1.95,
+     -2.6
+    ],
+    "fov": 42
+   },
+   "hits": [
+    0.1,
+    0.3,
+    0.5
+   ],
+   "focus": [
+    0,
+    1,
+    -3
+   ],
+   "actors": [
+    {
+     "who": "leo",
+     "at": [
+      0,
+      -2.6
+     ],
+     "act": "still",
+     "mood": "scared",
+     "then": [
+      [
+       0.5,
+       {
+        "mood": "shock"
+       }
+      ]
+     ]
+    }
+   ],
+   "sounds": [
+    [
+     0.1,
+     "knock",
+     1.4
+    ],
+    [
+     0.3,
+     "knock",
+     1.4
+    ],
+    [
+     0.5,
+     "knock",
+     1.4
+    ]
+   ]
+  },
+  {
+   "set": "hall",
+   "light": "hall",
+   "say": "Hundreds of missing children, inside the walls.",
+   "doors": true,
+   "music": "magic",
+   "cam": {
+    "at": [
+     0,
+     1.9,
+     7.4
+    ],
+    "look": [
+     0,
+     1.7,
+     -6
+    ],
+    "to": [
+     0,
+     1.9,
+     4.4
+    ],
+    "lookTo": [
+     0,
+     1.7,
+     -8
+    ],
+    "fov": 56
+   },
+   "focus": [
+    0,
+    1,
+    0
+   ],
+   "crowd": {
+    "n": 8,
+    "across": 2,
+    "at": [
+     0,
+     0.4
+    ],
+    "gap": 2.1,
+    "deep": 2.6,
+    "act": "idle",
+    "mood": [
+     "scared",
+     "shock"
+    ],
+    "seed": 30,
+    "vary": 10
+   },
+   "sounds": [
+    [
+     0,
+     "whisper",
+     1
+    ],
+    [
+     0.5,
+     "knock",
+     0.8
+    ]
+   ]
+  },
+  {
+   "set": "hall",
+   "light": "hall",
+   "say": "I AM NOT EATING THEM.",
+   "monster": true,
+   "alive": true,
+   "music": "none",
+   "cam": {
+    "at": [
+     0.7,
+     1.6,
+     -10
+    ],
+    "look": [
+     0,
+     2.7,
+     -20
+    ],
+    "to": [
+     0.3,
+     1.8,
+     -12
+    ],
+    "lookTo": [
+     0,
+     2.7,
+     -20
+    ],
+    "fov": 52,
+    "shake": 0.3
+   },
+   "focus": [
+    0,
+    2,
+    -18
+   ],
+   "sounds": [
+    [
+     0,
+     "growl",
+     0.7
+    ]
+   ]
+  },
+  {
+   "set": "hall",
+   "light": "hall",
+   "say": "I AM HIDING THEM.",
+   "monster": true,
+   "alive": true,
+   "music": "none",
+   "cam": {
+    "at": [
+     0.2,
+     2.2,
+     -12.4
+    ],
+    "look": [
+     0,
+     2.9,
+     -20
+    ],
+    "to": [
+     0,
+     2.6,
+     -14.6
+    ],
+    "lookTo": [
+     0,
+     3,
+     -20
+    ],
+    "ease": "in",
+    "fov": 52,
+    "shake": 0.3
+   },
+   "focus": [
+    0,
+    2,
+    -18
+   ],
+   "sounds": [
+    [
+     0.7,
+     "hit"
+    ]
+   ]
+  },
+  {
+   "set": "hall",
+   "light": "alarm",
+   "say": "From the thing that came every night,",
+   "cam": {
+    "at": [
+     0.6,
+     1.3,
+     -6.6
+    ],
+    "look": [
+     0,
+     2.5,
+     -13
+    ],
+    "to": [
+     0.3,
+     1.4,
+     -5.4
+    ],
+    "lookTo": [
+     0,
+     2.5,
+     -10
+    ],
+    "fov": 54
+   },
+   "focus": [
+    0,
+    1,
+    -11
+   ],
+   "actors": [
+    {
+     "who": "head",
+     "at": [
+      0,
+      -14
+     ],
+     "to": [
+      0,
+      -10
+     ],
+     "act": "walk",
+     "mood": "calm",
+     "shade": 0.92,
+     "eyes": "#58ff6a"
+    }
+   ],
+   "sounds": [
+    [
+     0.1,
+     "step",
+     1.6
+    ],
+    [
+     0.4,
+     "step",
+     1.6
+    ],
+    [
+     0.7,
+     "step",
+     1.6
+    ]
+   ]
+  },
+  {
+   "set": "hall",
+   "light": "alarm",
+   "say": "wearing the headmaster's coat.",
+   "cam": {
+    "at": [
+     0.5,
+     2.5,
+     -3.6
+    ],
+    "look": [
+     0,
+     2.75,
+     -7.4
+    ],
+    "to": [
+     0.15,
+     2.6,
+     -4.6
+    ],
+    "lookTo": [
+     0,
+     2.85,
+     -7.4
+    ],
+    "ease": "in",
+    "fov": 44,
+    "rollTo": -6
+   },
+   "focus": [
+    0,
+    2,
+    -7
+   ],
+   "actors": [
+    {
+     "who": "head",
+     "at": [
+      0,
+      -7.4
+     ],
+     "act": "still",
+     "mood": "grin",
+     "eyes": "#58ff6a",
+     "shade": 0.25
+    }
+   ],
+   "sounds": [
+    [
+     0.1,
+     "sting"
+    ],
+    [
+     0.4,
+     "growl"
+    ]
+   ]
+  },
+  {
+   "set": "hall",
+   "light": "hall",
+   "say": "Leo smashed the alarm,",
+   "music": "chase",
+   "cam": {
+    "at": [
+     2.0,
+     2.2,
+     7.2
+    ],
+    "look": [
+     2.1,
+     2.0,
+     3.2
+    ],
+    "to": [
+     2.15,
+     2.2,
+     6.6
+    ],
+    "lookTo": [
+     2.2,
+     2.05,
+     3.2
+    ],
+    "fov": 50
+   },
+   "hits": [
+    0.5
+   ],
+   "focus": [
+    2,
+    1,
+    3.5
+   ],
+   "actors": [
+    {
+     "who": "leo",
+     "at": [
+      1.55,
+      2.9
+     ],
+     "face": 52,
+     "act": "point",
+     "mood": "brave"
+    }
+   ],
+   "sounds": [
+    [
+     0.45,
+     "glass",
+     1.4
+    ],
+    [
+     0.5,
+     "hit"
+    ]
+   ]
+  },
+  {
+   "set": "hall",
+   "light": "alarm",
+   "say": "and every hidden door burst open.",
+   "music": "magic",
+   "doors": true,
+   "flash": true,
+   "cam": {
+    "at": [
+     0,
+     2.2,
+     7.8
+    ],
+    "look": [
+     0,
+     1.8,
+     -4
+    ],
+    "to": [
+     0,
+     2.1,
+     6.2
+    ],
+    "lookTo": [
+     0,
+     1.8,
+     -4
+    ],
+    "ease": "out",
+    "fov": 58,
+    "shake": 0.8
+   },
+   "focus": [
+    0,
+    1,
+    0
+   ],
+   "crowd": {
+    "n": 10,
+    "across": 2,
+    "at": [
+     0,
+     1.4
+    ],
+    "gap": 1.9,
+    "deep": 2.2,
+    "act": "cheer",
+    "mood": "happy",
+    "seed": 30
+   },
+   "fx": [
+    {
+     "kind": "burst",
+     "at": [
+      0,
+      2,
+      0
+     ],
+     "n": 150
+    }
+   ],
+   "sounds": [
+    [
+     0,
+     "blast",
+     1.1
+    ]
+   ]
+  },
+  {
+   "set": "hall",
+   "light": "hall",
+   "say": "The light hit the headmaster...",
+   "music": "magic",
+   "cam": {
+    "at": [
+     0.7,
+     2.3,
+     -3.4
+    ],
+    "look": [
+     0,
+     2.4,
+     -8
+    ],
+    "to": [
+     0.4,
+     2.3,
+     -3.9
+    ],
+    "lookTo": [
+     0,
+     2.4,
+     -8
+    ],
+    "fov": 50
+   },
+   "focus": [
+    0,
+    2,
+    -8
+   ],
+   "actors": [
+    {
+     "who": "head",
+     "at": [
+      0,
+      -8
+     ],
+     "act": "horror",
+     "mood": "shock",
+     "eyes": "#58ff6a"
+    }
+   ],
+   "fx": [
+    {
+     "kind": "glow",
+     "at": [
+      0,
+      3,
+      -9.5
+     ],
+     "color": 16760896,
+     "size": 11,
+     "power": 0.6
+    }
+   ],
+   "hold": 0.1,
+   "sounds": [
+    [
+     0,
+     "riser"
+    ]
+   ]
+  },
+  {
+   "set": "hall",
+   "light": "hall",
+   "say": "and there was NOBODY inside the coat.",
+   "music": "none",
+   "cam": {
+    "at": [
+     0.5,
+     2.4,
+     -3.8
+    ],
+    "look": [
+     0,
+     2.0,
+     -8
+    ],
+    "to": [
+     0.2,
+     1.9,
+     -4.6
+    ],
+    "lookTo": [
+     0,
+     1.5,
+     -8
+    ],
+    "fov": 50
+   },
+   "focus": [
+    0,
+    1,
+    -8
+   ],
+   "actors": [
+    {
+     "who": "head",
+     "at": [
+      0,
+      -8
+     ],
+     "act": "still",
+     "mood": "calm",
+     "headless": true
+    }
+   ],
+   "fx": [
+    {
+     "kind": "vanish",
+     "at": [
+      0,
+      2.2,
+      -8
+     ],
+     "n": 170,
+     "color": "#58ff6a",
+     "till": 0.8
+    }
+   ],
+   "sounds": [
+    [
+     0,
+     "poof"
+    ],
+    [
+     0.45,
+     "sting",
+     0.8
+    ]
+   ]
+  },
+  {
+   "set": "classroom",
+   "light": "morning",
+   "say": "By morning, everyone was safe.",
+   "music": "calm",
+   "cam": {
+    "at": [
+     1.2,
+     2.5,
+     7
+    ],
+    "look": [
+     0,
+     1.9,
+     0
+    ],
+    "to": [
+     -0.6,
+     2.3,
+     6.2
+    ],
+    "lookTo": [
+     0,
+     1.9,
+     0
+    ],
+    "fov": 52
+   },
+   "crowd": {
+    "n": 9,
+    "across": 3,
+    "at": [
+     0,
+     2.6
+    ],
+    "gap": 1.7,
+    "deep": 1.6,
+    "seed": 30,
+    "act": "cheer",
+    "mood": "happy"
+   },
+   "sounds": [
+    [
+     0,
+     "birds"
+    ]
+   ],
+   "clock": [
+    8,
+    8.02
+   ]
+  },
+  {
+   "set": "classroom",
+   "light": "morning",
+   "say": "But when Leo counted the class,",
+   "music": "calm",
+   "cam": {
+    "at": [
+     0.8,
+     2,
+     5.8
+    ],
+    "look": [
+     0,
+     1.95,
+     2.8
+    ],
+    "to": [
+     0.45,
+     2,
+     5.2
+    ],
+    "lookTo": [
+     0,
+     1.95,
+     2.8
+    ],
+    "fov": 42
+   },
+   "actors": [
+    {
+     "who": "leo",
+     "at": [
+      0,
+      2.8
+     ],
+     "act": "point",
+     "mood": "smile",
+     "then": [
+      [
+       0.6,
+       {
+        "mood": "calm",
+        "act": "idle"
+       }
+      ]
+     ]
+    }
+   ],
+   "clock": [
+    8,
+    8.02
+   ]
+  },
+  {
+   "set": "classroom",
+   "light": "morning",
+   "say": "there was",
+   "music": "none",
+   "quiet": true,
+   "cam": {
+    "at": [
+     0.2,
+     2.4,
+     6.6
+    ],
+    "look": [
+     0,
+     1.9,
+     0
+    ],
+    "to": [
+     0.1,
+     2.2,
+     5.2
+    ],
+    "lookTo": [
+     0,
+     1.95,
+     0
+    ],
+    "fov": 50
+   },
+   "crowd": {
+    "n": 9,
+    "across": 3,
+    "at": [
+     0,
+     0.9
+    ],
+    "gap": 1.7,
+    "deep": 1.6,
+    "seed": 30,
+    "act": "still",
+    "mood": "closed"
+   },
+   "actors": [
+    {
+     "who": "extra",
+     "at": [
+      0,
+      2.6
+     ],
+     "act": "still",
+     "mood": "closed"
+    }
+   ],
+   "hold": 0,
+   "sounds": [
+    [
+     0,
+     "heart"
+    ]
+   ],
+   "clock": [
+    8,
+    8.02
+   ]
+  },
+  {
+   "set": "classroom",
+   "light": "dread",
+   "say": "ONE TOO MANY.",
+   "music": "none",
+   "quiet": true,
+   "cam": {
+    "at": [
+     0.2,
+     2.1,
+     5.6
+    ],
+    "look": [
+     0,
+     1.9,
+     2.6
+    ],
+    "to": [
+     0,
+     2,
+     4.3
+    ],
+    "lookTo": [
+     0,
+     1.95,
+     2.6
+    ],
+    "ease": "in",
+    "fov": 44,
+    "rollTo": 6,
+    "shake": 0.25
+   },
+   "crowd": {
+    "n": 3,
+    "across": 3,
+    "at": [
+     0,
+     0.9
+    ],
+    "gap": 1.7,
+    "deep": 1.6,
+    "seed": 30,
+    "act": "still",
+    "mood": "closed"
+   },
+   "actors": [
+    {
+     "who": "extra",
+     "at": [
+      0,
+      2.6
+     ],
+     "act": "still",
+     "mood": "grin",
+     "eyes": "#58ff6a"
+    }
+   ],
+   "hold": 0.35,
+   "sounds": [
+    [
+     0,
+     "sting",
+     1.2
+    ],
+    [
+     0.15,
+     "growl",
+     0.8
+    ]
+   ],
+   "clock": [
+    8,
+    8.02
+   ]
+  },
+  {
+   "set": "void",
+   "say": "Good morning, class.",
+   "monster": true,
+   "music": "none",
+   "quiet": true,
+   "eyes": "#58ff6a",
+   "sounds": [
+    [
+     0,
+     "hit"
+    ],
+    [
+     0.72,
+     "boom",
+     1.3
+    ]
+   ],
+   "hold": 0.35
+  }
+ ]
+}

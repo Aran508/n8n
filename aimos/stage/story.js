@@ -116,6 +116,7 @@ class Person {
     else if (a === 'cheer') { L.rotation.set(-2.9, 0, -0.35); R.rotation.set(-2.9, 0, 0.35); this.body.position.y = 0.3 * Math.abs(Math.sin(t * 7 + j)); }
     else if (a === 'horror') { L.rotation.set(-2.5, 0, 0.3); R.rotation.set(-2.5, 0, -0.3); this.body.position.x = Math.sin(t * 50) * 0.012; this.chest.rotation.x = -0.12; }
     else if (a === 'summon') { L.rotation.set(-2.2 + 0.08 * b, 0, -0.75); R.rotation.set(-2.2 - 0.08 * b, 0, 0.75); h.x = -0.18; }
+    else if (a === 'hide') { this.tip.position.y = -0.55; p.rotation.x = q.rotation.x = -1.45; L.rotation.set(-1.9, 0, 0.5); R.rotation.set(-1.9, 0, -0.5); this.body.position.x = Math.sin(t * 55) * 0.013; }
     else if (a === 'still') this.chest.scale.y = 1;
     const dark = shade || 0; if (dark !== this.dark) { this.dark = dark; this.all.forEach((m) => { m.userData.c ||= m.color.clone(); m.color.copy(m.userData.c).multiplyScalar(1 - dark); }); }
   }
@@ -174,6 +175,9 @@ const LIGHTS = {
   dawn: { top: 0x5b8fe0, low: 0xffc98a, fog: [0xffcf9c, 30, 150], sky: 0xfff2e0, ground: 0xb08a68, amb: 1.9, key: 0xffd79a, power: 3.2, from: [9, 11, 9], fill: 0xffb0a0, fillPower: 0.6, moon: 0, sun: 1, stars: 0 },
   morning: { top: 0x5b8fe0, low: 0xffc98a, fog: [0xffcf9c, 30, 150], sky: 0xfff2e0, ground: 0x9a7a60, amb: 1.5, key: 0xffd79a, power: 2.7, from: [5, 7, 7], fill: 0x9ab0ff, fillPower: 0.6, moon: 0, sun: 1, stars: 0 },
 };
+LIGHTS.school = { top: 0x0a1214, low: 0x1a2c2c, fog: [0x14262a, 9, 40], sky: 0xb8e0d0, ground: 0x2c3a3c, amb: 1.7, key: 0xe0ffe4, power: 2.2, from: [2, 9, 7], fill: 0x6a8cff, fillPower: 1.1, moon: 0, stars: 0 };
+LIGHTS.hall = { ...LIGHTS.school, amb: 2.3, power: 2.4, from: [0.5, 0.95, 10] };
+LIGHTS.alarm = { ...LIGHTS.hall, low: 0x3a0c10, fog: [0x3a1014, 9, 42], sky: 0xffa090, ground: 0x4a1a1c, key: 0xffc8a0, fill: 0xff2a20, fillPower: 2 };
 LIGHTS.dread = { ...LIGHTS.morning, top: 0x140510, low: 0x3a0c14, fog: [0x2a0a12, 14, 60], sky: 0xb06a78, ground: 0x2a0c14, amb: 0.7, key: 0xff6a58, power: 1.5, fill: 0xff2a20, fillPower: 1.6 };
 
 const clockFace = () => picture(512, 512, (c) => { c.fillStyle = '#1c1420'; c.beginPath(); c.arc(256, 256, 256, 0, 7); c.fill(); c.fillStyle = '#ffe9b0'; c.beginPath(); c.arc(256, 256, 226, 0, 7); c.fill(); c.fillStyle = '#2a1a20'; c.font = '900 62px Inter'; c.textAlign = 'center'; c.textBaseline = 'middle'; for (let i = 1; i <= 12; i++) c.fillText(i, 256 + Math.sin(i * PI / 6) * 178, 260 - Math.cos(i * PI / 6) * 178); });
@@ -225,9 +229,27 @@ const SETS = {
     const b = (this.bell = new THREE.Group()); b.position.set(0, 8.8, 0.8); const gold = std(0xffc23c, { metalness: 0.65, roughness: 0.28, emissive: 0xc07a10, emissiveIntensity: 0.6 }); mesh(b, new THREE.LatheGeometry([[0.05, 0], [0.55, -0.1], [0.8, -0.6], [0.95, -1.5], [1.4, -2.2], [1.45, -2.4], [1.2, -2.4]].map((p) => new THREE.Vector2(...p)), 28), gold); mesh(b, new THREE.SphereGeometry(0.3, 14, 10), gold, [0, -2.5, 0]); this.bellGlow = halo(0xffc040, 8, 0.6); this.bellGlow.position.y = -1.4; b.add(this.bellGlow); g.add(b);
     this.chain = new THREE.Group(); this.chain.position.set(0, 6.3, 0.8); for (let i = 0; i < 22; i++) mesh(this.chain, new THREE.TorusGeometry(0.11, 0.035, 6, 12), gold, [0, -i * 0.2, 0], [0, i % 2 ? PI / 2 : 0, 0]); g.add(this.chain);
   },
+  classroom(g) {
+    const k = new Kit(); k.box(11, 0.3, 14, [0, -0.15, 1], 0xb08a5c); for (let i = 0; i < 11; i++) k.box(0.05, 0.02, 14, [-5 + i, 0.01, 1], 0x7a5a38); k.box(11, 6.4, 0.3, [0, 3.2, -5.5], 0x7fa08c); k.box(11, 1.6, 0.36, [0, 0.8, -5.5], 0x4f6e60); for (const s of [-1, 1]) { k.box(0.3, 6.4, 14, [s * 5.4, 3.2, 1], 0x74937f); k.box(0.36, 1.6, 14, [s * 5.4, 0.8, 1], 0x4f6e60); }
+    k.box(6, 2.5, 0.1, [0, 3.3, -5.3], 0x7a4e2c); k.box(5.7, 2.2, 0.14, [0, 3.3, -5.3], 0x1f4a3a); for (let i = 0; i < 9; i++) k.box(0.5 + rand(i) * 0.9, 0.06, 0.16, [-2 + (i % 3) * 1.8, 3.9 - Math.floor(i / 3) * 0.55, -5.3], 0xdfeee6); k.box(5.8, 0.1, 0.3, [0, 2.1, -5.2], 0x7a4e2c);
+    for (const [x, z] of [[-3.2, 1], [3.2, 1], [-3.2, 3.8], [3.2, 3.8], [-3.2, -1.8], [3.2, -1.8]]) { k.box(1.7, 0.12, 1, [x, 1.25, z], 0xd9a05c); for (const s of [-1, 1]) k.box(0.1, 1.2, 0.8, [x + s * 0.75, 0.6, z], 0x3a4a5a); k.box(0.5, 0.12, 0.36, [x - 0.3, 1.36, z], pick([0xd8503f, 0x3f7fd0, 0xe8b03a], x + z)); }
+    k.box(3.4, 0.16, 1.5, [0, 2.5, -2.6], 0x8a5530); for (const s of [-1, 1]) k.box(0.16, 2.5, 1.4, [s * 1.6, 1.25, -2.6], 0x6a4024); k.box(3.2, 2.4, 0.1, [0, 1.25, -3.25], 0x6a4024); k.box(0.3, 0.34, 0.3, [1.1, 2.75, -2.6], 0xd8303c);
+    for (const z of [-1.5, 3]) { k.box(0.1, 2.6, 2.4, [-5.24, 3.6, z], 0xf2ead8); k.box(0.14, 2.3, 2.1, [-5.24, 3.6, z], 0x9fc8ff, { glow: true }); k.box(0.18, 2.4, 0.1, [-5.24, 3.6, z], 0xf2ead8); k.box(0.18, 0.1, 2.2, [-5.24, 3.6, z], 0xf2ead8); } g.add(k.done()); this.wallClock = clock(g, 0.75, [0, 5.4, -5.25]); this.teeth(g, 10.4, 6.6, -1.2, 'classJaws');
+  },
+  hall(g) {
+    const k = new Kit(); for (let i = 0; i < 15; i++) for (let j = 0; j < 3; j++) k.box(1.96, 0.2, 1.96, [-2 + j * 2, -0.1, 8 - i * 2], (i + j) % 2 ? 0xc9d4c4 : 0x6e8c80);
+    for (const s of [-1, 1]) { k.box(0.3, 5.6, 30, [s * 3.15, 2.8, -6], 0x86a896); k.box(0.36, 1.5, 30, [s * 3.13, 0.75, -6], 0x4f6e60); for (let i = 0; i < 6; i++) { const z = 5.4 - i * 4; for (let j = 0; j < 3; j++) { k.box(0.5, 2.5, 0.74, [s * 2.85, 1.35, z + j * 0.78], [0x3f6fa8, 0x4a7ab4, 0x3a659c][j]); k.box(0.54, 0.06, 0.4, [s * 2.84, 2.2, z + j * 0.78], 0x1c2c44); } } }
+    k.box(6.3, 0.3, 30, [0, 5.6, -6], 0x5a6e66); for (let i = 0; i < 5; i++) k.box(1.6, 0.1, 0.7, [0, 5.42, 4 - i * 5], 0xe8fff0, { glow: true }); k.box(6.3, 5.6, 0.3, [0, 2.8, -20], 0x86a896); k.box(6.3, 1.5, 0.36, [0, 0.75, -20], 0x4f6e60); k.box(0.24, 0.9, 0.7, [2.94, 2.35, 3.6], 0xd8202c); k.box(0.3, 0.34, 0.34, [2.9, 2.35, 3.6], 0xffffff); g.add(k.done());
+    // the end wall is the face of the school: two windows and a door that is a mouth
+    const f = (this.wall = new THREE.Group()); f.position.set(0, 0, -19.8); g.add(f); const wood = std(0x7a4a34), frame = std(0xd8c9a8), D = (this.mouthDoor = new THREE.Group()); D.position.set(0, 1.6, 0); f.add(D); mesh(D, block(2.9, 3.3, 0.24, 0.05), frame); mesh(D, block(2.4, 3.0, 0.34, 0.05), wood); for (const y of [-0.7, 0.7]) mesh(D, block(1.8, 1.0, 0.42, 0.05), std(0x8c5840), [0, y, 0]); mesh(D, new THREE.SphereGeometry(0.13, 12, 8), std(0xf0bd45), [0.95, 0, 0.26]);
+    this.wallEyes = [-1, 1].map((s) => { const e = new THREE.Group(); e.position.set(s * 1.7, 4.3, 0.1); f.add(e); mesh(e, block(1.5, 1.05, 0.2, 0.04), frame); e.glow = mesh(e, new THREE.PlaneGeometry(1.25, 0.82), lit(0xffb52e), [0, 0, 0.12]); e.pupil = mesh(e, new THREE.PlaneGeometry(0.2, 0.7), lit(0x1a0c08), [0, 0, 0.14]); e.halo = halo(0xff9a20, 4, 0.7); e.add(e.halo); return e; });
+    const M = (this.maw = new THREE.Group()); f.add(M); mesh(M, block(3.4, 2.7, 0.1, 0.04), lit(0x5a0c18), [0, 1.65, 0.3]); this.mawTeeth = [1, -1].map((s) => { const q = new THREE.Group(); M.add(q); for (let i = 0; i < 7; i++) mesh(q, new THREE.ConeGeometry(0.27, 1.05, 5), std(0xf4ead2), [-1.44 + i * 0.48, 0, 0.5], s > 0 ? [PI, 0, 0] : [0, 0, 0]); return q; });
+    this.hidden = new THREE.Group(); g.add(this.hidden); for (const s of [-1, 1]) for (let i = 0; i < 4; i++) { mesh(this.hidden, new THREE.PlaneGeometry(1.7, 3.2), lit(0xffd880), [s * 2.56, 1.7, 2.6 - i * 4], [0, -s * PI / 2, 0]); const h = halo(0xffc050, 4, 0.5); h.position.set(s * 2.3, 1.8, 2.6 - i * 4); this.hidden.add(h); }
+  },
   void(g) {},
 };
 
+const T0 = (shot, k) => mix(...(shot.clock || [11.5, 11.8]), k);
 const LOOKS = {}; // filled from the story
 
 export class Stage {
@@ -244,6 +266,13 @@ export class Stage {
     for (const q of story.shots) this.sets[q.set] || this.build(q.set);
   }
   build(name) { const g = (this.sets[name] = new THREE.Group()); SETS[name].call(this, g); this.scene.add(g); }
+  teeth(g, wide, high, z, name) { // two rows that can close over a room
+    this[name] = [1, -1].map((s) => { const q = new THREE.Group(); q.position.z = z; const n = Math.round(wide / 0.95); for (let i = 0; i < n; i++) mesh(q, new THREE.ConeGeometry(0.52, 2.5, 6), std(0xf4ead2), [-wide / 2 + (i + 0.5) * wide / n, 0, 0], s > 0 ? [PI, 0, 0] : [0, 0, 0]); mesh(q, block(wide, 0.7, 0.9, 0.2), std(0xa82a44), [0, s * 1.35, 0]); q.high = high; q.side = s; g.add(q); return q; });
+  }
+  school(shot, t, k) {
+    const b = shot.bite ? mix(shot.bite[0], shot.bite[1], EASE.in(clamp(k * 1.4))) : 0; for (const q of this.classJaws || []) { q.visible = b > 0.01; q.position.y = q.side > 0 ? mix(q.high + 1.4, q.high / 2 + 1, b) : mix(-1.4, q.high / 2 - 1, b); } if (this.wallClock) { this.wallClock.hour.rotation.z = -T0(shot, k) * PI / 6; this.wallClock.minute.rotation.z = -T0(shot, k) * 2 * PI; }
+    if (!this.wall) return; const live = !!shot.alive, talk = live ? 0.25 + 0.3 * Math.abs(Math.sin(t * 8)) : 0, p = shot.breath ? 0.5 + 0.5 * Math.sin(t * 7) : 0; this.wallEyes.forEach((e) => { e.visible = live; e.scale.y = live && t % 2.3 < 0.1 ? 0.1 : 1; e.pupil.position.x = 0.25 * Math.sin(t * 1.4); }); this.maw.visible = live; this.mouthDoor.visible = !live; this.mouthDoor.scale.set(1 + 0.1 * p, 1 + 0.08 * p, 1 + 3.5 * p); this.mawTeeth[0].position.y = 2.45 + talk; this.mawTeeth[1].position.y = 0.85 - talk; this.hidden.visible = !!shot.doors;
+  }
   actor(id, spec) { if (!this.people[id]) { const p = spec.kind === 'shade' ? new Shade() : spec.kind === 'beast' ? new Beast() : new Person(LOOKS[spec.who] || stranger(spec.seed || 1)); this.scene.add(p.root); this.people[id] = p; } return this.people[id]; }
   points(list, size, map = soft, blend = THREE.AdditiveBlending) { // list of [x, y, z, colour, strength]
     const p = new Float32Array(list.length * 3), c = new Float32Array(list.length * 3), q = new THREE.Color(); list.forEach((e, i) => { p.set(e.slice(0, 3), i * 3); q.set(e[3]).multiplyScalar(clamp(e[4])); c.set([q.r, q.g, q.b], i * 3); });
@@ -263,7 +292,7 @@ export class Stage {
     let s = spec; for (const [at, more] of spec.then || []) if (k >= at) s = { ...s, ...more, since: at };
     const p = this.actor(id, spec), e = EASE[s.ease || 'line'](k), a = s.at, b = s.to || a, q = s.since ? (k - s.since) / (1 - s.since) : k, y = a.length > 2 ? 1 : 0;
     p.root.visible = !s.gone; p.root.position.set(mix(a[0], b[0], e), y ? mix(a[1], b[1], e) : 0.12, mix(a[a.length - 1], b[b.length - 1], e)); p.root.rotation.set(0, mix(s.face || 0, s.turn ?? (s.face || 0), EASE.io(clamp(k * 1.6))) * PI / 180, 0); p.root.scale.setScalar(s.size || p.look?.size || 1);
-    const secs = q * dt; if (s.kind === 'shade') p.act(s.act, t, q, s.eyes); else if (s.kind === 'beast') p.act(s.act, t, q); else { const blink = !s.eyes && ['calm', 'tired', 'smile'].includes(s.mood || 'calm') && (t + (spec.seed || 0) * 0.37) % 2.9 < 0.11; p.mood(blink ? 'closed' : s.mood || 'calm', s.eyes); p.act(s.act || 'idle', t, ['fall', 'drink', 'point'].includes(s.act) ? clamp(secs / 1.1) : q, spec.seed || 0, s.shade); }
+    const secs = q * dt; if (s.kind === 'shade') p.act(s.act, t, q, s.eyes); else if (s.kind === 'beast') p.act(s.act, t, q); else { const blink = !s.eyes && ['calm', 'tired', 'smile'].includes(s.mood || 'calm') && (t + (spec.seed || 0) * 0.37) % 2.9 < 0.11; p.mood(blink ? 'closed' : s.mood || 'calm', s.eyes); p.head.visible = !s.headless; p.act(s.act || 'idle', t, ['fall', 'drink', 'point'].includes(s.act) ? clamp(secs / 1.1) : q, spec.seed || 0, s.shade); }
   }
   hud(shot, t, k, dt) {
     const c = this.ctx, S = this.story; c.globalCompositeOperation = 'source-over'; c.drawImage(this.renderer.domElement, 0, 0);
@@ -286,6 +315,7 @@ export class Stage {
       const f = shot.focus || look; this.key.target.position.set(...f); this.key.position.set(f[0] + L.from[0] * 1.6, f[1] + L.from[1] * 1.6, f[2] + L.from[2] * 1.6); this.fill.target.position.set(...f); this.fill.position.set(f[0] - L.from[0], f[1] + 4, f[2] - L.from[2]);
       this.moon.visible = !!(L.moon || L.sun); this.disc.material.color.set(L.sun ? 0xfff3c0 : L.moon); this.moonGlow.material.color.set(L.sun ? 0xffb050 : 0xff3020); const M = shot.moon || (shot.set === 'room' ? [5, 13, -95] : L.sun ? [10, 14, -120] : [9, 35, -110]); this.moon.position.set(...M); this.moon.scale.setScalar(shot.moonSize || 1); this.moon.lookAt(this.camera.position); this.sky.position.copy(this.camera.position); this.stars.position.copy(this.camera.position);
       const h = shot.clock || [11.5, 11.8], T = mix(h[0], h[1], e); for (const c of [this.clock, this.back]) if (c) { c.hour.rotation.z = -T * PI / 6; c.minute.rotation.z = -T * 2 * PI; } (this.gears || []).forEach((g) => { g.rotation.z = g.dir * t * 0.9; }); if (this.tent) { this.tent.root.visible = !!shot.tentacles; if (shot.tentacles) this.tent.grow(t, k); }
+      this.school(shot, t, k);
       if (this.bell) { const u = shot.ring === undefined ? 0 : clamp((k - shot.ring) * dt * 3); this.bell.rotation.z = 0.32 * Math.sin((k - (shot.ring || 0)) * dt * 9) * u; this.bellGlow.material.opacity = 0.4 + 0.25 * u; this.bellGlow.scale.setScalar(7 + 7 * u); this.chain.visible = !shot.nochain; this.chain.position.y = 6.3 - (shot.pull ? 0.5 * EASE.in(clamp(k * 1.5)) : 0); }
       (shot.actors || []).forEach((a) => this.place(a.id || a.who || a.kind, a, t, k, dt));
       if (shot.crowd) { const c = shot.crowd; for (let j = 0; j < c.n; j++) { const col = j % c.across, row = Math.floor(j / c.across), s = (c.seed || 0) + j; this.place('crowd' + s, { seed: s, at: [c.at[0] + (col - (c.across - 1) / 2) * (c.gap || 1.7) + (rand(s) - 0.5) * 0.5 + (row % 2) * 0.7, 0.18, c.at[1] - row * (c.deep || 1.8) + (rand(s + 5) - 0.5) * 0.5], face: (c.face || 0) + (rand(s + 9) - 0.5) * (c.vary ?? 30), act: c.act, mood: Array.isArray(c.mood) ? c.mood[s % c.mood.length] : c.mood, then: c.then }, t, k, dt); } }

@@ -15,8 +15,8 @@ One JSON file per story. Copy the shape of `boy_not_allowed_to_sleep.json`; the 
 ## Shot fields
 `say` (a sentence may run over several shots; capitals make a word red), `hold` (extra seconds, or the length of a silent shot), `pause` (silence before), `monster: true` (monster voice), `text` (title, use \n), `count` (["3","2","1"]), `set`, `light`, `music`, `sounds` ([[0..1, name, volume]]), `cam`, `actors`, `crowd`, `fx`, `focus` (where the shadows are sharp), `moon`, `moonSize`, `flash`, `quiet` (no whoosh), `hits` (camera jolts).
 - `cam`: `at`, `to`, `look`, `lookTo`, `fov` (42 to 60), `ease` (io, in, out, line), `shake`, `roll`, `rollTo`. Stay 2 to 5 units from faces. A person is 2.6 tall, eyes at 2.0. The picture is tall and narrow: about 30 degrees wide.
-- people: `{"who": NAME, "at": [x, z] or [x, y, z], "to", "face": degrees (0 looks to +z, 90 to +x), "turn", "act", "mood", "eyes": "#ff2018" (glowing), "then": [[0.5, {"mood": "shock"}]]}`. `"gone": true` hides. Use `id` for a second copy of one person.
-- acts: idle walk run tremble drink hold point warn fall floor sleep nod pull breathe cheer horror summon still. For running, move about 7 units a second.
+- people: `{"who": NAME, "at": [x, z] or [x, y, z], "to", "face": degrees (0 looks to +z, 90 to +x), "turn", "act", "mood", "eyes": "#ff2018" (glowing), "then": [[0.5, {"mood": "shock"}]]}`. `"gone": true` hides, `"headless": true` leaves empty clothes. Use `id` for a second copy of one person.
+- acts: idle walk run tremble drink hold point warn fall floor sleep nod pull breathe cheer horror summon still hide. For running, move about 7 units a second.
 - moods: calm tired closed peace scared shock brave evil grin smile happy.
 - creatures: `kind: "shade"` (5.6 tall; acts idle loom knock point aim whisper no wave; `eyes`) and `kind: "beast"` (7 tall; asleep wake roar).
 - `cast`: skin, hair, top, legs, shoes, hood, stripe (numbers), suit, moustache, style: messy short long cap bun bald tophat, size.
@@ -29,10 +29,14 @@ One JSON file per story. Copy the shape of `boy_not_allowed_to_sleep.json`; the 
 - `room`: window at [0.1, 2.9, -4.4], people around [0, 0.5], bed on the left, creatures outside at z -6 to -8, y -1.7.
 - `mirror`: person at [1.4, 2.5] facing 182, reflection at [-0.1, -1.5].
 - `tower`: beast at [0, -0.3, -5], bell above, chain at [0, 0.8]; `pull`, `ring`, `nochain`.
+- `classroom`: 11 wide, board at z -5.3, teacher's desk at [0, -2.6], children around [0, 1]. `bite: [from, to]` closes the teeth, `clock` sets the wall clock. Light: school or morning.
+- `hall`: 6 wide, from z 8 to the end wall at z -20 with a door. `breath: true` makes the door breathe, `alive: true` turns the wall into a face, `doors: true` opens the glowing hidden doors, alarm box at [2.9, 2.35, 3.6]. Light: hall or alarm.
 - `void`: black, optional `eyes`.
 New sets, props, creatures and acts go in `stage/story.js` (`SETS`, `Person.act`, new classes in `actor()`).
 
-## Ideas not used yet
+**Make the stories in `PLAN.md` first, in order.** Its scripts are the narration.
+
+## More ideas for after the plan
 1. In this town, your shadow can leave you. Hers comes back with somebody else's face.
 2. In this town, everyone gets one lie. He used his to hide something terrible.
 3. In this town, nobody may look up. One girl sees what is holding the sky.
