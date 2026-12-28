@@ -11,7 +11,7 @@ from . import duel, producer, story
 from .config import ROOT
 
 LOG = ROOT / "published" / "log.json"
-VIDEOS, HOURS_APART = 60, 3
+VIDEOS, HOURS_APART = 60, 2
 LAST_DUEL = 4  # stories replace the duels after this one
 UPLOAD = "https://www.googleapis.com/upload/youtube/v3/videos"
 WEAPONS = {

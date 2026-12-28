@@ -230,7 +230,7 @@ def tournament(a):
 def next_battle(a):
     """30-day plan: make the next video, a picture sheet and the upload request"""
     if league.too_soon():
-        print("TOO SOON: the last video was posted less than 3 hours ago.")
+        print("TOO SOON: the last video was posted less than 2 hours ago.")
         return
     facts = league.prepare(a.out)
     print(json.dumps(facts, indent=1, ensure_ascii=False) if facts else "FINISHED: all 60 videos are posted.")
@@ -246,7 +246,7 @@ def check_story(a):
 def make_story(a):
     """make a story video, a picture sheet and the upload request"""
     if league.too_soon():
-        print("TOO SOON to post it yet: the last video was posted less than 3 hours ago.")
+        print("TOO SOON to post it yet: the last video was posted less than 2 hours ago.")
     print(json.dumps(league.prepare_story(a.script, a.out), indent=1, ensure_ascii=False))
 
 

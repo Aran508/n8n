@@ -70,7 +70,12 @@ Sixty 3D videos: three knockout cups with all 16 fighters, and a friendly countr
 3. YouTube opens an upload address through the owner's own connection, using `request.json`.
 4. `uv run aimos send-battle FOLDER ADDRESS` uploads the video and writes `published/log.json`, which is then pushed.
 
-The log decides what comes next. A video that is in it is never posted again, and posts are at least 3 hours apart.
+The log decides what comes next. A video that is in it is never posted again, and posts are at least 2 hours apart.
+
+### Stories in 3D
+
+`engine/story.py` turns a script from `stories/` into a narrated Short: voice, monster voice, music, sound effects and captions, drawn by `stage/story.js`. `stories/GUIDE.md` explains how to write one.
+From 29 December 2026 the channel posts two new stories a day. They replace the duels, which stop after duel 4.
 
 ### Weapon Duel in 3D 
 

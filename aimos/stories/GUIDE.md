@@ -1,0 +1,45 @@
+# Writing an "In this town" story
+
+One JSON file per story. Copy the shape of `boy_not_allowed_to_sleep.json`; the engine turns it into a narrated 3D Short.
+
+    uv run --no-sync aimos check-story stories/NAME.json OUT   # three pictures of every shot, about a minute
+    uv run --no-sync aimos make-story  stories/NAME.json OUT   # final.mp4, sheet.png, request.json, about 5 minutes
+
+## The story
+- 110 to 150 spoken words, 25 to 32 shots, 40 to 60 seconds. Shots last 0.7 to 2.5 seconds.
+- First shot: "In this town, <strange rule>." with the scariest or strangest picture and a short `text`. No introduction.
+- Then: what happens to rule breakers, one child breaks the rule, a surprise turns the danger around (the monster is not the villain), a brave act, a calm moment, and a last twist that is clear from the picture alone.
+- Spooky, never bloody. No real people, brands, game names or other creators' stories. Every story needs a new rule, new twist, new lead character and at least one new prop, set or creature, so that no two videos feel alike.
+- Title: under 100 characters, one emoji, ends with "| In This Town". The description says it is original and made with AI tools.
+
+## Shot fields
+`say` (a sentence may run over several shots; capitals make a word red), `hold` (extra seconds, or the length of a silent shot), `pause` (silence before), `monster: true` (monster voice), `text` (title, use \n), `count` (["3","2","1"]), `set`, `light`, `music`, `sounds` ([[0..1, name, volume]]), `cam`, `actors`, `crowd`, `fx`, `focus` (where the shadows are sharp), `moon`, `moonSize`, `flash`, `quiet` (no whoosh), `hits` (camera jolts).
+- `cam`: `at`, `to`, `look`, `lookTo`, `fov` (42 to 60), `ease` (io, in, out, line), `shake`, `roll`, `rollTo`. Stay 2 to 5 units from faces. A person is 2.6 tall, eyes at 2.0. The picture is tall and narrow: about 30 degrees wide.
+- people: `{"who": NAME, "at": [x, z] or [x, y, z], "to", "face": degrees (0 looks to +z, 90 to +x), "turn", "act", "mood", "eyes": "#ff2018" (glowing), "then": [[0.5, {"mood": "shock"}]]}`. `"gone": true` hides. Use `id` for a second copy of one person.
+- acts: idle walk run tremble drink hold point warn fall floor sleep nod pull breathe cheer horror summon still. For running, move about 7 units a second.
+- moods: calm tired closed peace scared shock brave evil grin smile happy.
+- creatures: `kind: "shade"` (5.6 tall; acts idle loom knock point aim whisper no wave; `eyes`) and `kind: "beast"` (7 tall; asleep wake roar).
+- `cast`: skin, hair, top, legs, shoes, hood, stripe (numbers), suit, moustache, style: messy short long cap bun bald tophat, size.
+- fx: dust, embers of any `color`; vanish; dreams (`to`); wave; burst; glow; zzz. `crowd`: n, across, at, gap, deep, act, mood, seed, face.
+- light: rednight bluenight room tower dawn morning dread. music: dread chase magic calm none.
+- sounds: boom hit heart growl roar ticks gong glass gulp knock breath whisper riser morph chain bell blast poof whoosh birds sting. Footsteps of runners are automatic.
+
+## Places
+- `town`: street along z from 20 to -25, x -3 to 3. Hero's house window at [-6.2, 2.8, 3.65]. Square around [0, -35], crowd at z -28. Stage: [0, 1.46, -42.6]. Clock at [0, 13.9, -47], set it with `clock`. Mansion at x 40: garden [40, 2.75, 8], window [40, 7.35, 3.95], fence at z 12.2 (keep the camera in front of it at z below 12, or far away). `tentacles: true`.
+- `room`: window at [0.1, 2.9, -4.4], people around [0, 0.5], bed on the left, creatures outside at z -6 to -8, y -1.7.
+- `mirror`: person at [1.4, 2.5] facing 182, reflection at [-0.1, -1.5].
+- `tower`: beast at [0, -0.3, -5], bell above, chain at [0, 0.8]; `pull`, `ring`, `nochain`.
+- `void`: black, optional `eyes`.
+New sets, props, creatures and acts go in `stage/story.js` (`SETS`, `Person.act`, new classes in `actor()`).
+
+## Ideas not used yet
+1. In this town, your shadow can leave you. Hers comes back with somebody else's face.
+2. In this town, everyone gets one lie. He used his to hide something terrible.
+3. In this town, nobody may look up. One girl sees what is holding the sky.
+4. In this town, every door must be locked at 3:33, from the outside.
+5. In this town, birthdays are forbidden. The cake has one candle too many.
+6. In this town, the rain takes your memories. One boy finds a note in his own handwriting.
+7. In this town, you never answer the phone. It rings, and it is his own voice.
+8. In this town, statues move when you blink. The last one is smiling.
+9. In this town, laughing is a crime. The clown in the prison is the only honest man.
+10. In this town, everyone wears a mask. She takes hers off.
