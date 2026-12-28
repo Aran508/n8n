@@ -1,0 +1,1827 @@
+{
+ "title": "Never Enter The Forest 🌲👁️ | In This Town",
+ "description": "Somebody must always watch the forest, because the trees move when nobody is looking. Then Maya blinked... Could you keep your eyes open?\n\nAn original 3D animated story with our own characters. Made with AI tools; not affiliated with any game.\n\n#shorts #scarystory #animation #mystery #inthistown",
+ "tags": [
+  "in this town",
+  "scary story",
+  "forest horror story",
+  "3d animation",
+  "blocky animation",
+  "animated story"
+ ],
+ "cast": {
+  "maya": {
+   "skin": 12089416,
+   "hair": 3808276,
+   "top": 15224890,
+   "stripe": 16767082,
+   "legs": 3493998,
+   "shoes": 15921396,
+   "style": "long",
+   "size": 1
+  },
+  "grandpa": {
+   "skin": 15780000,
+   "hair": 14999772,
+   "top": 6982234,
+   "legs": 4864560,
+   "style": "short",
+   "moustache": true,
+   "size": 1
+  }
+ },
+ "shots": [
+  {
+   "set": "forest",
+   "light": "forest",
+   "say": "In this town, somebody must ALWAYS watch the forest.",
+   "text": "NEVER\nBLINK",
+   "forest": {
+    "front": -9,
+    "jump": [
+     0.5,
+     -1.4
+    ],
+    "eyes": "#ffb43a"
+   },
+   "cam": {
+    "at": [
+     0.4,
+     2.5,
+     8.4
+    ],
+    "look": [
+     0,
+     3,
+     0
+    ],
+    "to": [
+     0.2,
+     2.35,
+     6.6
+    ],
+    "lookTo": [
+     0,
+     2.8,
+     0
+    ],
+    "fov": 54
+   },
+   "focus": [
+    0,
+    1,
+    1
+   ],
+   "actors": [
+    {
+     "who": "maya",
+     "at": [
+      0,
+      2.6
+     ],
+     "act": "tremble",
+     "mood": "scared",
+     "then": [
+      [
+       0.5,
+       {
+        "mood": "shock"
+       }
+      ]
+     ]
+    }
+   ],
+   "hits": [
+    0.5
+   ],
+   "sounds": [
+    [
+     0,
+     "boom"
+    ],
+    [
+     0.42,
+     "creak",
+     1.6
+    ],
+    [
+     0.5,
+     "hit"
+    ]
+   ]
+  },
+  {
+   "set": "forest",
+   "light": "forest",
+   "say": "Because the trees move",
+   "forest": {
+    "front": -9
+   },
+   "cam": {
+    "at": [
+     0.5,
+     2.2,
+     7
+    ],
+    "look": [
+     0,
+     3.3,
+     -8
+    ],
+    "to": [
+     0.3,
+     2.2,
+     5
+    ],
+    "lookTo": [
+     0,
+     3.3,
+     -8
+    ],
+    "fov": 52
+   },
+   "focus": [
+    0,
+    1,
+    -6
+   ],
+   "sounds": [
+    [
+     0,
+     "whisper",
+     0.8
+    ]
+   ]
+  },
+  {
+   "set": "forest",
+   "light": "forest",
+   "say": "when nobody is looking.",
+   "forest": {
+    "front": -9,
+    "jump": [
+     0.45,
+     -3.6
+    ],
+    "eyes": "#ffb43a"
+   },
+   "blink": 0.45,
+   "cam": {
+    "at": [
+     0.3,
+     2.2,
+     5
+    ],
+    "look": [
+     0,
+     3.3,
+     -8
+    ],
+    "to": [
+     0.2,
+     2.2,
+     4.4
+    ],
+    "lookTo": [
+     0,
+     3.2,
+     -8
+    ],
+    "fov": 52
+   },
+   "focus": [
+    0,
+    1,
+    -4
+   ],
+   "hold": 0.25,
+   "sounds": [
+    [
+     0.4,
+     "creak",
+     1.6
+    ],
+    [
+     0.47,
+     "hit",
+     0.8
+    ]
+   ]
+  },
+  {
+   "set": "forest",
+   "light": "watch",
+   "music": "dread",
+   "say": "For eighty years,",
+   "cam": {
+    "at": [
+     -0.7,
+     2.05,
+     -0.6
+    ],
+    "look": [
+     0,
+     1.95,
+     2.4
+    ],
+    "to": [
+     -0.4,
+     2.05,
+     -0.2
+    ],
+    "lookTo": [
+     0,
+     1.95,
+     2.4
+    ],
+    "fov": 46
+   },
+   "focus": [
+    0,
+    1,
+    3
+   ],
+   "actors": [
+    {
+     "who": "grandpa",
+     "at": [
+      0,
+      2.4
+     ],
+     "face": 180,
+     "act": "still",
+     "mood": "tired"
+    }
+   ],
+   "sounds": [
+    [
+     0,
+     "ticks",
+     0.5
+    ]
+   ],
+   "fence": false
+  },
+  {
+   "set": "forest",
+   "light": "dayback",
+   "music": "dread",
+   "say": "the villagers took turns staring at them,",
+   "cam": {
+    "at": [
+     1.4,
+     2.4,
+     -3.4
+    ],
+    "look": [
+     0,
+     1.9,
+     3
+    ],
+    "to": [
+     -1.2,
+     2.3,
+     -3
+    ],
+    "lookTo": [
+     0,
+     1.9,
+     3
+    ],
+    "fov": 50
+   },
+   "focus": [
+    0,
+    1,
+    3
+   ],
+   "crowd": {
+    "n": 6,
+    "across": 3,
+    "at": [
+     0,
+     2.2
+    ],
+    "gap": 1.45,
+    "deep": -1.7,
+    "face": 180,
+    "vary": 12,
+    "act": "still",
+    "mood": [
+     "brave",
+     "scared",
+     "tired"
+    ],
+    "seed": 44
+   },
+   "sounds": [
+    [
+     0,
+     "birds",
+     0.5
+    ]
+   ],
+   "fence": false
+  },
+  {
+   "set": "forest",
+   "light": "watch",
+   "music": "dread",
+   "say": "day and night.",
+   "cam": {
+    "at": [
+     -1.2,
+     2.3,
+     -3
+    ],
+    "look": [
+     0,
+     1.9,
+     3
+    ],
+    "to": [
+     0.2,
+     2.2,
+     -2.3
+    ],
+    "lookTo": [
+     0,
+     1.9,
+     3
+    ],
+    "fov": 50
+   },
+   "focus": [
+    0,
+    1,
+    3
+   ],
+   "crowd": {
+    "n": 6,
+    "across": 3,
+    "at": [
+     0,
+     2.2
+    ],
+    "gap": 1.45,
+    "deep": -1.7,
+    "face": 180,
+    "vary": 12,
+    "act": "tremble",
+    "mood": [
+     "scared",
+     "tired"
+    ],
+    "seed": 44
+   },
+   "sounds": [
+    [
+     0,
+     "heart",
+     0.7
+    ]
+   ],
+   "fence": false
+  },
+  {
+   "set": "forest",
+   "light": "watch",
+   "music": "dread",
+   "say": "Tonight, it was Maya's turn.",
+   "cam": {
+    "at": [
+     1.1,
+     2,
+     -1.6
+    ],
+    "look": [
+     0,
+     1.85,
+     2.4
+    ],
+    "to": [
+     0.6,
+     2,
+     -0.8
+    ],
+    "lookTo": [
+     0,
+     1.9,
+     2.4
+    ],
+    "fov": 46
+   },
+   "focus": [
+    0,
+    1,
+    3
+   ],
+   "actors": [
+    {
+     "who": "maya",
+     "at": [
+      0,
+      2.4
+     ],
+     "face": 180,
+     "act": "idle",
+     "mood": "brave"
+    }
+   ],
+   "sounds": [
+    [
+     0,
+     "hit",
+     0.6
+    ]
+   ],
+   "fence": false
+  },
+  {
+   "set": "forest",
+   "light": "watch",
+   "music": "none",
+   "say": "She sneezed.",
+   "cam": {
+    "at": [
+     0.5,
+     2,
+     -0.7
+    ],
+    "look": [
+     0,
+     1.9,
+     2.4
+    ],
+    "to": [
+     0.4,
+     2,
+     -0.4
+    ],
+    "lookTo": [
+     0,
+     1.9,
+     2.4
+    ],
+    "fov": 46
+   },
+   "focus": [
+    0,
+    1,
+    3
+   ],
+   "hits": [
+    0.5
+   ],
+   "hold": 0.2,
+   "actors": [
+    {
+     "who": "maya",
+     "at": [
+      0,
+      2.4
+     ],
+     "face": 180,
+     "act": "sneeze",
+     "mood": "closed"
+    }
+   ],
+   "sounds": [
+    [
+     "sneezed",
+     "sneeze",
+     1.5
+    ]
+   ],
+   "fence": false
+  },
+  {
+   "set": "forest",
+   "light": "forest",
+   "say": "ONE blink.",
+   "music": "none",
+   "quiet": true,
+   "forest": {
+    "front": -9,
+    "jump": [
+     0.5,
+     -1.3
+    ],
+    "eyes": "#ffb43a"
+   },
+   "blink": 0.5,
+   "cam": {
+    "at": [
+     0.2,
+     2.1,
+     4.6
+    ],
+    "look": [
+     0,
+     3,
+     -8
+    ],
+    "to": [
+     0.2,
+     2.1,
+     4.4
+    ],
+    "lookTo": [
+     0,
+     3,
+     -8
+    ],
+    "fov": 54
+   },
+   "focus": [
+    0,
+    1,
+    -2
+   ],
+   "hold": 0.3,
+   "sounds": [
+    [
+     0.45,
+     "creak",
+     1.8
+    ],
+    [
+     0.52,
+     "boom",
+     0.8
+    ]
+   ]
+  },
+  {
+   "set": "forest",
+   "light": "forest",
+   "say": "And the trees were at the fence.",
+   "forest": {
+    "front": -1.3,
+    "eyes": "#ffb43a",
+    "act": "talk"
+   },
+   "cam": {
+    "at": [
+     1.5,
+     1.5,
+     3.8
+    ],
+    "look": [
+     0.6,
+     2.9,
+     -2
+    ],
+    "to": [
+     0.6,
+     1.6,
+     2.6
+    ],
+    "lookTo": [
+     0,
+     3,
+     -2
+    ],
+    "fov": 56,
+    "shake": 0.4
+   },
+   "focus": [
+    0,
+    1,
+    -1
+   ],
+   "sounds": [
+    [
+     0,
+     "creak",
+     1.4
+    ],
+    [
+     0.4,
+     "growl",
+     0.7
+    ]
+   ]
+  },
+  {
+   "set": "forest",
+   "light": "watch",
+   "music": "none",
+   "say": "She blinked again.",
+   "cam": {
+    "at": [
+     -0.4,
+     2,
+     -1.1
+    ],
+    "look": [
+     0,
+     1.95,
+     2.4
+    ],
+    "to": [
+     -0.2,
+     2,
+     -0.5
+    ],
+    "lookTo": [
+     0,
+     1.95,
+     2.4
+    ],
+    "fov": 44
+   },
+   "focus": [
+    0,
+    1,
+    3
+   ],
+   "actors": [
+    {
+     "who": "maya",
+     "at": [
+      0,
+      2.4
+     ],
+     "face": 180,
+     "act": "still",
+     "mood": "shock",
+     "then": [
+      [
+       0.35,
+       {
+        "mood": "closed"
+       }
+      ],
+      [
+       0.62,
+       {
+        "mood": "shock"
+       }
+      ]
+     ]
+    }
+   ],
+   "sounds": [
+    [
+     0,
+     "heart",
+     0.9
+    ]
+   ],
+   "fence": false
+  },
+  {
+   "set": "room",
+   "light": "forest",
+   "say": "They were at her door.",
+   "cam": {
+    "at": [
+     0.8,
+     2.3,
+     4.3
+    ],
+    "look": [
+     0.1,
+     2.7,
+     -4.4
+    ],
+    "to": [
+     0.5,
+     2.4,
+     3.4
+    ],
+    "lookTo": [
+     0.1,
+     2.8,
+     -4.4
+    ],
+    "fov": 56,
+    "shake": 0.4
+   },
+   "focus": [
+    0,
+    1,
+    -3
+   ],
+   "hits": [
+    0.05
+   ],
+   "actors": [
+    {
+     "kind": "tree",
+     "id": "t1",
+     "seed": 1,
+     "at": [
+      -0.9,
+      -0.2,
+      -6.4
+     ],
+     "act": "talk",
+     "eyes": "#ffb43a"
+    },
+    {
+     "kind": "tree",
+     "id": "t2",
+     "seed": 2,
+     "at": [
+      1.15,
+      0.1,
+      -6.9
+     ],
+     "act": "talk",
+     "eyes": "#ffb43a"
+    },
+    {
+     "kind": "tree",
+     "id": "t3",
+     "seed": 3,
+     "at": [
+      0.2,
+      0.5,
+      -9
+     ],
+     "act": "talk",
+     "eyes": "#ffb43a"
+    },
+    {
+     "who": "maya",
+     "at": [
+      -1.0,
+      -1.1
+     ],
+     "face": 180,
+     "act": "horror"
+    }
+   ],
+   "sounds": [
+    [
+     0,
+     "knock",
+     1.5
+    ],
+    [
+     0.3,
+     "knock",
+     1.5
+    ],
+    [
+     0.5,
+     "creak",
+     1.6
+    ]
+   ]
+  },
+  {
+   "set": "room",
+   "light": "forest",
+   "say": "Then a giant deer",
+   "cam": {
+    "at": [
+     0.3,
+     2.2,
+     1.4
+    ],
+    "look": [
+     0.1,
+     3.1,
+     -6
+    ],
+    "to": [
+     0.2,
+     2.3,
+     0.6
+    ],
+    "lookTo": [
+     0.1,
+     3,
+     -6
+    ],
+    "fov": 54
+   },
+   "focus": [
+    0,
+    1,
+    -4
+   ],
+   "actors": [
+    {
+     "kind": "deer",
+     "at": [
+      0.1,
+      -2.6,
+      -15
+     ],
+     "to": [
+      0.1,
+      -3.1,
+      -12.6
+     ],
+     "act": "idle"
+    }
+   ],
+   "sounds": [
+    [
+     "giant",
+     "boom",
+     0.8
+    ],
+    [
+     0.3,
+     "creak",
+     1.2
+    ]
+   ]
+  },
+  {
+   "set": "room",
+   "light": "forest",
+   "say": "with burning eyes bent down to her window.",
+   "cam": {
+    "at": [
+     0.3,
+     2.4,
+     0
+    ],
+    "look": [
+     0.1,
+     3.6,
+     -9
+    ],
+    "to": [
+     0.1,
+     2.7,
+     -3.4
+    ],
+    "lookTo": [
+     0.1,
+     3.4,
+     -9
+    ],
+    "fov": 52
+   },
+   "focus": [
+    0,
+    1,
+    -4
+   ],
+   "actors": [
+    {
+     "kind": "deer",
+     "at": [
+      0.1,
+      -3.1,
+      -12.6
+     ],
+     "to": [
+      0.1,
+      -2.9,
+      -12.6
+     ],
+     "act": "bend"
+    }
+   ],
+   "sounds": [
+    [
+     "bent",
+     "creak",
+     1.8
+    ],
+    [
+     0.5,
+     "breath",
+     1.2
+    ]
+   ]
+  },
+  {
+   "set": "room",
+   "light": "forest",
+   "music": "none",
+   "monster": true,
+   "say": "WE ARE NOT HUNTING YOU.",
+   "cam": {
+    "at": [
+     -0.3,
+     2.7,
+     -4.6
+    ],
+    "look": [
+     0.1,
+     3.5,
+     -9
+    ],
+    "to": [
+     0,
+     2.8,
+     -4.9
+    ],
+    "lookTo": [
+     0.1,
+     3.5,
+     -9
+    ],
+    "fov": 52
+   },
+   "focus": [
+    0,
+    1,
+    -4
+   ],
+   "actors": [
+    {
+     "kind": "deer",
+     "at": [
+      0.1,
+      -2.9,
+      -12.6
+     ],
+     "act": "talk"
+    }
+   ],
+   "sounds": [
+    [
+     0,
+     "breath",
+     0.8
+    ]
+   ]
+  },
+  {
+   "set": "forest",
+   "light": "forest",
+   "say": "WE ARE RUNNING.",
+   "monster": true,
+   "music": "chase",
+   "forest": {
+    "front": -16,
+    "to": -9,
+    "ease": "line",
+    "eyes": "#ffb43a"
+   },
+   "cam": {
+    "at": [
+     1.4,
+     1.6,
+     5.6
+    ],
+    "look": [
+     0,
+     4.2,
+     -4
+    ],
+    "to": [
+     0.9,
+     1.6,
+     6.2
+    ],
+    "lookTo": [
+     0,
+     4.0,
+     -3
+    ],
+    "fov": 58,
+    "shake": 0.9
+   },
+   "focus": [
+    0,
+    1,
+    -5
+   ],
+   "actors": [
+    {
+     "kind": "deer",
+     "at": [
+      0,
+      -9
+     ],
+     "to": [
+      0,
+      -4.2
+     ],
+     "act": "run"
+    }
+   ],
+   "sounds": [
+    [
+     "running",
+     "riser",
+     0.8
+    ],
+    [
+     0.1,
+     "rumble",
+     1
+    ]
+   ],
+   "fence": false
+  },
+  {
+   "set": "forest",
+   "light": "watch",
+   "music": "none",
+   "say": "Maya looked past the trees.",
+   "cam": {
+    "at": [
+     0.8,
+     1.6,
+     -0.9
+    ],
+    "look": [
+     0,
+     1.95,
+     2.4
+    ],
+    "to": [
+     0.4,
+     1.5,
+     -0.3
+    ],
+    "lookTo": [
+     0,
+     2.05,
+     2.4
+    ],
+    "fov": 46
+   },
+   "focus": [
+    0,
+    1,
+    3
+   ],
+   "actors": [
+    {
+     "who": "maya",
+     "at": [
+      0,
+      2.4
+     ],
+     "face": 200,
+     "turn": 178,
+     "act": "idle",
+     "mood": "scared"
+    }
+   ],
+   "sounds": [
+    [
+     0,
+     "heart",
+     0.8
+    ]
+   ],
+   "fence": false
+  },
+  {
+   "set": "forest",
+   "light": "forest",
+   "say": "And the mountain behind them...",
+   "music": "none",
+   "forest": {
+    "front": -6,
+    "eyes": "#ffb43a"
+   },
+   "cam": {
+    "at": [
+     0,
+     2.4,
+     8
+    ],
+    "look": [
+     0,
+     6,
+     -20
+    ],
+    "to": [
+     0,
+     6,
+     6
+    ],
+    "lookTo": [
+     0,
+     17,
+     -60
+    ],
+    "fov": 52
+   },
+   "focus": [
+    0,
+    1,
+    -5
+   ],
+   "moon": [
+    -26,
+    46,
+    -110
+   ],
+   "hold": 0.15,
+   "sounds": [
+    [
+     0.2,
+     "rumble",
+     1.2
+    ]
+   ]
+  },
+  {
+   "set": "forest",
+   "light": "forest",
+   "say": "opened its EYE.",
+   "music": "none",
+   "quiet": true,
+   "forest": {
+    "front": -6,
+    "eyes": "#ffb43a"
+   },
+   "gaze": [
+    0,
+    1
+   ],
+   "gazeFast": 2,
+   "cam": {
+    "at": [
+     0,
+     6,
+     6
+    ],
+    "look": [
+     0,
+     18,
+     -60
+    ],
+    "to": [
+     0,
+     9,
+     -4
+    ],
+    "lookTo": [
+     0,
+     20,
+     -70
+    ],
+    "ease": "in",
+    "fov": 50,
+    "shake": 0.7
+   },
+   "focus": [
+    0,
+    1,
+    -5
+   ],
+   "moon": [
+    -26,
+    46,
+    -110
+   ],
+   "hold": 0.55,
+   "hits": [
+    0.35
+   ],
+   "sounds": [
+    [
+     0,
+     "rumble",
+     1.4
+    ],
+    [
+     "eye",
+     "boom",
+     1.1
+    ],
+    [
+     0.55,
+     "roar",
+     1
+    ]
+   ]
+  },
+  {
+   "set": "forest",
+   "light": "watch",
+   "music": "chase",
+   "say": "So she did what nobody had ever dared.",
+   "cam": {
+    "at": [
+     0.8,
+     1.9,
+     9.6
+    ],
+    "look": [
+     0,
+     1.8,
+     14.2
+    ],
+    "to": [
+     0.7,
+     1.9,
+     -2.4
+    ],
+    "lookTo": [
+     0,
+     1.8,
+     1.8
+    ],
+    "ease": "line",
+    "fov": 50
+   },
+   "focus": [
+    0,
+    1,
+    6
+   ],
+   "actors": [
+    {
+     "who": "maya",
+     "at": [
+      0,
+      14.2
+     ],
+     "to": [
+      0,
+      1.8
+     ],
+     "face": 180,
+     "act": "run",
+     "mood": "brave"
+    }
+   ],
+   "gate": [
+    0,
+    0
+   ],
+   "fence": false
+  },
+  {
+   "set": "forest",
+   "light": "watch",
+   "music": "chase",
+   "say": "She opened the gate.",
+   "gate": [
+    0,
+    1
+   ],
+   "cam": {
+    "at": [
+     0.6,
+     2,
+     -4.4
+    ],
+    "look": [
+     0,
+     1.8,
+     1
+    ],
+    "to": [
+     0.3,
+     2.1,
+     -3.4
+    ],
+    "lookTo": [
+     0,
+     1.9,
+     1
+    ],
+    "fov": 50
+   },
+   "focus": [
+    0,
+    1,
+    1
+   ],
+   "hits": [
+    0.45
+   ],
+   "actors": [
+    {
+     "who": "maya",
+     "at": [
+      0,
+      1.1
+     ],
+     "face": 180,
+     "act": "summon",
+     "mood": "brave"
+    }
+   ],
+   "sounds": [
+    [
+     "opened",
+     "creak",
+     1.8
+    ],
+    [
+     "gate",
+     "hit"
+    ]
+   ]
+  },
+  {
+   "set": "forest",
+   "light": "forest",
+   "say": "The forest rushed in",
+   "music": "chase",
+   "gate": [
+    1,
+    1
+   ],
+   "forest": {
+    "front": -4,
+    "to": 9.5,
+    "ease": "in",
+    "eyes": "#ffb43a"
+   },
+   "cam": {
+    "at": [
+     0,
+     2.2,
+     13
+    ],
+    "look": [
+     0,
+     3.2,
+     0
+    ],
+    "to": [
+     0,
+     2,
+     14
+    ],
+    "lookTo": [
+     0,
+     3.6,
+     0
+    ],
+    "fov": 60,
+    "shake": 1.2
+   },
+   "focus": [
+    0,
+    1,
+    3
+   ],
+   "sounds": [
+    [
+     0,
+     "rumble",
+     1.5
+    ],
+    [
+     0.3,
+     "creak",
+     1.6
+    ],
+    [
+     0.5,
+     "creak",
+     1.6
+    ]
+   ]
+  },
+  {
+   "set": "forest",
+   "light": "watch",
+   "say": "and wrapped its branches around the town,",
+   "music": "magic",
+   "gate": [
+    1,
+    1
+   ],
+   "forest": {
+    "front": 19,
+    "grow": [
+     0.5,
+     1.25
+    ],
+    "lean": 0.7,
+    "turned": true,
+    "eyes": "#ffb43a",
+    "path": 3.6
+   },
+   "cam": {
+    "at": [
+     0,
+     2.6,
+     -3
+    ],
+    "look": [
+     0,
+     3.6,
+     12
+    ],
+    "to": [
+     0,
+     2.2,
+     0.5
+    ],
+    "lookTo": [
+     0,
+     4.4,
+     12
+    ],
+    "fov": 60
+   },
+   "focus": [
+    0,
+    1,
+    8
+   ],
+   "crowd": {
+    "n": 3,
+    "across": 3,
+    "at": [
+     0,
+     7.5
+    ],
+    "gap": 1.6,
+    "deep": 2,
+    "face": 180,
+    "act": "idle",
+    "mood": [
+     "shock",
+     "smile"
+    ],
+    "seed": 44
+   },
+   "sounds": [
+    [
+     0,
+     "creak",
+     1.5
+    ],
+    [
+     0.4,
+     "creak",
+     1.5
+    ]
+   ]
+  },
+  {
+   "set": "forest",
+   "light": "forest",
+   "say": "until the mountain could not see a single light.",
+   "music": "magic",
+   "gate": [
+    1,
+    1
+   ],
+   "forest": {
+    "front": -5,
+    "grow": [
+     0.9,
+     2.6
+    ],
+    "eyes": "#ffb43a"
+   },
+   "gaze": [
+    1,
+    0
+   ],
+   "gazeFast": 1.25,
+   "cam": {
+    "at": [
+     0,
+     5,
+     12
+    ],
+    "look": [
+     0,
+     15,
+     -60
+    ],
+    "to": [
+     0,
+     5,
+     11
+    ],
+    "lookTo": [
+     0,
+     14,
+     -60
+    ],
+    "fov": 52
+   },
+   "focus": [
+    0,
+    1,
+    -5
+   ],
+   "moon": [
+    -26,
+    46,
+    -110
+   ],
+   "sounds": [
+    [
+     0,
+     "creak",
+     1.4
+    ],
+    [
+     0.6,
+     "rumble",
+     0.8
+    ]
+   ]
+  },
+  {
+   "set": "forest",
+   "light": "morning",
+   "say": "By sunrise, the trees were smiling.",
+   "music": "calm",
+   "gate": [
+    1,
+    1
+   ],
+   "forest": {
+    "front": -1.6,
+    "act": "smile",
+    "eyes": "#fff0a8"
+   },
+   "cam": {
+    "at": [
+     1.2,
+     2.2,
+     7.6
+    ],
+    "look": [
+     0.1,
+     2.9,
+     0
+    ],
+    "to": [
+     0.4,
+     2.3,
+     6.6
+    ],
+    "lookTo": [
+     0.1,
+     2.8,
+     0
+    ],
+    "fov": 54
+   },
+   "focus": [
+    0,
+    1,
+    1
+   ],
+   "actors": [
+    {
+     "who": "maya",
+     "at": [
+      -0.1,
+      2.2
+     ],
+     "act": "cheer",
+     "mood": "happy"
+    }
+   ],
+   "sounds": [
+    [
+     0,
+     "birds"
+    ]
+   ]
+  },
+  {
+   "set": "forest",
+   "light": "dayback",
+   "music": "calm",
+   "say": "But Maya counted the hills.",
+   "cam": {
+    "at": [
+     -0.8,
+     2,
+     -1.4
+    ],
+    "look": [
+     0,
+     1.9,
+     2.4
+    ],
+    "to": [
+     -0.4,
+     2,
+     -0.7
+    ],
+    "lookTo": [
+     0,
+     1.95,
+     2.4
+    ],
+    "fov": 46
+   },
+   "focus": [
+    0,
+    1,
+    3
+   ],
+   "actors": [
+    {
+     "who": "maya",
+     "at": [
+      0,
+      2.4
+     ],
+     "face": 180,
+     "act": "point",
+     "mood": "smile",
+     "then": [
+      [
+       0.6,
+       {
+        "mood": "calm"
+       }
+      ]
+     ]
+    }
+   ],
+   "fence": false
+  },
+  {
+   "set": "forest",
+   "light": "morning",
+   "say": "Yesterday there were three.",
+   "music": "calm",
+   "hills": 3,
+   "forest": {
+    "front": -9,
+    "grow": 0.75
+   },
+   "cam": {
+    "at": [
+     0,
+     7,
+     9
+    ],
+    "look": [
+     0,
+     14,
+     -80
+    ],
+    "to": [
+     0,
+     7.5,
+     7
+    ],
+    "lookTo": [
+     0,
+     14.5,
+     -80
+    ],
+    "fov": 66
+   },
+   "focus": [
+    0,
+    1,
+    -5
+   ],
+   "count": [
+    "1",
+    "2",
+    "3"
+   ],
+   "moon": [
+    70,
+    60,
+    -110
+   ]
+  },
+  {
+   "set": "forest",
+   "light": "morning",
+   "say": "Today there were TWO.",
+   "music": "none",
+   "quiet": true,
+   "hills": 2,
+   "flash": true,
+   "forest": {
+    "front": -9,
+    "grow": 0.75
+   },
+   "cam": {
+    "at": [
+     0,
+     7.5,
+     7
+    ],
+    "look": [
+     0,
+     14.5,
+     -80
+    ],
+    "to": [
+     0,
+     8,
+     3
+    ],
+    "lookTo": [
+     0,
+     14.5,
+     -80
+    ],
+    "fov": 66
+   },
+   "focus": [
+    0,
+    1,
+    -5
+   ],
+   "hold": 0.25,
+   "sounds": [
+    [
+     "two",
+     "sting",
+     0.9
+    ],
+    [
+     0,
+     "heart",
+     0.8
+    ]
+   ],
+   "moon": [
+    70,
+    60,
+    -110
+   ]
+  },
+  {
+   "set": "forest",
+   "light": "dreadback",
+   "music": "none",
+   "say": "Do not look behind you.",
+   "monster": true,
+   "quiet": true,
+   "behind": true,
+   "gaze": [
+    0,
+    1
+   ],
+   "gazeFast": 1.7,
+   "cam": {
+    "at": [
+     0.3,
+     2.2,
+     -1.3
+    ],
+    "look": [
+     0,
+     2.75,
+     2.6
+    ],
+    "to": [
+     0.1,
+     2.2,
+     -0.9
+    ],
+    "lookTo": [
+     0,
+     2.8,
+     2.6
+    ],
+    "fov": 60,
+    "shake": 0.3
+   },
+   "focus": [
+    0,
+    1,
+    3
+   ],
+   "actors": [
+    {
+     "who": "maya",
+     "at": [
+      0,
+      2.6
+     ],
+     "face": 180,
+     "act": "still",
+     "mood": "calm",
+     "then": [
+      [
+       0.4,
+       {
+        "mood": "shock",
+        "act": "tremble"
+       }
+      ]
+     ]
+    }
+   ],
+   "hold": 0.4,
+   "sounds": [
+    [
+     0,
+     "rumble",
+     1.2
+    ],
+    [
+     0.8,
+     "boom",
+     1.3
+    ]
+   ],
+   "fence": false
+  }
+ ]
+}

@@ -205,6 +205,17 @@ class Sounds:
                 b = 0.1 * tone(self.rng.uniform(2600, 4200), 0.12, 16, self.rng.uniform(-9000, 9000))
                 out[k : k + len(b)] += b
             return out
+        if name == "creak":  # wood that bends: slow clicks that turn into a groan
+            x = t(1.3)
+            f = 38 + 60 * np.sin(np.pi * x / 1.3) ** 2 + 14 * self.noise(1.3, 1, 9)
+            clicks = np.maximum(0, np.sin(2 * np.pi * np.cumsum(f) / RATE)) ** 14
+            return 0.9 * np.convolve(clicks, 0.05 * tone(620, 0.03, 90) + 0.04 * tone(1150, 0.03, 110), mode="same") * np.sin(np.pi * x / 1.3) ** 0.5
+        if name == "sneeze":
+            a, b = t(0.3), t(0.4)
+            return np.concatenate([0.18 * noise(0.3, 900, 4000) * a / 0.3, 0.9 * noise(0.4, 700, 7000) * np.exp(-b * 13)])
+        if name == "rumble":
+            x = t(3)
+            return (0.8 * noise(3, 22, 120) + 0.4 * noise(3, 100, 700) * np.abs(np.sin(2 * np.pi * 5 * x))) * np.sin(np.pi * x / 3) ** 0.7
         if name == "sting":
             return sum(0.17 * np.tanh(3 * tone(f, 1.8, 1.8)) for f in (233, 247, 466, 494, 988))
         raise ValueError(f"Unknown sound: {name}")

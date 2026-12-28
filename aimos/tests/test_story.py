@@ -33,7 +33,7 @@ def test_every_script_is_complete(path):
     for i, q in enumerate(data["shots"]):
         assert all(made["shots"][i]["start"] - 0.1 < story.moment(made, i, k) < made["shots"][i]["end"] for k, *_ in q.get("sounds", []) if isinstance(k, str))
         for a in q.get("actors", []):
-            assert a.get("kind") in ("shade", "beast") or a["who"] in data["cast"]
+            assert a.get("kind") in ("shade", "beast", "deer", "tree") or a["who"] in data["cast"]
         for _, name, *_ in q.get("sounds", []):
             assert np.isfinite(sounds.make(name)).all()
 
