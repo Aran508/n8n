@@ -5,6 +5,8 @@ One JSON file per story. Copy the shape of `boy_not_allowed_to_sleep.json`; the 
     uv run --no-sync aimos check-story stories/NAME.json OUT   # three pictures of every shot, about a minute
     uv run --no-sync aimos make-story  stories/NAME.json OUT   # final.mp4, sheet.png, request.json, about 5 minutes
 
+`make-story` ends with `listened`: what the free listener (`engine/listen.py`) understood of the finished video. Do not post while a word is listed as `unclear`: make the sound there quieter or change the word. `caption_off_by` should stay below 0.15 seconds.
+
 ## The story
 - 110 to 150 spoken words, 25 to 32 shots, 40 to 60 seconds. Shots last 0.7 to 2.5 seconds.
 - First shot: "In this town, <strange rule>." with the scariest or strangest picture and a short `text`. No introduction.
@@ -13,7 +15,7 @@ One JSON file per story. Copy the shape of `boy_not_allowed_to_sleep.json`; the 
 - Title: under 100 characters, one emoji, ends with "| In This Town". The description says it is original and made with AI tools.
 
 ## Shot fields
-`say` (a sentence may run over several shots; capitals make a word red), `hold` (extra seconds, or the length of a silent shot), `pause` (silence before), `monster: true` (monster voice), `text` (title, use \n), `count` (["3","2","1"]), `set`, `light`, `music`, `sounds` ([[0..1, name, volume]]), `cam`, `actors`, `crowd`, `fx`, `focus` (where the shadows are sharp), `moon`, `moonSize`, `flash`, `quiet` (no whoosh), `hits` (camera jolts).
+`say` (a sentence may run over several shots; capitals make a word red), `hold` (extra seconds, or the length of a silent shot), `pause` (silence before), `monster: true` (monster voice), `text` (title, use \n), `count` (["3","2","1"]), `set`, `light`, `music`, `sounds` ([[0..1 or a word of this shot, name, volume]]: `["smashed", "glass"]` lands exactly on that word), `cam`, `actors`, `crowd`, `fx`, `focus` (where the shadows are sharp), `moon`, `moonSize`, `flash`, `quiet` (no whoosh), `hits` (camera jolts).
 - `cam`: `at`, `to`, `look`, `lookTo`, `fov` (42 to 60), `ease` (io, in, out, line), `shake`, `roll`, `rollTo`. Stay 2 to 5 units from faces. A person is 2.6 tall, eyes at 2.0. The picture is tall and narrow: about 30 degrees wide.
 - people: `{"who": NAME, "at": [x, z] or [x, y, z], "to", "face": degrees (0 looks to +z, 90 to +x), "turn", "act", "mood", "eyes": "#ff2018" (glowing), "then": [[0.5, {"mood": "shock"}]]}`. `"gone": true` hides, `"headless": true` leaves empty clothes. Use `id` for a second copy of one person.
 - acts: idle walk run tremble drink hold point warn fall floor sleep nod pull breathe cheer horror summon still hide. For running, move about 7 units a second.

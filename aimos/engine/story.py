@@ -9,32 +9,45 @@ from pathlib import Path
 
 import numpy as np
 
-from . import producer, voice
+from . import listen, producer, voice
 from .config import ROOT
 
 FPS, RATE = 30, voice.RATE
 NARRATOR, SPEED, GAP = "am_fenrir", 1.07, 0.1
+DUCK = 0.62  # how far music and effects step back while somebody speaks
 
 
-def _say(text: str, monster: bool) -> np.ndarray:
-    """One spoken sentence. The monster is the same free voice, much lower, with a breath and an echo."""
+MONSTER = {"speed": 1.0, "pitch": 0.82, "breath": 0.12, "echo": 0.3}
+
+
+def _say(text: str, monster: bool) -> tuple[np.ndarray, list[float]]:
+    """One spoken sentence and the second each word starts. The monster is the same free voice, much lower, with an echo."""
     plain = re.sub(r"\b[A-Z]{2,}\b", lambda m: m[0].lower(), text)
     if voice.engine_name() == "kokoro":
-        samples, rate = voice._kokoro().create(plain, voice="am_onyx" if monster else NARRATOR, speed=1.25 if monster else SPEED, lang="en-us")
+        samples, rate = voice._kokoro().create(plain, voice="am_onyx" if monster else NARRATOR, speed=MONSTER["speed"] if monster else SPEED, lang="en-us")
         said = voice._trim(voice._resample(np.asarray(samples, dtype=np.float32), rate))
     else:
         said = voice._trim(voice.speak(plain))
     said = said / (np.abs(said).max() + 1e-6)
-    if monster:
-        said = np.interp(np.arange(0, len(said), 0.74), np.arange(len(said)), said).astype(np.float32)
-        level = np.convolve(np.abs(said), np.ones(1200) / 1200, mode="same")
-        breath = np.random.default_rng(3).standard_normal(len(said)) * level * 0.5
-        said = np.concatenate([said + np.diff(breath, prepend=0), np.zeros(RATE // 2)])
-        for delay, amount in ((0.09, 0.4), (0.19, 0.25), (0.31, 0.14)):
-            k = int(delay * RATE)
-            said[k:] += amount * said[:-k]
-        said /= np.abs(said).max()
-    return said.astype(np.float32)
+    words = text.split()
+    heard = listen.hear(voice._resample(np.pad(said, (0, RATE // 4)), RATE, listen.HEARING)) if listen.ready() else []
+    times = listen.starts(words, [voice._word_weight(w) for w in words], heard, len(said) / RATE)
+    return (_monster(said), [t / MONSTER["pitch"] for t in times]) if monster else (said.astype(np.float32), times)
+
+
+def _monster(said: np.ndarray) -> np.ndarray:
+    """Deep and strange, but every word must stay easy to understand."""
+    said = np.interp(np.arange(0, len(said), MONSTER["pitch"]), np.arange(len(said)), said).astype(np.float32)
+    spectrum, f = np.fft.rfft(said), np.fft.rfftfreq(len(said), 1 / RATE)
+    said = np.fft.irfft(spectrum * (1 + 1.4 / (1 + ((f - 2600) / 1300) ** 2)), len(said))  # lift the consonants
+    level = np.convolve(np.abs(said), np.ones(1200) / 1200, mode="same")
+    breath = np.random.default_rng(3).standard_normal(len(said)) * level * MONSTER["breath"]
+    dry = np.concatenate([said + np.diff(breath, prepend=0), np.zeros(RATE // 2)])
+    said = dry.copy()
+    for delay, amount in ((0.09, 0.5), (0.19, 0.4), (0.31, 0.25)):
+        k = int(delay * RATE)
+        said[k:] += MONSTER["echo"] * amount * dry[:-k]
+    return (said / np.abs(said).max()).astype(np.float32)
 
 
 def plan(story: dict) -> tuple[dict, np.ndarray]:
@@ -60,16 +73,14 @@ def plan(story: dict) -> tuple[dict, np.ndarray]:
             group.append(group[-1] + 1)
         tokens = [(w, n) for n in group for w in shots[n]["say"].split()]
         for sentence in voice.sentences(" ".join(w for w, _ in tokens)):
-            count, said = len(sentence.split()), _say(sentence, bool(shot.get("monster")))
+            count, (said, times) = len(sentence.split()), _say(sentence, bool(shot.get("monster")))
             spoken = len(said) / RATE - (0.5 if shot.get("monster") else 0)
             mine, tokens = tokens[:count], tokens[count:]
-            weights = [voice._word_weight(w) for w, _ in mine]
-            t = at
-            for (w, n), weight in zip(mine, weights, strict=True):
+            for (w, n), a, b in zip(mine, times, [*times[1:], spoken], strict=True):
+                t = at + a
                 if "start" not in shots[n]:
                     shots[n]["start"] = t - 0.05
-                words.append({"text": w, "start": t, "end": t + spoken * weight / sum(weights), "monster": bool(shot.get("monster")), "shot": n})
-                t = words[-1]["end"]
+                words.append({"text": w, "start": t, "end": at + b, "monster": bool(shot.get("monster")), "shot": n})
             parts.append(said)
             at += len(said) / RATE
             quiet(GAP)
@@ -234,6 +245,34 @@ def score(shots: list[dict], n: int, s: Sounds) -> np.ndarray:
     return out
 
 
+def moment(story: dict, shot: int, word: str) -> float:
+    """The second a word of this shot is spoken, so that a sound can land exactly on it."""
+    q = story["shots"][shot]
+    for c in story["captions"]:
+        for w in c["words"]:
+            if w["text"] == word.upper() and q["start"] <= w["start"] + 0.05 < q["end"]:
+                return w["start"]
+    raise ValueError(f"Shot {shot} does not say {word!r}.")
+
+
+def _speech_power(x: np.ndarray) -> float:
+    """Strength in the range where words are understood, 300 to 4000 Hz."""
+    spectrum, f = np.fft.rfft(x), np.fft.rfftfreq(len(x), 1 / RATE)
+    return float(np.sqrt((np.abs(spectrum[(f > 300) & (f < 4000)]) ** 2).sum()) / len(x))
+
+
+def room(story: dict, speech: np.ndarray, bed: np.ndarray, clear_db: float = 7) -> np.ndarray:
+    """Turn the background down under any caption where it would come closer to the voice than `clear_db`."""
+    gain = np.ones(len(bed))
+    for c in story["captions"]:
+        a, b = int(c["start"] * RATE), min(len(bed), int(c["end"] * RATE))
+        if b - a > RATE // 50:
+            ratio = _speech_power(speech[a:b]) / (_speech_power(bed[a:b]) + 1e-9)
+            gain[a:b] = min(1, max(0.2, ratio / 10 ** (clear_db / 20)))
+    points = np.convolve(np.pad(gain[:: RATE // 200], 6, mode="edge"), np.ones(13) / 13, mode="valid")
+    return np.interp(np.arange(len(bed)), np.arange(len(points)) * (RATE // 200), points)
+
+
 def soundtrack(story: dict, speech: np.ndarray) -> np.ndarray:
     n, s = int(story["total"] / FPS * RATE), Sounds()
     effects = np.zeros(n, np.float32)
@@ -248,15 +287,16 @@ def soundtrack(story: dict, speech: np.ndarray) -> np.ndarray:
         if i and not q.get("quiet"):
             add(q["start"] - 0.2, s.make("whoosh"), 0.35)
         for k, name, *gain in q.get("sounds", []):
-            add(q["start"] + k * long, s.make(name), gain[0] if gain else 1.0)
+            add(moment(story, i, k) if isinstance(k, str) else q["start"] + k * long, s.make(name), gain[0] if gain else 1.0)
         for a in q.get("actors", []):
             if a.get("act") == "run":  # one step for every half stride of the run cycle
                 for m in range(int(np.ceil(q["start"] * 15 / np.pi - 0.5)), int(q["end"] * 15 / np.pi - 0.5) + 1):
                     add((m + 0.5) * np.pi / 15, s.make("step"), 0.6)
     speech = np.pad(speech, (0, max(0, n - len(speech))))[:n]
     level = np.convolve(np.abs(speech[:: RATE // 100]), np.ones(20) / 20, mode="same")
-    duck = np.interp(np.arange(n), np.arange(len(level)) * (RATE // 100), 1 - 0.5 * np.clip(level * 8, 0, 1))
-    return np.tanh(0.95 * speech + (0.75 * score(story["shots"], n, s) + 0.62 * effects) * duck)
+    duck = np.interp(np.arange(n), np.arange(len(level)) * (RATE // 100), 1 - DUCK * np.clip(level * 8, 0, 1))
+    bed = (0.75 * score(story["shots"], n, s) + 0.62 * effects) * duck
+    return np.tanh(0.95 * speech + bed * room(story, 0.95 * speech, bed))
 
 
 def build(script: Path, out: Path) -> dict:
@@ -272,7 +312,7 @@ def build(script: Path, out: Path) -> dict:
         w.setsampwidth(2)
         w.setframerate(RATE)
         w.writeframes((audio / np.abs(audio).max() * 32000).astype("<i2").tobytes())
-    return {"title": story["title"], "seconds": round(story["total"] / FPS, 1), **finish(out)}
+    return {"title": story["title"], "seconds": round(story["total"] / FPS, 1), **finish(out), **({"listened": listen.report(out / "final.mp4", story["captions"])} if listen.ready() else {})}
 
 
 def check(script: Path, out: Path, moments: tuple[float, ...] = (0.1, 0.5, 0.9)) -> Path:

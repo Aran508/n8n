@@ -137,6 +137,41 @@ def setup_voice(_):
 
 
 @command()
+def setup_listener(_):
+    """download the free listener that times words and checks finished videos (about 480 MB, once)"""
+    import hashlib
+    import shutil
+    import tarfile
+
+    import httpx
+
+    from . import listen
+
+    if not all((listen.folder() / f).exists() for f in listen.FILES):
+        listen.folder().mkdir(parents=True, exist_ok=True)
+        packed, seal = listen.folder() / "model.part", hashlib.sha256()
+        print("Downloading the listener ...")
+        with httpx.stream("GET", listen.URL, follow_redirects=True, timeout=120) as r, packed.open("wb") as f:
+            r.raise_for_status()
+            for block in r.iter_bytes(1 << 20):
+                f.write(block)
+                seal.update(block)
+        if seal.hexdigest() != listen.SHA256:
+            packed.unlink()
+            raise SystemExit("The download is damaged or was changed. Nothing was installed.")
+        with tarfile.open(packed) as t:
+            for m in t:
+                name = m.name.rsplit("/", 1)[-1]
+                if m.isfile() and name in listen.FILES and "test_wavs" not in m.name:
+                    partial = listen.folder() / f"{name}.part"
+                    with t.extractfile(m) as src, partial.open("wb") as dst:
+                        shutil.copyfileobj(src, dst, 1 << 20)
+                    partial.replace(listen.folder() / name)
+        packed.unlink()
+    print("Listener ready." if listen.ready() else "Listener files are here. Now run: uv sync --extra voice --extra listen")
+
+
+@command()
 def telegram_id(_):
     """show your Telegram chat ID"""
     telegram.show_chat_ids()

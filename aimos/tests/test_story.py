@@ -10,9 +10,14 @@ from engine.config import ROOT
 SCRIPTS = sorted((ROOT / "stories").glob("*.json"))
 
 
+def spoken(text, monster):
+    seconds, words = len(text) * 0.055 + (0.5 if monster else 0), text.split()
+    return np.ones(int(seconds * story.RATE), np.float32) * 0.1, [i * len(text) * 0.055 / len(words) for i in range(len(words))]
+
+
 @pytest.fixture(autouse=True)
 def quick_voice(monkeypatch):
-    monkeypatch.setattr(story, "_say", lambda text, monster: np.ones(int(len(text) * 0.055 * story.RATE), np.float32) * 0.1)
+    monkeypatch.setattr(story, "_say", spoken)
 
 
 @pytest.mark.parametrize("path", SCRIPTS, ids=lambda p: p.stem)
@@ -25,7 +30,8 @@ def test_every_script_is_complete(path):
     spoken = " ".join(w["text"] for c in made["captions"] for w in c["words"])
     assert len(spoken.split()) == len(" ".join(q.get("say", "") for q in data["shots"]).split())
     sounds = story.Sounds()
-    for q in data["shots"]:
+    for i, q in enumerate(data["shots"]):
+        assert all(made["shots"][i]["start"] - 0.1 < story.moment(made, i, k) < made["shots"][i]["end"] for k, *_ in q.get("sounds", []) if isinstance(k, str))
         for a in q.get("actors", []):
             assert a.get("kind") in ("shade", "beast") or a["who"] in data["cast"]
         for _, name, *_ in q.get("sounds", []):
@@ -37,3 +43,10 @@ def test_captions_do_not_overlap():
     made, speech = story.plan(data)
     assert all(a["end"] <= b["start"] for a, b in pairwise(made["captions"]))
     assert abs(len(speech) / story.RATE - made["shots"][-1]["end"]) < 0.01
+
+
+def test_a_loud_effect_never_covers_the_voice():
+    t = np.arange(story.RATE) / story.RATE
+    voice, bed = 0.2 * np.sin(2 * np.pi * 700 * t), 0.9 * np.sin(2 * np.pi * 900 * t)
+    gain = story.room({"captions": [{"start": 0.3, "end": 0.8}]}, voice, bed)
+    assert gain[int(0.55 * story.RATE)] < 0.21 and gain[[0, -1]] == pytest.approx([1, 1])

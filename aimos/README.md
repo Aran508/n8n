@@ -43,6 +43,7 @@ The order of work is plain code in `engine/pipeline.py`, not an AI manager.
 ## Free, with conditions
 
 - **Remotion** is free for individuals and companies of up to 3 people. Larger companies need a licence.
+- **The listener** (`engine/listen.py`) runs sherpa-onnx (Apache-2.0) with NVIDIA's parakeet-tdt-0.6b-v2 speech model (CC-BY-4.0). It times captions, picture cuts and sounds to the real voice and checks that every word in a finished story can be understood. Install: `uv sync --extra voice --extra listen`, then `aimos setup-listener` (480 MB, free).
 - **Kokoro, Ollama, FFmpeg, espeak-ng** run on your PC. They need disk space and electricity, not payment.
 - **YouTube, Instagram and Telegram** APIs have free limits; the engine stays inside YouTube's daily quota.
 - **Claude Code** is optional and uses the plan you already have, within its limits.

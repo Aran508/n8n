@@ -47,10 +47,10 @@ def engine_name() -> str:
     raise SetupNeeded("No voice found. Run: uv sync --extra voice, then: aimos setup-voice")
 
 
-def _resample(audio: np.ndarray, rate: int) -> np.ndarray:
-    if rate == RATE or not len(audio):
+def _resample(audio: np.ndarray, rate: int, to: int = RATE) -> np.ndarray:
+    if rate == to or not len(audio):
         return audio.astype(np.float32)
-    n = round(len(audio) * RATE / rate)
+    n = round(len(audio) * to / rate)
     # Band-limited (FFT) resampling: no added hiss, unlike linear interpolation.
     spectrum = np.fft.rfft(audio)
     out = np.zeros(n // 2 + 1, dtype=complex)

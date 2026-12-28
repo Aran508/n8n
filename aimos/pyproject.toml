@@ -18,6 +18,9 @@ dependencies = [
 [project.optional-dependencies]
 voice = ["kokoro-onnx>=0.6"]
 postgres = ["psycopg[binary]>=3.2"]
+listen = [
+    "sherpa-onnx>=2.0.4",
+]
 [project.scripts]
 aimos = "engine.cli:main"
 [dependency-groups]
