@@ -3,7 +3,7 @@
 The user chose these ten ideas on 28 December 2026. Make them in this order, one per scheduled post. Cross out a story when it is posted.
 Lines in **bold capitals** are the monster voice. The pictures that came with the ideas are other people's work: use the idea only, and design our own characters. No blood and no guns.
 
-## 1. The School That Eats Students (`school_that_eats_students`)
+## 1. ~~The School That Eats Students~~ (`school_that_eats_students`, posted 30 December)
 In this town, the school was ALWAYS hungry. Every midnight, one classroom disappeared, with everyone inside. The teachers just painted over the door, and nobody said a word. But Leo saw the painted door... BREATHING. That night, he hid under a desk. The clock struck twelve. The walls grew teeth. The floor began to chew. Leo ran for the exit, but the hallway was a throat. Then he heard knocking. Hundreds of missing children, inside the walls. **I AM NOT EATING THEM. I AM HIDING THEM.** From the thing that came every night, wearing the headmaster's coat. Leo smashed the alarm, and every hidden door burst open. The light hit the headmaster... and there was NOBODY inside the coat. By morning, everyone was safe. But when Leo counted the class, there was ONE TOO MANY. **Good morning, class.**
 New: classroom, hallway with a living door, teeth, empty coat.
 
