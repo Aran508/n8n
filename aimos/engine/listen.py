@@ -20,6 +20,7 @@ HEARING = 16_000
 FILES = ("encoder.int8.onnx", "encoder.int8.weights", "decoder.int8.onnx", "joiner.int8.onnx", "tokens.txt")
 NUMBERS = {w: str(i) for i, w in enumerate("zero one two three four five six seven eight nine ten eleven twelve thirteen".split())}
 NUMBERS |= {w: str(20 + 10 * i) for i, w in enumerate("twenty thirty forty fifty sixty seventy eighty ninety".split())}
+NUMBERS |= {w: f"{i}th" for i, w in enumerate("fourth fifth sixth seventh eighth ninth tenth eleventh twelfth thirteenth".split(), 4)}
 
 
 def folder() -> Path:

@@ -44,19 +44,19 @@ const CROWD = { skin: [0xf2c08f, 0xd79a66, 0x9a623b, 0xf7d3ac, 0x7b4a2c], hair: 
 const pick = (list, n) => list[Math.floor(rand(n) * list.length)];
 const stranger = (n) => ({ skin: pick(CROWD.skin, n + 1), hair: pick(CROWD.hair, n + 21), top: pick(CROWD.top, n + 41), legs: pick(CROWD.legs, n + 61), style: CROWD.style[n % 6], size: 0.92 + 0.16 * rand(n + 81) });
 
-function paintFace(c, mood, eyes) {
+function paintFace(c, mood, eyes, iris) {
   c.clearRect(0, 0, 512, 512); c.lineCap = 'round'; c.lineJoin = 'round';
   const oval = (x, y, a, b, f) => { c.fillStyle = f; c.beginPath(); c.ellipse(x, y, a, b, 0, 0, 7); c.fill(); };
   const line = (w, f, p) => { c.strokeStyle = f; c.lineWidth = w; c.beginPath(); c.moveTo(p[0], p[1]); c.quadraticCurveTo(p[2], p[3], p[4], p[5]); c.stroke(); };
   const INK = '#1d1420', wide = mood === 'shock' || mood === 'scared', red = eyes && eyes !== 'none';
   for (const s of [-1, 1]) {
     const x = 256 + s * 96, y = 216;
-    if (red) { const g = c.createRadialGradient(x, y, 4, x, y, 92); g.addColorStop(0, '#fff'); g.addColorStop(0.28, eyes); g.addColorStop(0.55, eyes); g.addColorStop(1, 'rgba(255,0,0,0)'); oval(x, y, 92, 92, g); oval(x, y, 40, 48, eyes); oval(x, y, 15, 24, '#fff'); }
+    if (red) { const g = c.createRadialGradient(x, y, 4, x, y, 92); g.addColorStop(0, '#fff'); g.addColorStop(0.28, eyes); g.addColorStop(0.55, eyes); g.addColorStop(1, eyes.length === 7 ? eyes + '00' : 'rgba(255,0,0,0)'); oval(x, y, 92, 92, g); oval(x, y, 40, 48, eyes); oval(x, y, 15, 24, '#fff'); }
     else if (mood === 'closed' || mood === 'peace') { line(16, INK, [x - 46, y + 8, x, y + 42, x + 46, y + 8]); for (const k of [-1, 0, 1]) line(9, INK, [x + k * 32, y + 26 - Math.abs(k) * 6, x + k * 37, y + 38, x + k * 41, y + 48 - Math.abs(k) * 6]); }
     else if (mood === 'happy') line(18, INK, [x - 44, y + 18, x, y - 46, x + 44, y + 18]);
     else {
       const a = wide ? 62 : 52, b = wide ? 78 : 62; oval(x, y, a + 7, b + 7, INK); oval(x, y, a, b, '#fff');
-      const p = mood === 'shock' ? 13 : mood === 'scared' ? 20 : 30; oval(x - s * 4, y + 6, p, p * 1.3, INK); oval(x - s * 4 - p * 0.35, y - p * 0.35, p * 0.32, p * 0.4, '#fff');
+      const p = mood === 'shock' ? 13 : mood === 'scared' ? 20 : 30; if (iris) { oval(x - s * 4, y + 6, 40, 48, INK); oval(x - s * 4, y + 6, 35, 43, iris); oval(x - s * 4, y + 16, 22, 24, 'rgba(255,255,255,.35)'); } const e = iris ? p * 0.62 : p; oval(x - s * 4, y + 6, e, e * 1.3, INK); oval(x - s * 4 - p * 0.35, y - p * 0.35, p * 0.32, p * 0.4, '#fff');
       if (mood === 'tired' || mood === 'evil' || mood === 'brave') { c.save(); c.beginPath(); c.ellipse(x, y, a + 9, b + 9, 0, 0, 7); c.clip(); c.fillStyle = '#0000'; c.globalCompositeOperation = 'destination-out'; const lid = mood === 'tired' ? 62 : 30; c.beginPath(); c.moveTo(x - 90, y - 90); c.lineTo(x + 90, y - 90); c.lineTo(x + 90, y - 62 + lid + (mood === 'tired' ? 8 * s : -s * 26)); c.lineTo(x - 90, y - 62 + lid + (mood === 'tired' ? -8 * s : s * 26)); c.fillStyle = '#000'; c.fill(); c.restore(); line(15, INK, [x - 56, y - 62 + lid + (mood === 'tired' ? -5 * s : s * 16), x, y - 62 + lid, x + 56, y - 62 + lid + (mood === 'tired' ? 5 * s : -s * 16)]); }
       if (mood === 'tired') line(9, 'rgba(90,40,90,.6)', [x - 40, y + 74, x, y + 96, x + 40, y + 74]);
     }
@@ -71,6 +71,9 @@ function paintFace(c, mood, eyes) {
   else if (mood === 'tired' || mood === 'closed') line(15, INK, [206, 394, 256, 372, 306, 394]);
   else line(17, INK, [200, 386, 256, 380, 312, 386]);
 }
+
+const shades = () => { const g = new THREE.Group(), m = std(0x0c0c12, { roughness: 0.18, metalness: 0.3 }); for (const s of [-1, 1]) { mesh(g, block(0.36, 0.29, 0.07, 0.03), m, [s * 0.21, 0, 0]); mesh(g, block(0.05, 0.05, 0.46, 0.02), m, [s * 0.46, 0.06, -0.24]); const q = mesh(g, new THREE.PlaneGeometry(0.05, 0.2), lit(0x9fb4d8), [s * 0.21 + 0.08, 0.01, 0.037], [0, 0, -0.5]); q.castShadow = false; } mesh(g, block(0.16, 0.06, 0.06, 0.02), m, [0, 0.05, 0]); return g; };
+const links = (n) => { const g = new THREE.Group(), m = std(0xa8b0c0, { metalness: 0.6, roughness: 0.35 }); for (let i = 0; i < n; i++) mesh(g, new THREE.TorusGeometry(0.085, 0.028, 6, 12), m, [0, -i * 0.13, 0], [0, i % 2 ? PI / 2 : 0, 0]); return g; };
 
 class Person {
   constructor(L) {
@@ -96,7 +99,12 @@ class Person {
     this.bottle = new THREE.Group(); mesh(this.bottle, new THREE.CylinderGeometry(0.13, 0.15, 0.32, 12), lit(0x4fd8ff)); mesh(this.bottle, new THREE.CylinderGeometry(0.06, 0.08, 0.16, 10), lit(0xc8f6ff), [0, 0.22, 0]); this.bottle.add(halo(0x39b8ff, 1.3, 0.75)); this.bottle.position.set(0, -0.72, 0.16); this.bottle.rotation.x = PI / 2; this.arms[1].add(this.bottle);
     this.all = []; this.root.traverse((m) => m.isMesh && m.material.isMeshStandardMaterial && this.all.push(m.material));
   }
-  mood(mood, eyes) { const key = mood + eyes; if (key !== this.key) { this.key = key; paintFace(this.canvas.getContext('2d'), mood, eyes); this.tex.needsUpdate = true; this.face.material.emissive.setHex(eyes ? 0xffffff : 0); this.face.material.emissiveMap = this.tex; this.face.material.emissiveIntensity = eyes ? 1.6 : 0; this.face.material.needsUpdate = true; } }
+  wear(glasses, chain) {
+    if (glasses && !this.specs) { this.specs = shades(); this.specs.position.set(0, 0.5, 0.5); this.head.add(this.specs); this.held = shades(); this.held.position.set(0, -0.8, 0.2); this.arms[1].add(this.held); }
+    if (chain && !this.links) { this.links = links(9); this.links.position.set(0, -0.66, 0.16); this.arms[1].add(this.links); }
+    if (this.specs) { this.specs.visible = glasses === true; this.held.visible = glasses === 'hand'; } if (this.links) { this.links.visible = !!chain; this.links.rotation.x = -this.arms[1].rotation.x; }
+  }
+  mood(mood, eyes, iris = this.look.iris) { const key = mood + eyes + iris; if (key !== this.key) { this.key = key; paintFace(this.canvas.getContext('2d'), mood, eyes, iris); this.tex.needsUpdate = true; this.face.material.emissive.setHex(eyes ? 0xffffff : 0); this.face.material.emissiveMap = this.tex; this.face.material.emissiveIntensity = eyes ? 1.6 : 0; this.face.material.needsUpdate = true; } }
   act(a, t, k, seed, shade) {
     const [L, R] = this.arms, [p, q] = this.legs, j = seed * 1.7, b = Math.sin(t * 2.4 + j);
     this.tip.position.set(0, 0, 0); this.tip.rotation.set(0, 0, 0); this.body.position.set(0, 0, 0); this.body.rotation.set(0, 0, 0); this.chest.rotation.set(0, 0, 0); this.chest.scale.set(1, 1 + 0.014 * b, 1); this.head.rotation.set(0, 0, 0);
@@ -118,6 +126,7 @@ class Person {
     else if (a === 'summon') { L.rotation.set(-2.2 + 0.08 * b, 0, -0.75); R.rotation.set(-2.2 - 0.08 * b, 0, 0.75); h.x = -0.18; }
     else if (a === 'hide') { this.tip.position.y = -0.55; p.rotation.x = q.rotation.x = -1.45; L.rotation.set(-1.9, 0, 0.5); R.rotation.set(-1.9, 0, -0.5); this.body.position.x = Math.sin(t * 55) * 0.013; }
     else if (a === 'sneeze') { const u = k < 0.5 ? -0.35 * EASE.io(k * 2) : mix(0.75, 0, EASE.io(clamp((k - 0.56) * 2.4))); h.x = u; this.chest.rotation.x = u * 0.5; const w = k < 0.5 ? k * 2 : 1; R.rotation.set(-2.3 * w, 0, -0.5 * w); }
+    else if (a === 'raise') { const u = EASE.out(clamp(k * 2.5)); R.rotation.set(-2.75 * u, 0, 0.25 * u); L.rotation.set(-0.2, 0, -0.3); h.x = -0.08 * u; }
     else if (a === 'still') this.chest.scale.y = 1;
     const dark = shade || 0; if (dark !== this.dark) { this.dark = dark; this.all.forEach((m) => { m.userData.c ||= m.color.clone(); m.color.copy(m.userData.c).multiplyScalar(1 - dark); }); }
   }
@@ -165,6 +174,49 @@ class Beast {
 class Tentacles {
   constructor() { this.root = new THREE.Group(); const m = std(0x120a1c, { emissive: 0x7a1c96, emissiveIntensity: 0.8 }); this.list = [...Array(10).keys()].map((i) => ({ a: (i / 10) * 2 * PI + 0.2, parts: [...Array(15).keys()].map((n) => mesh(this.root, block(1, 1, 1, 0.16), m)) })); }
   grow(t, k) { this.list.forEach(({ a, parts }, i) => { let x = Math.cos(a) * 1.35, y = Math.sin(a) * 1.5, d = a; const reach = EASE.out(clamp(k * 1.25 - 0.02 * i)) * parts.length; parts.forEach((m, n) => { const s = 0.62 * (1 - n / 16); d += 0.17 * Math.sin(t * 2.6 + n * 0.55 + i * 2) + (i % 2 ? 0.05 : -0.05); const l = s * 0.8 * clamp(reach - n); x += Math.cos(d) * l; y += Math.sin(d) * l; m.visible = reach > n; m.position.set(x, y, 0.25 + 0.04 * n); m.rotation.z = d; m.scale.set(s * 1.05, s * 0.85, s * 0.8); }); }); }
+}
+
+// ---------- small horned monsters, a shadow that answers, things on the floor ----------
+class Imp {
+  constructor(n) {
+    this.n = n; const v = n % 4, skin = [0x4a3f8c, 0x2f6f84, 0x7a3f86, 0x3f5aa0][v], dark = [0x342c66, 0x215062, 0x582c62, 0x2c4078][v], horn = 0xe6d2a8; this.big = 0.88 + 0.26 * rand(n + 5); this.root = new THREE.Group(); const b = (this.body = new THREE.Group()); this.root.add(b); const wrap = (k, parent) => { const g = k.done(); parent.add(g); return g; };
+    let k = new Kit(); k.put(block(1.0, 0.85, 0.75, 0.2), skin, [0, 0.78, 0]); k.put(block(0.62, 0.55, 0.1, 0.05), 0xb9a6d8, [0, 0.74, 0.36]); for (let i = 0; i < 3; i++) k.put(new THREE.ConeGeometry(0.1, 0.34, 5), horn, [0, 0.55 + i * 0.27, -0.46], { rot: [-1.3, 0, 0] }); wrap(k, b);
+    this.legs = [-1, 1].map((s) => { const g = new THREE.Group(); g.position.set(s * 0.27, 0.42, 0); k = new Kit(); k.put(block(0.32, 0.4, 0.34, 0.08), dark, [0, -0.18, 0]); k.put(block(0.38, 0.16, 0.52, 0.06), dark, [0, -0.34, 0.1]); wrap(k, g); b.add(g); return g; });
+    this.arms = [-1, 1].map((s) => { const g = new THREE.Group(); g.position.set(s * 0.6, 1.02, 0); k = new Kit(); k.put(block(0.26, 0.66, 0.28, 0.09), skin, [0, -0.26, 0]); for (let i = -1; i < 2; i++) k.put(new THREE.ConeGeometry(0.055, 0.24, 5), horn, [i * 0.09, -0.68, 0.04], { rot: [PI, 0, 0] }); wrap(k, g); b.add(g); return g; });
+    const h = (this.head = new THREE.Group()); h.position.y = 1.12; b.add(h); k = new Kit(); k.put(block(1.3, 1.0, 1.0, 0.22), skin, [0, 0.5, 0]); k.put(block(1.0, 0.34, 0.12, 0.05), dark, [0, 0.22, 0.47]);
+    for (const s of [-1, 1]) { const up = 0.55 + 0.35 * rand(n + s); limb(k, [s * 0.42, 0.9, 0], [s * 0.72, 1.2, 0], 0.17, 0.12, horn); limb(k, [s * 0.72, 1.2, 0], [s * 0.66, 1.2 + up, 0.05], 0.12, 0.02, horn); k.put(new THREE.ConeGeometry(0.17, 0.5, 4), skin, [s * 0.82, 0.55, -0.05], { rot: [0, 0, -s * 1.35] }); } wrap(k, h);
+    this.eyeMat = lit(0xffc83a); this.ink = lit(0x140c1c); this.eyes = [-1, 1].map((s) => { const g = new THREE.Group(); g.position.set(s * 0.29, 0.62, 0.515); mesh(g, new THREE.CircleGeometry(0.2, 20), this.eyeMat); g.dot = mesh(g, new THREE.CircleGeometry(0.08, 14), this.ink, [-s * 0.02, 0, 0.012]); g.dot.scale.y = 1.6; h.add(g); return g; }); this.halos = [-1, 1].map((s) => { const q = halo(0xffc83a, 0.95, 0.5); q.position.set(s * 0.29, 0.62, 0.6); h.add(q); return q; });
+    this.brows = [-1, 1].map((s) => mesh(h, block(0.42, 0.1, 0.1, 0.03), std(dark), [s * 0.29, 0.86, 0.52])); this.mouth = new THREE.Group(); this.mouth.position.set(0, 0.22, 0.54); h.add(this.mouth); mesh(this.mouth, new THREE.PlaneGeometry(0.72, 0.2), this.ink); for (let i = 0; i < 5; i++) mesh(this.mouth, new THREE.ConeGeometry(0.065, 0.16, 4), lit(0xf4ead2), [-0.28 + i * 0.14, i % 2 ? -0.05 : 0.05, 0.02], [i % 2 ? 0 : PI, 0, 0]);
+  }
+  act(a, t, k, eyes) {
+    const j = this.n * 1.3, b = Math.sin(t * 2.6 + j), [L, R] = this.arms, [p, q] = this.legs, h = this.head, soft = ['sit', 'bow', 'calm', 'leave'].includes(a), col = new THREE.Color(eyes || '#ffc83a'); this.eyeMat.color.copy(col); this.halos.forEach((e) => { e.material.color.copy(col); }); this.root.scale.multiplyScalar(this.big);
+    this.body.position.set(0, 0, 0); this.body.rotation.set(0, 0, 0); h.rotation.set(0, 0, 0.03 * b); L.rotation.set(0.08 * b, 0, -0.16); R.rotation.set(-0.08 * b, 0, 0.16); p.rotation.set(0, 0, 0); q.rotation.set(0, 0, 0); this.mouth.scale.y = soft ? 0.45 : 1; this.brows.forEach((m, i) => { m.rotation.z = (i ? 1 : -1) * (soft ? -0.22 : 0.35); m.position.y = soft ? 0.93 : 0.86; }); this.eyes.forEach((e) => { e.scale.y = (t + j) % 3.1 < 0.1 && a !== 'freeze' ? 0.1 : 1; });
+    if (a === 'loom') { L.rotation.set(-1.9 + 0.12 * b, 0, -0.5); R.rotation.set(-1.9 - 0.12 * b, 0, 0.5); this.mouth.scale.y = 1.7 + 0.3 * Math.sin(t * 13 + j); this.body.rotation.x = 0.12; this.body.position.y = 0.08 * Math.abs(Math.sin(t * 6 + j)); }
+    else if (a === 'freeze') { L.rotation.set(-1.7, 0, -0.5); R.rotation.set(-1.2, 0, 0.5); h.rotation.z = 0; }
+    else if (a === 'sit') { const u = EASE.io(clamp(k * 3)); this.body.position.y = -0.36 * u + 0.12 * Math.sin(u * PI); p.rotation.set(-1.45 * u, 0.25, 0); q.rotation.set(-1.45 * u, -0.25, 0); L.rotation.set(-0.55 * u, 0, 0.2); R.rotation.set(-0.55 * u, 0, -0.2); h.rotation.set(-0.1 * u, 0, 0.14 * Math.sin(t * 1.6 + j)); }
+    else if (a === 'bow') { const u = EASE.io(clamp(k * 1.8)); this.body.rotation.x = 0.34 * u; h.rotation.x = 0.1 * u; L.rotation.set(-0.9 * u, 0, 0.5 * u); R.rotation.set(-0.4 * u, 0, 0.3); }
+    else if (a === 'guard') { L.rotation.set(-0.2, 0, -1.35 + 0.06 * b); R.rotation.set(-0.2, 0, 1.35 + 0.06 * b); }
+    else if (a === 'talk' || a === 'warn') { this.mouth.scale.y = 0.6 + 1.3 * Math.abs(Math.sin(t * 9)); h.rotation.set(0.05, 0.08 * Math.sin(t * 2), 0.05 * b); if (a === 'warn') { const u = EASE.out(clamp(k * 3)); R.rotation.set(-1.5 * u, 0, 0.9 * u); L.rotation.set(-0.8, 0, 0.3); } }
+    else if (a === 'walk' || a === 'leave' || a === 'run') { const f = a === 'run' ? 14 : 8, w = Math.sin(t * f + j); p.rotation.x = 0.7 * w; q.rotation.x = -0.7 * w; L.rotation.x = -0.6 * w; R.rotation.x = 0.6 * w; this.body.position.y = 0.09 * Math.abs(Math.cos(t * f + j)); this.body.rotation.z = 0.07 * w; }
+  }
+}
+class Shadow { // a flat black copy of a child on a wall
+  constructor() {
+    this.root = new THREE.Group(); const m = (this.mat = new THREE.MeshBasicMaterial({ color: 0x05060f, fog: false })), b = (this.body = new THREE.Group()), flat = (parent, w, h, x, y, z = 0) => mesh(parent, new THREE.PlaneGeometry(w, h), m, [x, y, z]); this.root.add(b); for (const s of [-1, 1]) flat(b, 0.38, 0.8, s * 0.2, 0.4); flat(b, 0.86, 0.9, 0, 1.2, 0.002);
+    this.arms = [-1, 1].map((s) => { const g = new THREE.Group(); g.position.set(s * 0.55, 1.5, 0.004); flat(g, 0.29, 0.92, 0, -0.38); for (let i = -1; i < 2; i++) mesh(g, new THREE.ConeGeometry(0.06, 0.42, 3), m, [i * 0.1, -1, 0], [PI, 0, 0]).scale.z = 0.05; b.add(g); g.claws = g.children.slice(1); return g; });
+    const h = (this.head = new THREE.Group()); h.position.set(0, 1.62, 0.006); b.add(h); flat(h, 1.06, 1.0, 0, 0.5); for (let i = 0; i < 6; i++) mesh(h, new THREE.ConeGeometry(0.2, 0.5, 3), m, [-0.45 + i * 0.18, 1.12, 0], [0, 0, 0.45 - i * 0.18]).scale.z = 0.05;
+    this.glow = lit(0x49b4ff, { fog: false }); this.eyes = [-1, 1].map((s) => { const g = new THREE.Group(); g.position.set(s * 0.22, 0.55, 0.02); mesh(g, new THREE.CircleGeometry(0.14, 20), this.glow); const q = halo(0x3fa0ff, 0.9, 0.7); q.position.z = 0.35; g.add(q); h.add(g); return g; }); this.mouth = mesh(h, jagged(0.62, 0.3, 8), this.glow, [0, 0.2, 0.02]);
+  }
+  act(a, t, k) {
+    const u = a === 'no' ? EASE.out(clamp(k * 4)) : 0, [L, R] = this.arms; this.eyes.forEach((e) => { e.visible = u > 0; e.scale.set(1, Math.max(0.05, u), 1); }); this.mouth.visible = u > 0.3; this.mouth.scale.y = 0.6 + 0.8 * Math.abs(Math.sin(t * 9)); this.body.scale.setScalar(1 + 0.22 * u); this.body.position.z = 0.4 * u; this.head.rotation.z = u * 0.16 * Math.sin(t * 7) + 0.02 * Math.sin(t * 2); L.rotation.z = -0.08 - 2.1 * u; R.rotation.z = 0.08 + 2.1 * u; for (const g of this.arms) g.claws.forEach((c) => { c.visible = u > 0.1; });
+  }
+}
+class Thing { // glasses that fall and crack, or a birthday cake
+  constructor(kind) {
+    this.kind = kind; this.root = new THREE.Group(); if (kind === 'glasses') { this.g = shades(); this.g.scale.setScalar(1.6); this.root.add(this.g); this.cracks = new THREE.Group(); this.g.add(this.cracks); for (const s of [-1, 1]) for (let i = 0; i < 6; i++) mesh(this.cracks, new THREE.PlaneGeometry(0.012, 0.13 + 0.08 * rand(i)), lit(0xdff0ff), [s * 0.21 + 0.06 * Math.cos(i * 1.05 + 0.4), 0.055 * Math.sin(i * 1.05 + 0.4), 0.042], [0, 0, i * 1.05 + 0.4 + PI / 2]); return; }
+    const k = new Kit(); k.cyl(0.85, 0.85, 0.5, [0, 0.25, 0], 0xf6a8c4, { n: 28 }); k.cyl(0.6, 0.6, 0.4, [0, 0.7, 0], 0xfff0dc, { n: 28 }); for (let i = 0; i < 14; i++) k.put(new THREE.SphereGeometry(0.1, 8, 6), 0xffffff, [Math.cos(i * 0.449) * 0.84, 0.5, Math.sin(i * 0.449) * 0.84]); for (let i = 0; i < 10; i++) { const x = Math.cos(i * 0.628) * 0.42, z = Math.sin(i * 0.628) * 0.42; k.cyl(0.035, 0.035, 0.3, [x, 1.03, z], [0x4fa8ff, 0xffd23c, 0xff6a8a][i % 3], { n: 6 }); k.put(new THREE.ConeGeometry(0.05, 0.16, 6), 0xffc04a, [x, 1.26, z], { glow: true }); const h = halo(0xffa030, 0.5, 0.6); h.position.set(x, 1.28, z); this.root.add(h); } this.root.add(k.done());
+  }
+  act(a, t, k) { if (this.kind !== 'glasses') return; const u = clamp(k / 0.45), d = clamp((k - 0.45) * 5); this.g.position.y = 0.42 + 2.6 * (1 - u * u) + 0.25 * Math.sin(d * PI); this.g.rotation.set(mix(3, -0.85, u) + 0.2 * Math.sin(d * PI), mix(1.5, 0.2, u), mix(2, 0.12, u)); this.cracks.visible = k >= 0.45; }
 }
 
 // ---------- the forest ----------
@@ -220,6 +272,11 @@ LIGHTS.alarm = { ...LIGHTS.hall, low: 0x3a0c10, fog: [0x3a1014, 9, 42], sky: 0xf
 LIGHTS.forest = { top: 0x050d1a, low: 0x2a6a66, fog: [0x17403f, 12, 80], sky: 0x9fdcd0, ground: 0x30443a, amb: 2.0, key: 0xc4e0ff, power: 2.8, from: [-5, 10, 9], fill: 0xffa050, fillPower: 1, moon: 0xe6f6ff, glow: 0x7fd8e8, stars: 1 };
 LIGHTS.watch = { ...LIGHTS.forest, from: [4, 8, -10], amb: 2.2 };
 LIGHTS.dayback = { ...LIGHTS.morning, from: [-5, 8, -8], amb: 1.8 };
+LIGHTS.frost = { top: 0x0a0a2c, low: 0x3a4fae, fog: [0x232c6e, 16, 85], sky: 0xa8b4ff, ground: 0x34346a, amb: 2.1, key: 0xc8dcff, power: 2.8, from: [-5, 11, 9], fill: 0x5a7aff, fillPower: 1.2, moon: 0xd8ecff, glow: 0x4f9cff, stars: 1 };
+LIGHTS.frostback = { ...LIGHTS.frost, from: [4, 8, -10] };
+LIGHTS.party = { ...LIGHTS.frost, top: 0x1c1030, low: 0x4a2a50, fog: [0x3a2244, 14, 60], sky: 0xffd8c0, ground: 0x6a4a50, amb: 1.7, key: 0xffd0a0, power: 2.2, from: [2, 4, 8], fill: 0x7a90ff, fillPower: 1 };
+LIGHTS.moonlit = { ...LIGHTS.frost, amb: 1.35, power: 1.7, from: [-3, 5, 8] };
+LIGHTS.moonface = { ...LIGHTS.moonlit, amb: 1.7, power: 2, from: [2, 1.2, -1.6] };
 LIGHTS.dread = { ...LIGHTS.morning, top: 0x140510, low: 0x3a0c14, fog: [0x2a0a12, 14, 60], sky: 0xb06a78, ground: 0x2a0c14, amb: 0.7, key: 0xff6a58, power: 1.5, fill: 0xff2a20, fillPower: 1.6 };
 LIGHTS.dreadback = { ...LIGHTS.dread, from: [3, 5, -9], sky: 0xc890a0, amb: 1.3, key: 0xffc0a8, power: 2 };
 
@@ -282,6 +339,12 @@ const SETS = {
     rock(20, 27, 0x3c6a70, [-29, 10, -92]); rock(21, 30, 0x35606a, [30, 11, -94]); const M = (this.mount = new THREE.Group()); g.add(M); const peak = rock(25, 44, 0x44747c, [0, 20, 0]); M.add(peak);
     const e = (this.eye = new THREE.Group()); e.position.set(0, 21, 21); e.rotation.x = -0.3; M.add(e); const L = (c) => lit(c, { fog: false }); mesh(e, new THREE.CircleGeometry(8.6, 40), L(0x120808), [0, 0, 0]).scale.y = 0.62; this.lids = new THREE.Group(); this.lids.position.z = 0.4; e.add(this.lids); mesh(this.lids, new THREE.CircleGeometry(7.7, 40), L(0xffc82e)).scale.y = 0.6; mesh(this.lids, new THREE.CircleGeometry(4.4, 36), L(0xff6a18), [0, 0, 0.2]); this.pupil = mesh(this.lids, new THREE.CircleGeometry(3.9, 30), L(0x140605), [0, 0, 0.4]); this.pupil.scale.x = 0.3; mesh(this.lids, new THREE.CircleGeometry(0.8, 16), L(0xffffff), [-1.7, 1.7, 0.6]); this.eyeGlow = halo(0xff8a20, 44, 0.7); this.eyeGlow.position.z = 3; e.add(this.eyeGlow);
   },
+  bedroom(g) { // a wide plain wall with a patch of moonlight, for shadows; table for a cake
+    const k = new Kit(), wall = 0x5c6cb0; k.box(12, 0.3, 12, [0, -0.15, 1], 0x7a5440); for (let i = 0; i < 12; i++) k.box(0.05, 0.02, 12, [-5.5 + i, 0.01, 1], 0x4e3428); k.box(12, 7, 0.3, [0, 3.5, -3.2], wall); for (const s of [-1, 1]) k.box(0.3, 7, 12, [s * 5, 3.5, 1], 0x4c5a9c); k.box(12, 0.34, 0.4, [0, 0.17, -3], 0xe8e2f0); for (const s of [-1, 1]) k.box(0.36, 0.34, 12, [s * 4.95, 0.17, 1], 0xe8e2f0);
+    k.box(2.2, 0.6, 3.8, [-3.6, 0.4, 0.4], 0x4a3024); k.box(2.1, 0.4, 3.6, [-3.6, 0.85, 0.4], 0xf2ead8); k.box(2.2, 0.3, 2.4, [-3.6, 1.02, 1], 0xd8643f); k.box(1.4, 0.3, 0.7, [-3.6, 1.15, -1], 0xffffff); k.box(2.2, 1.9, 0.2, [-3.6, 1, -1.5], 0x4a3024); k.box(0.1, 1.2, 0.9, [-4.8, 3.6, 1.8], 0xe8c070); k.box(0.12, 1, 0.7, [-4.79, 3.6, 1.8], 0x2f7a6a);
+    g.add(k.done()); const p = (this.party = new THREE.Group()), q = new Kit(); q.cyl(1.25, 1.25, 0.14, [0, 1.05, 0], 0xb0784a, { n: 28 }); q.cyl(0.18, 0.3, 1, [0, 0.5, 0], 0x7a5030); for (let i = 0; i < 9; i++) { const x = -4 + i; q.put(new THREE.ConeGeometry(0.24, 0.5, 3), [0xff6a5a, 0xffd23c, 0x5ac8ff, 0x8ae06a][i % 4], [x, 4.75 - 0.35 * Math.sin(i / 8 * PI), -2.9], { rot: [PI, 0, 0] }); } for (const [x, y, c] of [[-1.7, 3.5, 0xff5a6a], [1.8, 3.8, 0xffc83a], [2.6, 3.1, 0x5ac8ff]]) { q.put(new THREE.SphereGeometry(0.42, 16, 12).scale(1, 1.2, 1), c, [x, y, -2.2]); q.cyl(0.01, 0.01, 1.6, [x, y - 1.2, -2.2], 0xffffff, { n: 4 }); } p.add(q.done()); g.add(p);
+    this.beam = new THREE.Group(); this.beam.position.set(0.9, 2.55, -3.02); g.add(this.beam); const m = lit(0x8fb8ff, { transparent: true, opacity: 0.75 }); mesh(this.beam, new THREE.PlaneGeometry(4.4, 5), m); const n = lit(0x4a5a9c); mesh(this.beam, new THREE.PlaneGeometry(0.12, 5), n, [0, 0, 0.005]); mesh(this.beam, new THREE.PlaneGeometry(4.4, 0.12), n, [0, 0.9, 0.005]); const h = halo(0x6fa0ff, 9, 0.3); h.position.z = 0.2; this.beam.add(h);
+  },
   classroom(g) {
     const k = new Kit(); k.box(11, 0.3, 14, [0, -0.15, 1], 0xb08a5c); for (let i = 0; i < 11; i++) k.box(0.05, 0.02, 14, [-5 + i, 0.01, 1], 0x7a5a38); k.box(11, 6.4, 0.3, [0, 3.2, -5.5], 0x7fa08c); k.box(11, 1.6, 0.36, [0, 0.8, -5.5], 0x4f6e60); for (const s of [-1, 1]) { k.box(0.3, 6.4, 14, [s * 5.4, 3.2, 1], 0x74937f); k.box(0.36, 1.6, 14, [s * 5.4, 0.8, 1], 0x4f6e60); }
     k.box(6, 2.5, 0.1, [0, 3.3, -5.3], 0x7a4e2c); k.box(5.7, 2.2, 0.14, [0, 3.3, -5.3], 0x1f4a3a); for (let i = 0; i < 9; i++) k.box(0.5 + rand(i) * 0.9, 0.06, 0.16, [-2 + (i % 3) * 1.8, 3.9 - Math.floor(i / 3) * 0.55, -5.3], 0xdfeee6); k.box(5.8, 0.1, 0.3, [0, 2.1, -5.2], 0x7a4e2c);
@@ -332,7 +395,7 @@ export class Stage {
     const o = shot.gate ? mix(...shot.gate, EASE.out(clamp(k * 1.5))) : 0; this.fence.visible = shot.fence !== false; this.gate.forEach((d, i) => { d.visible = shot.fence !== false; d.rotation.y = (i ? -1 : 1) * 1.75 * o; });
     const B = !!shot.behind, g = shot.gaze ? mix(...shot.gaze, EASE.io(clamp(k * (shot.gazeFast || 1.6)))) : 0; this.mount.visible = shot.hills !== 2; this.mount.position.set(0, 0, B ? 84 : -98); this.mount.rotation.y = B ? PI : 0; this.eye.visible = g > 0.01; this.eye.scale.set(1, Math.max(0.02, g), 1); this.eyeGlow.material.opacity = 0.65 * g; this.lids.position.x = 0.8 * Math.sin(t * 1.1);
   }
-  actor(id, spec) { if (!this.people[id]) { const p = spec.kind === 'shade' ? new Shade() : spec.kind === 'beast' ? new Beast() : spec.kind === 'deer' ? new Deer() : spec.kind === 'tree' ? new Tree(spec.seed || 0) : new Person(LOOKS[spec.who] || stranger(spec.seed || 1)); this.scene.add(p.root); this.people[id] = p; } return this.people[id]; }
+  actor(id, spec) { if (!this.people[id]) { const p = spec.kind === 'shade' ? new Shade() : spec.kind === 'beast' ? new Beast() : spec.kind === 'deer' ? new Deer() : spec.kind === 'tree' ? new Tree(spec.seed || 0) : spec.kind === 'imp' ? new Imp(spec.seed || 0) : spec.kind === 'shadow' ? new Shadow() : ['glasses', 'cake'].includes(spec.kind) ? new Thing(spec.kind) : new Person(LOOKS[spec.who] || stranger(spec.seed || 1)); this.scene.add(p.root); this.people[id] = p; } return this.people[id]; }
   points(list, size, map = soft, blend = THREE.AdditiveBlending) { // list of [x, y, z, colour, strength]
     const p = new Float32Array(list.length * 3), c = new Float32Array(list.length * 3), q = new THREE.Color(); list.forEach((e, i) => { p.set(e.slice(0, 3), i * 3); q.set(e[3]).multiplyScalar(clamp(e[4])); c.set([q.r, q.g, q.b], i * 3); });
     const m = new THREE.Points(new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(p, 3)).setAttribute('color', new THREE.BufferAttribute(c, 3)), new THREE.PointsMaterial({ size, map, vertexColors: true, transparent: true, depthWrite: false, blending: blend, fog: false })); m.frustumCulled = false; this.fx.add(m);
@@ -342,7 +405,7 @@ export class Stage {
     if (f.kind === 'dust') this.points([...Array(n).keys()].map((i) => [x + (rand(i) - 0.5) * (f.wide || 14) + Math.sin(t * 0.5 + i), y + ((rand(i + 40) + t * 0.05 * (f.speed || 1)) % 1) * (f.tall || 8), z + (rand(i + 80) - 0.5) * (f.wide || 14), f.color || '#ffb070', 0.4 + 0.4 * Math.sin(t * 2 + i)]), f.size || 0.16);
     else if (f.kind === 'vanish' && u > 0) this.points([...Array(n).keys()].map((i) => { const a = rand(i) * 6.283, r = 0.35 + u * 1.5 * rand(i + 7); return [x + Math.cos(a) * r, y + 0.2 + 2.2 * rand(i + 3) * (f.tall || 1) + u * 3 * rand(i + 5), z + Math.sin(a) * r, f.color || '#8a5cff', (1 - u) * 1.2]; }), f.size || 0.5);
     else if (f.kind === 'dreams') this.points([...Array(n).keys()].map((i) => { const v = (rand(i) + t * 0.33) % 1, [a, b, c] = f.to, sx = x + (rand(i + 3) - 0.5) * (f.wide || 18), sz = z + (rand(i + 5) - 0.5) * (f.deep || 24), q = EASE.io(v); return [mix(sx, a, q) + Math.sin(v * 9 + i) * 0.7 * (1 - v), mix(y, b, q) + Math.sin(v * PI) * 5, mix(sz, c, q), ['#7fe8ff', '#c58bff', '#ffe98a'][i % 3], Math.sin(v * PI) * 1.3]; }), f.size || 0.9);
-    else if (f.kind === 'wave' && u > 0) { const e = EASE.out(u); for (let i = 0; i < 3; i++) { const m = new THREE.Mesh(new THREE.RingGeometry(0.86, 1, 64), new THREE.MeshBasicMaterial({ color: [0xffd23c, 0xffef9a, 0xff9a2c][i], transparent: true, opacity: (1 - u * u) * 0.95, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false, fog: false })); m.rotation.x = -PI / 2; m.position.set(x, y - i * 2.5, z); m.scale.setScalar(1 + u * (f.wide || 60) * (1 - i * 0.14)); this.fx.add(m); } const h = halo(0xffd060, 10 + e * 80, 1 - u * 0.8); h.position.set(x, y, z); this.fx.add(h); const d = new THREE.Mesh(new THREE.SphereGeometry(1, 32, 16), new THREE.MeshBasicMaterial({ color: 0xffb020, transparent: true, opacity: 0.32 * (1 - u), blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false })); d.position.set(x, y, z); d.scale.setScalar(1 + e * (f.wide || 60) * 0.8); this.fx.add(d); }
+    else if (f.kind === 'wave' && u > 0) { const e = EASE.out(u); for (let i = 0; i < 3; i++) { const m = new THREE.Mesh(new THREE.RingGeometry(0.86, 1, 64), new THREE.MeshBasicMaterial({ color: f.color || [0xffd23c, 0xffef9a, 0xff9a2c][i], transparent: true, opacity: (1 - u * u) * 0.95, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false, fog: false })); m.rotation.x = -PI / 2; m.position.set(x, y - i * 2.5, z); m.scale.setScalar(1 + u * (f.wide || 60) * (1 - i * 0.14)); this.fx.add(m); } const h = halo(f.color || 0xffd060, 10 + e * 80, 1 - u * 0.8); h.position.set(x, y, z); this.fx.add(h); const d = new THREE.Mesh(new THREE.SphereGeometry(1, 32, 16), new THREE.MeshBasicMaterial({ color: f.color || 0xffb020, transparent: true, opacity: 0.32 * (1 - u), blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false })); d.position.set(x, y, z); d.scale.setScalar(1 + e * (f.wide || 60) * 0.8); this.fx.add(d); }
     else if (f.kind === 'burst' && u > 0) this.points([...Array(n).keys()].map((i) => { const a = rand(i) * 6.283, e = (rand(i + 9) - 0.3) * 2.4, v = 2 + 9 * rand(i + 4), q = EASE.out(u); return [x + Math.cos(a) * Math.cos(e) * v * q, y + Math.sin(e) * v * q, z + Math.sin(a) * Math.cos(e) * v * q, f.color || '#ffd23c', 1 - u]; }), f.size || 0.6);
     else if (f.kind === 'glow') { const h = halo(f.color || 0xffffff, f.size || 4, (f.power || 0.7) * (0.85 + 0.15 * Math.sin(t * 6))); h.position.set(x, y, z); this.fx.add(h); }
     else if (f.kind === 'zzz') for (let i = 0; i < 3; i++) { const v = (t * 0.35 + i / 3) % 1, h = new THREE.Sprite(new THREE.SpriteMaterial({ map: (this.zed ||= picture(128, 128, (c) => { c.font = '900 110px Inter'; c.textAlign = 'center'; c.lineWidth = 16; c.strokeStyle = '#1d1420'; c.strokeText('Z', 64, 104); c.fillStyle = '#fff'; c.fillText('Z', 64, 104); })), transparent: true, opacity: Math.sin(v * PI), depthWrite: false })); h.position.set(x + Math.sin(v * 5) * 0.25 + v * 0.5, y + v * 1.7, z); h.scale.setScalar(0.35 + v * 0.4); this.fx.add(h); }
@@ -351,7 +414,7 @@ export class Stage {
     let s = spec; for (const [at, more] of spec.then || []) if (k >= at) s = { ...s, ...more, since: at };
     const p = this.actor(id, spec), e = EASE[s.ease || 'line'](k), a = s.at, b = s.to || a, q = s.since ? (k - s.since) / (1 - s.since) : k, y = a.length > 2 ? 1 : 0;
     p.root.visible = !s.gone; p.root.position.set(mix(a[0], b[0], e), y ? mix(a[1], b[1], e) : 0.12, mix(a[a.length - 1], b[b.length - 1], e)); p.root.rotation.set(0, mix(s.face || 0, s.turn ?? (s.face || 0), EASE.io(clamp(k * 1.6))) * PI / 180, 0); p.root.scale.setScalar(s.size || p.look?.size || 1);
-    const secs = q * dt; if (['shade', 'deer', 'tree'].includes(s.kind)) p.act(s.act, t, q, s.eyes); else if (s.kind === 'beast') p.act(s.act, t, q); else { const blink = !s.eyes && ['calm', 'tired', 'smile'].includes(s.mood || 'calm') && (t + (spec.seed || 0) * 0.37) % 2.9 < 0.11; p.mood(blink ? 'closed' : s.mood || 'calm', s.eyes); p.head.visible = !s.headless; p.act(s.act || 'idle', t, ['fall', 'drink', 'point'].includes(s.act) ? clamp(secs / 1.1) : q, spec.seed || 0, s.shade); }
+    const secs = q * dt; if (['shade', 'deer', 'tree', 'imp', 'shadow', 'glasses', 'cake'].includes(s.kind)) p.act(s.act, t, q, s.eyes); else if (s.kind === 'beast') p.act(s.act, t, q); else { const blink = !s.eyes && ['calm', 'tired', 'smile'].includes(s.mood || 'calm') && (t + (spec.seed || 0) * 0.37) % 2.9 < 0.11; p.mood(blink ? 'closed' : s.mood || 'calm', s.eyes, s.iris); p.head.visible = !s.headless; p.act(s.act || 'idle', t, ['fall', 'drink', 'point'].includes(s.act) ? clamp(secs / 1.1) : q, spec.seed || 0, s.shade); p.wear(s.glasses, s.chain); }
   }
   hud(shot, t, k, dt) {
     const c = this.ctx, S = this.story; c.globalCompositeOperation = 'source-over'; c.drawImage(this.renderer.domElement, 0, 0);
@@ -375,10 +438,11 @@ export class Stage {
       const f = shot.focus || look; this.key.target.position.set(...f); this.key.position.set(f[0] + L.from[0] * 1.6, f[1] + L.from[1] * 1.6, f[2] + L.from[2] * 1.6); this.fill.target.position.set(...f); this.fill.position.set(f[0] - L.from[0], f[1] + 4, f[2] - L.from[2]);
       this.moon.visible = !!(L.moon || L.sun); this.disc.material.color.set(L.sun ? 0xfff3c0 : L.moon); this.moonGlow.material.color.set(L.sun ? 0xffb050 : L.glow || 0xff3020); const M = shot.moon || (shot.set === 'room' ? [5, 13, -95] : L.sun ? [10, 14, -120] : [9, 35, -110]); this.moon.position.set(...M); this.moon.scale.setScalar(shot.moonSize || 1); this.moon.lookAt(this.camera.position); this.sky.position.copy(this.camera.position); this.stars.position.copy(this.camera.position);
       const h = shot.clock || [11.5, 11.8], T = mix(h[0], h[1], e); for (const c of [this.clock, this.back]) if (c) { c.hour.rotation.z = -T * PI / 6; c.minute.rotation.z = -T * 2 * PI; } (this.gears || []).forEach((g) => { g.rotation.z = g.dir * t * 0.9; }); if (this.tent) { this.tent.root.visible = !!shot.tentacles; if (shot.tentacles) this.tent.grow(t, k); }
+      if (this.beam) { this.beam.visible = !shot.party; this.party.visible = !!shot.party; }
       this.school(shot, t, k); this.wood(shot, t, k);
       if (this.bell) { const u = shot.ring === undefined ? 0 : clamp((k - shot.ring) * dt * 3); this.bell.rotation.z = 0.32 * Math.sin((k - (shot.ring || 0)) * dt * 9) * u; this.bellGlow.material.opacity = 0.4 + 0.25 * u; this.bellGlow.scale.setScalar(7 + 7 * u); this.chain.visible = !shot.nochain; this.chain.position.y = 6.3 - (shot.pull ? 0.5 * EASE.in(clamp(k * 1.5)) : 0); }
       (shot.actors || []).forEach((a) => this.place(a.id || a.who || a.kind, a, t, k, dt));
-      if (shot.crowd) { const c = shot.crowd; for (let j = 0; j < c.n; j++) { const col = j % c.across, row = Math.floor(j / c.across), s = (c.seed || 0) + j; this.place('crowd' + s, { seed: s, at: [c.at[0] + (col - (c.across - 1) / 2) * (c.gap || 1.7) + (rand(s) - 0.5) * 0.5 + (row % 2) * 0.7, 0.18, c.at[1] - row * (c.deep || 1.8) + (rand(s + 5) - 0.5) * 0.5], face: (c.face || 0) + (rand(s + 9) - 0.5) * (c.vary ?? 30), act: c.act, mood: Array.isArray(c.mood) ? c.mood[s % c.mood.length] : c.mood, then: c.then }, t, k, dt); } }
+      if (shot.crowd) { const c = shot.crowd; for (let j = 0; j < c.n; j++) { const col = j % c.across, row = Math.floor(j / c.across), s = (c.seed || 0) + j; this.place('crowd' + (c.kind || '') + s, { seed: s, kind: c.kind, eyes: c.eyes, glasses: c.glasses, size: c.size, to: c.move && [c.at[0] + c.move[0] + (col - (c.across - 1) / 2) * (c.gap || 1.7), 0.18, c.at[1] + c.move[1] - row * (c.deep || 1.8)], ease: c.ease, at: [c.at[0] + (col - (c.across - 1) / 2) * (c.gap || 1.7) + (rand(s) - 0.5) * 0.5 + (row % 2) * 0.7, c.y ?? 0.18, c.at[1] - row * (c.deep || 1.8) + (rand(s + 5) - 0.5) * 0.5], face: (c.face || 0) + (rand(s + 9) - 0.5) * (c.vary ?? 30), act: c.act, mood: Array.isArray(c.mood) ? c.mood[s % c.mood.length] : c.mood, then: c.then }, t, k, dt); } }
       for (const f of shot.fx || []) this.effect(f, t, k, dt); this.renderer.render(this.scene, this.camera);
     }
     this.hud(shot, t, k, dt); return this.out;
