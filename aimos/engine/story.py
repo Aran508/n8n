@@ -20,9 +20,13 @@ DUCK = 0.62  # how far music and effects step back while somebody speaks
 MONSTER = {"speed": 1.0, "pitch": 0.82, "breath": 0.12, "echo": 0.3}
 
 
+DIGITS = "zero one two three four five six seven eight nine".split()
+
+
 def _say(text: str, monster: bool) -> tuple[np.ndarray, list[float]]:
     """One spoken sentence and the second each word starts. The monster is the same free voice, much lower, with an echo."""
     plain = re.sub(r"\b[A-Z]{2,}\b", lambda m: m[0].lower(), text)
+    plain = re.sub(r"\b([1-9])0([1-9])\b", lambda m: f"{DIGITS[int(m[1])]} oh {DIGITS[int(m[2])]}", plain)  # room 404 is "four oh four"
     if voice.engine_name() == "kokoro":
         samples, rate = voice._kokoro().create(plain, voice="am_onyx" if monster else NARRATOR, speed=MONSTER["speed"] if monster else SPEED, lang="en-us")
         said = voice._trim(voice._resample(np.asarray(samples, dtype=np.float32), rate))

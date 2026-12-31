@@ -3,7 +3,7 @@
 One JSON file per story. Copy the shape of `boy_not_allowed_to_sleep.json`; the engine turns it into a narrated 3D Short.
 
     uv run --no-sync aimos check-story stories/NAME.json OUT   # three pictures of every shot, about a minute
-    uv run --no-sync aimos make-story  stories/NAME.json OUT   # final.mp4, sheet.png, request.json, about 5 minutes
+    uv run --no-sync aimos make-story  stories/NAME.json OUT   # final.mp4, sheet.png, request.json, about 15 minutes
 
 `make-story` ends with `listened`: what the free listener (`engine/listen.py`) understood of the finished video. Do not post while a word is listed as `unclear`: make the sound there quieter or change the word. `caption_off_by` should stay below 0.15 seconds.
 
@@ -27,6 +27,13 @@ One JSON file per story. Copy the shape of `boy_not_allowed_to_sleep.json`; the 
 - light: rednight bluenight room tower dawn morning dread. music: dread chase magic calm none.
 - sounds: boom hit heart growl roar ticks gong glass gulp knock breath whisper riser morph chain bell blast poof whoosh birds sting creak sneeze rumble. Footsteps of runners are automatic.
 
+## The lens (since story 4)
+- The background blurs by distance from the `look` point. `sharp: 8` sets the sharp distance by hand (rows of people), `blur: 0` switches it off.
+- `talk: true` moves a person's mouth with the spoken words, `gaze: -1, 0 or 1` holds the eyes. Without `gaze` they glance around by themselves.
+- Hair is made of strands and cloth has a grain; new sets built with `Kit` or `std` get both light and grain for free.
+- Never name a shot field `start` or `end`: the planner fills those in.
+- Cast can have `nurse: true` (cap). Acts also: situp, seat, show.
+
 ## Places
 - `town`: street along z from 20 to -25, x -3 to 3. Hero's house window at [-6.2, 2.8, 3.65]. Square around [0, -35], crowd at z -28. Stage: [0, 1.46, -42.6]. Clock at [0, 13.9, -47], set it with `clock`. Mansion at x 40: garden [40, 2.75, 8], window [40, 7.35, 3.95], fence at z 12.2 (keep the camera in front of it at z below 12, or far away). `tentacles: true`.
 - `room`: window at [0.1, 2.9, -4.4], people around [0, 0.5], bed on the left, creatures outside at z -6 to -8, y -1.7.
@@ -36,6 +43,8 @@ One JSON file per story. Copy the shape of `boy_not_allowed_to_sleep.json`; the 
 - `hall`: 6 wide, from z 8 to the end wall at z -20 with a door. `breath: true` makes the door breathe, `alive: true` turns the wall into a face, `doors: true` opens the glowing hidden doors, alarm box at [2.9, 2.35, 3.6]. Light: hall or alarm.
 - `forest`: village at +z, low fence with a gate at z 0 (people on watch stand at [0, 2.4] and face 180, camera at z -1 with light watch or dayback), trees behind it. `forest: {front, to, ease, jump: [when, z], eyes, act: talk/smile, grow, lean, turned, path}` moves all trees, `fence: false` hides the fence, `gate: [0, 1]` opens it, `gaze: [0, 1]` opens the mountain's eye, `hills: 2` takes the mountain away, `behind: true` puts it behind the village. Light: forest (looking at the trees), watch, dayback, dreadback (looking at people).
 - `bedroom`: 10 wide, wall at z -3.2 with a patch of moonlight at x 0.9 (light moonlit; moonface when the camera looks at +z). `party: true` swaps the moonlight for a cake table, flags and balloons (light party).
+- `clinic`: hospital corridor 6 wide from z 8 to the end wall at z -12, doors 398 to 403 on the sides. `room: "404"` or `"405"` shows the end door with that number (leave it out for a bare wall), `open: [from, to]`, `call: true` blinks the lamp, `signs: true` makes every side door 404. Light: clinic, clinicred, clinicday.
+- `ward`: two rows of six beds at x -1.35 and 1.35, z 1 down to -13; patients at [x, 0.95, z] with act situp, face 14 or -14. `stool: [x, z]` (a person on it at [x, 0.62, z] with act seat), `chart: [name, line, "old" or "red"]` shows a clipboard at [0, 2.2, 4]. Light: ward, wardred, wardwarm.
 - `void`: black, optional `eyes`.
 New sets, props, creatures and acts go in `stage/story.js` (`SETS`, `Person.act`, new classes in `actor()`).
 

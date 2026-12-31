@@ -1,0 +1,3248 @@
+{
+ "title": "Hospital Room 404 🏥 | In This Town",
+ "description": "There is no room 404. That is what they tell every new nurse. Then Ivy heard the bell... Would you have opened the door?\n\nAn original 3D animated story with our own characters. Made with AI tools; not affiliated with any game.\n\n#shorts #scarystory #animation #mystery #inthistown",
+ "tags": [
+  "in this town",
+  "scary story",
+  "haunted hospital",
+  "3d animation",
+  "blocky animation",
+  "animated story"
+ ],
+ "cast": {
+  "ivy": {
+   "skin": 15777170,
+   "hair": 8008728,
+   "top": 15923194,
+   "legs": 3116992,
+   "shoes": 15265522,
+   "style": "bun",
+   "nurse": true,
+   "iris": "#3a9a5a",
+   "size": 1
+  },
+  "ivy2": {
+   "skin": 15777170,
+   "hair": 8008728,
+   "top": 10475728,
+   "legs": 10475728,
+   "style": "bun",
+   "iris": "#3a9a5a",
+   "size": 1
+  },
+  "ruth": {
+   "skin": 9067066,
+   "hair": 1776422,
+   "top": 14676212,
+   "legs": 2906744,
+   "shoes": 15265522,
+   "style": "short",
+   "nurse": true,
+   "size": 1.06
+  },
+  "toby": {
+   "skin": 15257016,
+   "hair": 4863526,
+   "top": 10475728,
+   "legs": 10475728,
+   "style": "messy",
+   "iris": "#5a7fb0",
+   "size": 0.95
+  }
+ },
+ "shots": [
+  {
+   "set": "clinic",
+   "light": "clinicred",
+   "room": "404",
+   "call": true,
+   "open": [
+    0.4,
+    0.8
+   ],
+   "say": "In this hospital, there is no room 404.",
+   "cam": {
+    "at": [
+     1.6,
+     2.2,
+     -4.6
+    ],
+    "look": [
+     0.15,
+     2.7,
+     -12
+    ],
+    "to": [
+     1.1,
+     2.1,
+     -7.6
+    ],
+    "lookTo": [
+     0.2,
+     2.5,
+     -12
+    ],
+    "fov": 54
+   },
+   "focus": [
+    0,
+    1,
+    -10
+   ],
+   "actors": [
+    {
+     "who": "toby",
+     "at": [
+      0.35,
+      -11.7
+     ],
+     "act": "still",
+     "mood": "calm",
+     "eyes": "#ff0a0a"
+    }
+   ],
+   "sounds": [
+    [
+     0,
+     "boom"
+    ],
+    [
+     0.3,
+     "creak",
+     1
+    ]
+   ]
+  },
+  {
+   "set": "clinic",
+   "light": "clinic",
+   "say": "That is what they tell",
+   "cam": {
+    "at": [
+     0.6,
+     2.2,
+     3.9
+    ],
+    "look": [
+     0,
+     1.9,
+     0
+    ],
+    "to": [
+     0.2,
+     2.15,
+     3.2
+    ],
+    "lookTo": [
+     0,
+     1.95,
+     0
+    ],
+    "fov": 46
+   },
+   "actors": [
+    {
+     "who": "ruth",
+     "at": [
+      0,
+      0
+     ],
+     "act": "warn",
+     "mood": "brave",
+     "talk": true
+    }
+   ]
+  },
+  {
+   "set": "clinic",
+   "light": "clinic",
+   "say": "every new nurse.",
+   "cam": {
+    "at": [
+     -0.5,
+     2.1,
+     3.3
+    ],
+    "look": [
+     0,
+     1.95,
+     0
+    ],
+    "to": [
+     -0.2,
+     2.1,
+     2.7
+    ],
+    "lookTo": [
+     0,
+     2,
+     0
+    ],
+    "fov": 44
+   },
+   "actors": [
+    {
+     "who": "ivy",
+     "at": [
+      0,
+      0
+     ],
+     "act": "tremble",
+     "mood": "scared",
+     "gaze": 1
+    }
+   ]
+  },
+  {
+   "set": "clinic",
+   "light": "clinic",
+   "say": "On her first night, Ivy heard a bell,",
+   "cam": {
+    "at": [
+     0.7,
+     2.3,
+     6.3
+    ],
+    "look": [
+     0,
+     1.7,
+     2
+    ],
+    "to": [
+     0.4,
+     2.2,
+     3.4
+    ],
+    "lookTo": [
+     0,
+     1.8,
+     -0.8
+    ],
+    "fov": 48
+   },
+   "actors": [
+    {
+     "who": "ivy",
+     "at": [
+      0,
+      2
+     ],
+     "to": [
+      0,
+      -0.6
+     ],
+     "act": "walk",
+     "mood": "calm",
+     "then": [
+      [
+       0.62,
+       {
+        "act": "still",
+        "mood": "shock"
+       }
+      ]
+     ]
+    }
+   ],
+   "sounds": [
+    [
+     "bell",
+     "bell",
+     0.5
+    ]
+   ]
+  },
+  {
+   "set": "clinic",
+   "light": "clinicred",
+   "room": "404",
+   "call": true,
+   "say": "ringing from room 404.",
+   "cam": {
+    "at": [
+     0.3,
+     2.6,
+     -5
+    ],
+    "look": [
+     0.2,
+     3.4,
+     -12
+    ],
+    "to": [
+     0.1,
+     2.7,
+     -7
+    ],
+    "lookTo": [
+     0.25,
+     3.5,
+     -12
+    ],
+    "fov": 48
+   },
+   "focus": [
+    0,
+    2,
+    -10
+   ],
+   "sounds": [
+    [
+     0,
+     "bell",
+     0.45
+    ],
+    [
+     0.55,
+     "bell",
+     0.45
+    ]
+   ],
+   "hits": [
+    0.02
+   ]
+  },
+  {
+   "set": "ward",
+   "light": "ward",
+   "say": "Inside were twelve beds.",
+   "cam": {
+    "at": [
+     0,
+     4,
+     9.4
+    ],
+    "look": [
+     0,
+     1.2,
+     -3
+    ],
+    "to": [
+     0,
+     3.4,
+     7.6
+    ],
+    "lookTo": [
+     0,
+     1.3,
+     -4
+    ],
+    "fov": 56
+   },
+   "focus": [
+    0,
+    1,
+    -3
+   ],
+   "sharp": 8,
+   "actors": [
+    {
+     "id": "p0",
+     "who": "toby",
+     "seed": 0,
+     "at": [
+      -1.35,
+      0.95,
+      1.0
+     ],
+     "face": 14,
+     "act": "situp",
+     "mood": "closed"
+    },
+    {
+     "id": "p1",
+     "who": "toby",
+     "seed": 0,
+     "at": [
+      1.35,
+      0.95,
+      1.0
+     ],
+     "face": -14,
+     "act": "situp",
+     "mood": "closed"
+    },
+    {
+     "id": "p2",
+     "who": "toby",
+     "seed": 0,
+     "at": [
+      -1.35,
+      0.95,
+      -1.7999999999999998
+     ],
+     "face": 14,
+     "act": "situp",
+     "mood": "closed"
+    },
+    {
+     "id": "p3",
+     "who": "toby",
+     "seed": 0,
+     "at": [
+      1.35,
+      0.95,
+      -1.7999999999999998
+     ],
+     "face": -14,
+     "act": "situp",
+     "mood": "closed"
+    },
+    {
+     "id": "p4",
+     "who": "toby",
+     "seed": 0,
+     "at": [
+      -1.35,
+      0.95,
+      -4.6
+     ],
+     "face": 14,
+     "act": "situp",
+     "mood": "closed"
+    },
+    {
+     "id": "p5",
+     "who": "toby",
+     "seed": 0,
+     "at": [
+      1.35,
+      0.95,
+      -4.6
+     ],
+     "face": -14,
+     "act": "situp",
+     "mood": "closed"
+    },
+    {
+     "id": "p6",
+     "who": "toby",
+     "seed": 0,
+     "at": [
+      -1.35,
+      0.95,
+      -7.399999999999999
+     ],
+     "face": 14,
+     "act": "situp",
+     "mood": "closed"
+    },
+    {
+     "id": "p7",
+     "who": "toby",
+     "seed": 0,
+     "at": [
+      1.35,
+      0.95,
+      -7.399999999999999
+     ],
+     "face": -14,
+     "act": "situp",
+     "mood": "closed"
+    },
+    {
+     "id": "p8",
+     "who": "toby",
+     "seed": 0,
+     "at": [
+      -1.35,
+      0.95,
+      -10.2
+     ],
+     "face": 14,
+     "act": "situp",
+     "mood": "closed"
+    },
+    {
+     "id": "p9",
+     "who": "toby",
+     "seed": 0,
+     "at": [
+      1.35,
+      0.95,
+      -10.2
+     ],
+     "face": -14,
+     "act": "situp",
+     "mood": "closed"
+    },
+    {
+     "id": "p10",
+     "who": "toby",
+     "seed": 0,
+     "at": [
+      -1.35,
+      0.95,
+      -13.0
+     ],
+     "face": 14,
+     "act": "situp",
+     "mood": "closed"
+    },
+    {
+     "id": "p11",
+     "who": "toby",
+     "seed": 0,
+     "at": [
+      1.35,
+      0.95,
+      -13.0
+     ],
+     "face": -14,
+     "act": "situp",
+     "mood": "closed"
+    }
+   ],
+   "sounds": [
+    [
+     0,
+     "whisper",
+     0.6
+    ]
+   ]
+  },
+  {
+   "set": "ward",
+   "light": "ward",
+   "say": "And twelve patients with the SAME face.",
+   "cam": {
+    "at": [
+     -0.5,
+     2.9,
+     6.6
+    ],
+    "look": [
+     -0.4,
+     1.9,
+     -1
+    ],
+    "to": [
+     0.5,
+     2.9,
+     6.2
+    ],
+    "lookTo": [
+     0.4,
+     1.9,
+     -1
+    ],
+    "fov": 52
+   },
+   "focus": [
+    0,
+    1,
+    0
+   ],
+   "sharp": 5,
+   "actors": [
+    {
+     "id": "p0",
+     "who": "toby",
+     "seed": 0,
+     "at": [
+      -1.35,
+      0.95,
+      1.0
+     ],
+     "face": 14,
+     "act": "situp",
+     "mood": "closed"
+    },
+    {
+     "id": "p1",
+     "who": "toby",
+     "seed": 0,
+     "at": [
+      1.35,
+      0.95,
+      1.0
+     ],
+     "face": -14,
+     "act": "situp",
+     "mood": "closed"
+    },
+    {
+     "id": "p2",
+     "who": "toby",
+     "seed": 0,
+     "at": [
+      -1.35,
+      0.95,
+      -1.7999999999999998
+     ],
+     "face": 14,
+     "act": "situp",
+     "mood": "closed"
+    },
+    {
+     "id": "p3",
+     "who": "toby",
+     "seed": 0,
+     "at": [
+      1.35,
+      0.95,
+      -1.7999999999999998
+     ],
+     "face": -14,
+     "act": "situp",
+     "mood": "closed"
+    },
+    {
+     "id": "p4",
+     "who": "toby",
+     "seed": 0,
+     "at": [
+      -1.35,
+      0.95,
+      -4.6
+     ],
+     "face": 14,
+     "act": "situp",
+     "mood": "closed"
+    },
+    {
+     "id": "p5",
+     "who": "toby",
+     "seed": 0,
+     "at": [
+      1.35,
+      0.95,
+      -4.6
+     ],
+     "face": -14,
+     "act": "situp",
+     "mood": "closed"
+    },
+    {
+     "id": "p6",
+     "who": "toby",
+     "seed": 0,
+     "at": [
+      -1.35,
+      0.95,
+      -7.399999999999999
+     ],
+     "face": 14,
+     "act": "situp",
+     "mood": "closed"
+    },
+    {
+     "id": "p7",
+     "who": "toby",
+     "seed": 0,
+     "at": [
+      1.35,
+      0.95,
+      -7.399999999999999
+     ],
+     "face": -14,
+     "act": "situp",
+     "mood": "closed"
+    },
+    {
+     "id": "p8",
+     "who": "toby",
+     "seed": 0,
+     "at": [
+      -1.35,
+      0.95,
+      -10.2
+     ],
+     "face": 14,
+     "act": "situp",
+     "mood": "closed"
+    },
+    {
+     "id": "p9",
+     "who": "toby",
+     "seed": 0,
+     "at": [
+      1.35,
+      0.95,
+      -10.2
+     ],
+     "face": -14,
+     "act": "situp",
+     "mood": "closed"
+    },
+    {
+     "id": "p10",
+     "who": "toby",
+     "seed": 0,
+     "at": [
+      -1.35,
+      0.95,
+      -13.0
+     ],
+     "face": 14,
+     "act": "situp",
+     "mood": "closed"
+    },
+    {
+     "id": "p11",
+     "who": "toby",
+     "seed": 0,
+     "at": [
+      1.35,
+      0.95,
+      -13.0
+     ],
+     "face": -14,
+     "act": "situp",
+     "mood": "closed"
+    }
+   ],
+   "sounds": [
+    [
+     "SAME",
+     "sting",
+     0.5
+    ]
+   ]
+  },
+  {
+   "set": "ward",
+   "light": "ward",
+   "say": "They all opened their eyes together.",
+   "cam": {
+    "at": [
+     0,
+     2.9,
+     8
+    ],
+    "look": [
+     0,
+     1.8,
+     -1
+    ],
+    "to": [
+     0,
+     2.8,
+     7.1
+    ],
+    "lookTo": [
+     0,
+     1.9,
+     -1
+    ],
+    "fov": 52
+   },
+   "focus": [
+    0,
+    1,
+    0
+   ],
+   "sharp": 5,
+   "actors": [
+    {
+     "id": "p0",
+     "who": "toby",
+     "seed": 0,
+     "at": [
+      -1.35,
+      0.95,
+      1.0
+     ],
+     "face": 14,
+     "act": "situp",
+     "mood": "closed",
+     "then": [
+      [
+       0.4,
+       {
+        "mood": "calm",
+        "eyes": "#ff0a0a"
+       }
+      ]
+     ]
+    },
+    {
+     "id": "p1",
+     "who": "toby",
+     "seed": 0,
+     "at": [
+      1.35,
+      0.95,
+      1.0
+     ],
+     "face": -14,
+     "act": "situp",
+     "mood": "closed",
+     "then": [
+      [
+       0.4,
+       {
+        "mood": "calm",
+        "eyes": "#ff0a0a"
+       }
+      ]
+     ]
+    },
+    {
+     "id": "p2",
+     "who": "toby",
+     "seed": 0,
+     "at": [
+      -1.35,
+      0.95,
+      -1.7999999999999998
+     ],
+     "face": 14,
+     "act": "situp",
+     "mood": "closed",
+     "then": [
+      [
+       0.4,
+       {
+        "mood": "calm",
+        "eyes": "#ff0a0a"
+       }
+      ]
+     ]
+    },
+    {
+     "id": "p3",
+     "who": "toby",
+     "seed": 0,
+     "at": [
+      1.35,
+      0.95,
+      -1.7999999999999998
+     ],
+     "face": -14,
+     "act": "situp",
+     "mood": "closed",
+     "then": [
+      [
+       0.4,
+       {
+        "mood": "calm",
+        "eyes": "#ff0a0a"
+       }
+      ]
+     ]
+    },
+    {
+     "id": "p4",
+     "who": "toby",
+     "seed": 0,
+     "at": [
+      -1.35,
+      0.95,
+      -4.6
+     ],
+     "face": 14,
+     "act": "situp",
+     "mood": "closed",
+     "then": [
+      [
+       0.4,
+       {
+        "mood": "calm",
+        "eyes": "#ff0a0a"
+       }
+      ]
+     ]
+    },
+    {
+     "id": "p5",
+     "who": "toby",
+     "seed": 0,
+     "at": [
+      1.35,
+      0.95,
+      -4.6
+     ],
+     "face": -14,
+     "act": "situp",
+     "mood": "closed",
+     "then": [
+      [
+       0.4,
+       {
+        "mood": "calm",
+        "eyes": "#ff0a0a"
+       }
+      ]
+     ]
+    },
+    {
+     "id": "p6",
+     "who": "toby",
+     "seed": 0,
+     "at": [
+      -1.35,
+      0.95,
+      -7.399999999999999
+     ],
+     "face": 14,
+     "act": "situp",
+     "mood": "closed",
+     "then": [
+      [
+       0.4,
+       {
+        "mood": "calm",
+        "eyes": "#ff0a0a"
+       }
+      ]
+     ]
+    },
+    {
+     "id": "p7",
+     "who": "toby",
+     "seed": 0,
+     "at": [
+      1.35,
+      0.95,
+      -7.399999999999999
+     ],
+     "face": -14,
+     "act": "situp",
+     "mood": "closed",
+     "then": [
+      [
+       0.4,
+       {
+        "mood": "calm",
+        "eyes": "#ff0a0a"
+       }
+      ]
+     ]
+    },
+    {
+     "id": "p8",
+     "who": "toby",
+     "seed": 0,
+     "at": [
+      -1.35,
+      0.95,
+      -10.2
+     ],
+     "face": 14,
+     "act": "situp",
+     "mood": "closed",
+     "then": [
+      [
+       0.4,
+       {
+        "mood": "calm",
+        "eyes": "#ff0a0a"
+       }
+      ]
+     ]
+    },
+    {
+     "id": "p9",
+     "who": "toby",
+     "seed": 0,
+     "at": [
+      1.35,
+      0.95,
+      -10.2
+     ],
+     "face": -14,
+     "act": "situp",
+     "mood": "closed",
+     "then": [
+      [
+       0.4,
+       {
+        "mood": "calm",
+        "eyes": "#ff0a0a"
+       }
+      ]
+     ]
+    },
+    {
+     "id": "p10",
+     "who": "toby",
+     "seed": 0,
+     "at": [
+      -1.35,
+      0.95,
+      -13.0
+     ],
+     "face": 14,
+     "act": "situp",
+     "mood": "closed",
+     "then": [
+      [
+       0.4,
+       {
+        "mood": "calm",
+        "eyes": "#ff0a0a"
+       }
+      ]
+     ]
+    },
+    {
+     "id": "p11",
+     "who": "toby",
+     "seed": 0,
+     "at": [
+      1.35,
+      0.95,
+      -13.0
+     ],
+     "face": -14,
+     "act": "situp",
+     "mood": "closed",
+     "then": [
+      [
+       0.4,
+       {
+        "mood": "calm",
+        "eyes": "#ff0a0a"
+       }
+      ]
+     ]
+    }
+   ],
+   "hits": [
+    0.4
+   ],
+   "hold": 0.25,
+   "sounds": [
+    [
+     "opened",
+     "hit",
+     0.8
+    ],
+    [
+     0.05,
+     "heart",
+     0.45
+    ]
+   ]
+  },
+  {
+   "set": "ward",
+   "light": "wardred",
+   "monster": true,
+   "music": "none",
+   "say": "YOU ARE LATE, NURSE.",
+   "cam": {
+    "at": [
+     0.9,
+     2.35,
+     4.9
+    ],
+    "look": [
+     1.35,
+     2.2,
+     1
+    ],
+    "to": [
+     1.1,
+     2.35,
+     3.9
+    ],
+    "lookTo": [
+     1.35,
+     2.3,
+     1
+    ],
+    "fov": 42
+   },
+   "focus": [
+    1.7,
+    1,
+    1
+   ],
+   "actors": [
+    {
+     "id": "p0",
+     "who": "toby",
+     "seed": 0,
+     "at": [
+      -1.35,
+      0.95,
+      1.0
+     ],
+     "face": 14,
+     "act": "situp",
+     "mood": "calm",
+     "talk": true,
+     "eyes": "#ff0a0a"
+    },
+    {
+     "id": "p1",
+     "who": "toby",
+     "seed": 0,
+     "at": [
+      1.35,
+      0.95,
+      1.0
+     ],
+     "face": -14,
+     "act": "situp",
+     "mood": "calm",
+     "talk": true,
+     "eyes": "#ff0a0a"
+    },
+    {
+     "id": "p2",
+     "who": "toby",
+     "seed": 0,
+     "at": [
+      -1.35,
+      0.95,
+      -1.7999999999999998
+     ],
+     "face": 14,
+     "act": "situp",
+     "mood": "calm",
+     "talk": true,
+     "eyes": "#ff0a0a"
+    },
+    {
+     "id": "p3",
+     "who": "toby",
+     "seed": 0,
+     "at": [
+      1.35,
+      0.95,
+      -1.7999999999999998
+     ],
+     "face": -14,
+     "act": "situp",
+     "mood": "calm",
+     "talk": true,
+     "eyes": "#ff0a0a"
+    },
+    {
+     "id": "p4",
+     "who": "toby",
+     "seed": 0,
+     "at": [
+      -1.35,
+      0.95,
+      -4.6
+     ],
+     "face": 14,
+     "act": "situp",
+     "mood": "calm",
+     "talk": true,
+     "eyes": "#ff0a0a"
+    },
+    {
+     "id": "p5",
+     "who": "toby",
+     "seed": 0,
+     "at": [
+      1.35,
+      0.95,
+      -4.6
+     ],
+     "face": -14,
+     "act": "situp",
+     "mood": "calm",
+     "talk": true,
+     "eyes": "#ff0a0a"
+    }
+   ]
+  },
+  {
+   "set": "clinic",
+   "light": "clinicred",
+   "signs": true,
+   "music": "chase",
+   "say": "Ivy ran,",
+   "cam": {
+    "at": [
+     0.4,
+     1.9,
+     3.5
+    ],
+    "look": [
+     0,
+     1.6,
+     -1
+    ],
+    "to": [
+     0.2,
+     1.8,
+     6.9
+    ],
+    "lookTo": [
+     0,
+     1.6,
+     2.6
+    ],
+    "fov": 54,
+    "ease": "line",
+    "shake": 1
+   },
+   "actors": [
+    {
+     "who": "ivy",
+     "at": [
+      0,
+      -2
+     ],
+     "to": [
+      0,
+      3
+     ],
+     "act": "run",
+     "mood": "shock"
+    }
+   ],
+   "hold": 0.35
+  },
+  {
+   "set": "clinic",
+   "light": "clinicred",
+   "signs": true,
+   "room": "404",
+   "call": true,
+   "open": [
+    0,
+    1
+   ],
+   "openEase": "out",
+   "music": "chase",
+   "say": "but every door opened",
+   "cam": {
+    "at": [
+     0,
+     2.5,
+     4
+    ],
+    "look": [
+     0,
+     2.6,
+     -12
+    ],
+    "to": [
+     0,
+     2.5,
+     -6
+    ],
+    "lookTo": [
+     0,
+     2.7,
+     -12
+    ],
+    "fov": 58,
+    "ease": "in",
+    "shake": 0.6
+   },
+   "focus": [
+    0,
+    1,
+    -8
+   ],
+   "sounds": [
+    [
+     0.35,
+     "creak",
+     0.9
+    ]
+   ]
+  },
+  {
+   "set": "ward",
+   "light": "wardred",
+   "music": "chase",
+   "say": "into room 404.",
+   "cam": {
+    "at": [
+     0.4,
+     2.5,
+     8.6
+    ],
+    "look": [
+     0,
+     2,
+     5.8
+    ],
+    "to": [
+     0.1,
+     2.3,
+     7.9
+    ],
+    "lookTo": [
+     0,
+     2.05,
+     5.8
+    ],
+    "fov": 50
+   },
+   "focus": [
+    0,
+    1,
+    5
+   ],
+   "sharp": 2.6,
+   "actors": [
+    {
+     "who": "ivy",
+     "at": [
+      0,
+      5.8
+     ],
+     "act": "horror",
+     "mood": "shock"
+    },
+    {
+     "id": "p0",
+     "who": "toby",
+     "seed": 0,
+     "at": [
+      -1.35,
+      0.95,
+      1.0
+     ],
+     "face": 14,
+     "act": "situp",
+     "mood": "calm",
+     "eyes": "#ff0a0a"
+    },
+    {
+     "id": "p1",
+     "who": "toby",
+     "seed": 0,
+     "at": [
+      1.35,
+      0.95,
+      1.0
+     ],
+     "face": -14,
+     "act": "situp",
+     "mood": "calm",
+     "eyes": "#ff0a0a"
+    },
+    {
+     "id": "p2",
+     "who": "toby",
+     "seed": 0,
+     "at": [
+      -1.35,
+      0.95,
+      -1.7999999999999998
+     ],
+     "face": 14,
+     "act": "situp",
+     "mood": "calm",
+     "eyes": "#ff0a0a"
+    },
+    {
+     "id": "p3",
+     "who": "toby",
+     "seed": 0,
+     "at": [
+      1.35,
+      0.95,
+      -1.7999999999999998
+     ],
+     "face": -14,
+     "act": "situp",
+     "mood": "calm",
+     "eyes": "#ff0a0a"
+    },
+    {
+     "id": "p4",
+     "who": "toby",
+     "seed": 0,
+     "at": [
+      -1.35,
+      0.95,
+      -4.6
+     ],
+     "face": 14,
+     "act": "situp",
+     "mood": "calm",
+     "eyes": "#ff0a0a"
+    },
+    {
+     "id": "p5",
+     "who": "toby",
+     "seed": 0,
+     "at": [
+      1.35,
+      0.95,
+      -4.6
+     ],
+     "face": -14,
+     "act": "situp",
+     "mood": "calm",
+     "eyes": "#ff0a0a"
+    },
+    {
+     "id": "p6",
+     "who": "toby",
+     "seed": 0,
+     "at": [
+      -1.35,
+      0.95,
+      -7.399999999999999
+     ],
+     "face": 14,
+     "act": "situp",
+     "mood": "calm",
+     "eyes": "#ff0a0a"
+    },
+    {
+     "id": "p7",
+     "who": "toby",
+     "seed": 0,
+     "at": [
+      1.35,
+      0.95,
+      -7.399999999999999
+     ],
+     "face": -14,
+     "act": "situp",
+     "mood": "calm",
+     "eyes": "#ff0a0a"
+    },
+    {
+     "id": "p8",
+     "who": "toby",
+     "seed": 0,
+     "at": [
+      -1.35,
+      0.95,
+      -10.2
+     ],
+     "face": 14,
+     "act": "situp",
+     "mood": "calm",
+     "eyes": "#ff0a0a"
+    },
+    {
+     "id": "p9",
+     "who": "toby",
+     "seed": 0,
+     "at": [
+      1.35,
+      0.95,
+      -10.2
+     ],
+     "face": -14,
+     "act": "situp",
+     "mood": "calm",
+     "eyes": "#ff0a0a"
+    },
+    {
+     "id": "p10",
+     "who": "toby",
+     "seed": 0,
+     "at": [
+      -1.35,
+      0.95,
+      -13.0
+     ],
+     "face": 14,
+     "act": "situp",
+     "mood": "calm",
+     "eyes": "#ff0a0a"
+    },
+    {
+     "id": "p11",
+     "who": "toby",
+     "seed": 0,
+     "at": [
+      1.35,
+      0.95,
+      -13.0
+     ],
+     "face": -14,
+     "act": "situp",
+     "mood": "calm",
+     "eyes": "#ff0a0a"
+    }
+   ],
+   "hits": [
+    0.1
+   ],
+   "sounds": [
+    [
+     0.05,
+     "hit"
+    ]
+   ]
+  },
+  {
+   "set": "ward",
+   "light": "ward",
+   "say": "Then she saw the charts.",
+   "cam": {
+    "at": [
+     -0.7,
+     2.2,
+     7.6
+    ],
+    "look": [
+     0,
+     1.8,
+     4
+    ],
+    "to": [
+     -0.4,
+     2.1,
+     6.9
+    ],
+    "lookTo": [
+     0.05,
+     1.9,
+     4
+    ],
+    "fov": 46
+   },
+   "focus": [
+    0,
+    1,
+    4
+   ],
+   "actors": [
+    {
+     "who": "ivy",
+     "at": [
+      0,
+      3.9
+     ],
+     "act": "tremble",
+     "mood": "scared",
+     "gaze": 1
+    },
+    {
+     "id": "p0",
+     "who": "toby",
+     "seed": 0,
+     "at": [
+      -1.35,
+      0.95,
+      1.0
+     ],
+     "face": 14,
+     "act": "situp",
+     "mood": "calm"
+    },
+    {
+     "id": "p1",
+     "who": "toby",
+     "seed": 0,
+     "at": [
+      1.35,
+      0.95,
+      1.0
+     ],
+     "face": -14,
+     "act": "situp",
+     "mood": "calm"
+    },
+    {
+     "id": "p2",
+     "who": "toby",
+     "seed": 0,
+     "at": [
+      -1.35,
+      0.95,
+      -1.7999999999999998
+     ],
+     "face": 14,
+     "act": "situp",
+     "mood": "calm"
+    },
+    {
+     "id": "p3",
+     "who": "toby",
+     "seed": 0,
+     "at": [
+      1.35,
+      0.95,
+      -1.7999999999999998
+     ],
+     "face": -14,
+     "act": "situp",
+     "mood": "calm"
+    },
+    {
+     "id": "p4",
+     "who": "toby",
+     "seed": 0,
+     "at": [
+      -1.35,
+      0.95,
+      -4.6
+     ],
+     "face": 14,
+     "act": "situp",
+     "mood": "calm"
+    },
+    {
+     "id": "p5",
+     "who": "toby",
+     "seed": 0,
+     "at": [
+      1.35,
+      0.95,
+      -4.6
+     ],
+     "face": -14,
+     "act": "situp",
+     "mood": "calm"
+    }
+   ]
+  },
+  {
+   "set": "ward",
+   "light": "ward",
+   "chart": [
+    "TOBY",
+    "TONIGHT"
+   ],
+   "say": "The same name on every bed.",
+   "cam": {
+    "at": [
+     0.3,
+     2,
+     8.8
+    ],
+    "look": [
+     0,
+     1.8,
+     4
+    ],
+    "to": [
+     0,
+     1.95,
+     8.1
+    ],
+    "lookTo": [
+     0,
+     1.85,
+     4
+    ],
+    "fov": 44
+   },
+   "focus": [
+    0,
+    2,
+    4
+   ],
+   "sounds": [
+    [
+     0,
+     "whoosh",
+     0.7
+    ]
+   ]
+  },
+  {
+   "set": "ward",
+   "light": "wardwarm",
+   "chart": [
+    "TOBY",
+    "1 JAN 1927",
+    "old"
+   ],
+   "say": "The first one was a hundred years old.",
+   "cam": {
+    "at": [
+     -0.3,
+     2,
+     8.7
+    ],
+    "look": [
+     0,
+     1.8,
+     4
+    ],
+    "to": [
+     0,
+     1.95,
+     8.1
+    ],
+    "lookTo": [
+     0,
+     1.85,
+     4
+    ],
+    "fov": 44,
+    "roll": -3,
+    "rollTo": 0
+   },
+   "focus": [
+    0,
+    2,
+    4
+   ],
+   "sounds": [
+    [
+     0,
+     "whoosh",
+     0.7
+    ]
+   ]
+  },
+  {
+   "set": "ward",
+   "light": "wardred",
+   "chart": [
+    "TOBY",
+    "TOMORROW",
+    "red"
+   ],
+   "say": "The last one was from TOMORROW.",
+   "cam": {
+    "at": [
+     0.3,
+     2,
+     8.7
+    ],
+    "look": [
+     0,
+     1.8,
+     4
+    ],
+    "to": [
+     0,
+     1.95,
+     7.9
+    ],
+    "lookTo": [
+     0,
+     1.85,
+     4
+    ],
+    "fov": 44,
+    "roll": 3,
+    "rollTo": 0
+   },
+   "focus": [
+    0,
+    2,
+    4
+   ],
+   "hits": [
+    0.72
+   ],
+   "sounds": [
+    [
+     "TOMORROW",
+     "boom",
+     0.9
+    ]
+   ]
+  },
+  {
+   "set": "ward",
+   "light": "ward",
+   "say": "They were not twelve patients.",
+   "cam": {
+    "at": [
+     0,
+     3.2,
+     7.8
+    ],
+    "look": [
+     0,
+     1.6,
+     -3
+    ],
+    "to": [
+     0,
+     3,
+     6.8
+    ],
+    "lookTo": [
+     0,
+     1.7,
+     -3
+    ],
+    "fov": 54
+   },
+   "focus": [
+    0,
+    1,
+    0
+   ],
+   "sharp": 5.5,
+   "actors": [
+    {
+     "id": "p0",
+     "who": "toby",
+     "seed": 0,
+     "at": [
+      -1.35,
+      0.95,
+      1.0
+     ],
+     "face": 14,
+     "act": "situp",
+     "mood": "scared"
+    },
+    {
+     "id": "p1",
+     "who": "toby",
+     "seed": 0,
+     "at": [
+      1.35,
+      0.95,
+      1.0
+     ],
+     "face": -14,
+     "act": "situp",
+     "mood": "scared"
+    },
+    {
+     "id": "p2",
+     "who": "toby",
+     "seed": 0,
+     "at": [
+      -1.35,
+      0.95,
+      -1.7999999999999998
+     ],
+     "face": 14,
+     "act": "situp",
+     "mood": "scared"
+    },
+    {
+     "id": "p3",
+     "who": "toby",
+     "seed": 0,
+     "at": [
+      1.35,
+      0.95,
+      -1.7999999999999998
+     ],
+     "face": -14,
+     "act": "situp",
+     "mood": "scared"
+    },
+    {
+     "id": "p4",
+     "who": "toby",
+     "seed": 0,
+     "at": [
+      -1.35,
+      0.95,
+      -4.6
+     ],
+     "face": 14,
+     "act": "situp",
+     "mood": "scared"
+    },
+    {
+     "id": "p5",
+     "who": "toby",
+     "seed": 0,
+     "at": [
+      1.35,
+      0.95,
+      -4.6
+     ],
+     "face": -14,
+     "act": "situp",
+     "mood": "scared"
+    },
+    {
+     "id": "p6",
+     "who": "toby",
+     "seed": 0,
+     "at": [
+      -1.35,
+      0.95,
+      -7.399999999999999
+     ],
+     "face": 14,
+     "act": "situp",
+     "mood": "scared"
+    },
+    {
+     "id": "p7",
+     "who": "toby",
+     "seed": 0,
+     "at": [
+      1.35,
+      0.95,
+      -7.399999999999999
+     ],
+     "face": -14,
+     "act": "situp",
+     "mood": "scared"
+    },
+    {
+     "id": "p8",
+     "who": "toby",
+     "seed": 0,
+     "at": [
+      -1.35,
+      0.95,
+      -10.2
+     ],
+     "face": 14,
+     "act": "situp",
+     "mood": "scared"
+    },
+    {
+     "id": "p9",
+     "who": "toby",
+     "seed": 0,
+     "at": [
+      1.35,
+      0.95,
+      -10.2
+     ],
+     "face": -14,
+     "act": "situp",
+     "mood": "scared"
+    },
+    {
+     "id": "p10",
+     "who": "toby",
+     "seed": 0,
+     "at": [
+      -1.35,
+      0.95,
+      -13.0
+     ],
+     "face": 14,
+     "act": "situp",
+     "mood": "scared"
+    },
+    {
+     "id": "p11",
+     "who": "toby",
+     "seed": 0,
+     "at": [
+      1.35,
+      0.95,
+      -13.0
+     ],
+     "face": -14,
+     "act": "situp",
+     "mood": "scared"
+    }
+   ]
+  },
+  {
+   "set": "ward",
+   "light": "wardwarm",
+   "music": "calm",
+   "say": "They were one little boy,",
+   "cam": {
+    "at": [
+     -0.6,
+     2.4,
+     5
+    ],
+    "look": [
+     -1.35,
+     2.1,
+     1
+    ],
+    "to": [
+     -0.9,
+     2.4,
+     4.2
+    ],
+    "lookTo": [
+     -1.35,
+     2.15,
+     1
+    ],
+    "fov": 42
+   },
+   "focus": [
+    -1.7,
+    1,
+    1
+   ],
+   "actors": [
+    {
+     "id": "p0",
+     "who": "toby",
+     "seed": 0,
+     "at": [
+      -1.35,
+      0.95,
+      1.0
+     ],
+     "face": 14,
+     "act": "situp",
+     "mood": "scared"
+    },
+    {
+     "id": "p1",
+     "who": "toby",
+     "seed": 0,
+     "at": [
+      1.35,
+      0.95,
+      1.0
+     ],
+     "face": -14,
+     "act": "situp",
+     "mood": "scared"
+    },
+    {
+     "id": "p2",
+     "who": "toby",
+     "seed": 0,
+     "at": [
+      -1.35,
+      0.95,
+      -1.7999999999999998
+     ],
+     "face": 14,
+     "act": "situp",
+     "mood": "scared"
+    },
+    {
+     "id": "p3",
+     "who": "toby",
+     "seed": 0,
+     "at": [
+      1.35,
+      0.95,
+      -1.7999999999999998
+     ],
+     "face": -14,
+     "act": "situp",
+     "mood": "scared"
+    }
+   ]
+  },
+  {
+   "set": "ward",
+   "light": "ward",
+   "music": "calm",
+   "say": "waiting on twelve different nights",
+   "cam": {
+    "at": [
+     -0.3,
+     2.6,
+     4.4
+    ],
+    "look": [
+     1.1,
+     2.0,
+     -1.6
+    ],
+    "to": [
+     -0.3,
+     2.6,
+     -0.6
+    ],
+    "lookTo": [
+     1.1,
+     2.0,
+     -6.6
+    ],
+    "fov": 50,
+    "ease": "line"
+   },
+   "focus": [
+    1,
+    1,
+    -3
+   ],
+   "sharp": 4,
+   "actors": [
+    {
+     "id": "p0",
+     "who": "toby",
+     "seed": 0,
+     "at": [
+      -1.35,
+      0.95,
+      1.0
+     ],
+     "face": 14,
+     "act": "situp",
+     "mood": "tired"
+    },
+    {
+     "id": "p1",
+     "who": "toby",
+     "seed": 0,
+     "at": [
+      1.35,
+      0.95,
+      1.0
+     ],
+     "face": -14,
+     "act": "situp",
+     "mood": "tired"
+    },
+    {
+     "id": "p2",
+     "who": "toby",
+     "seed": 0,
+     "at": [
+      -1.35,
+      0.95,
+      -1.7999999999999998
+     ],
+     "face": 14,
+     "act": "situp",
+     "mood": "tired"
+    },
+    {
+     "id": "p3",
+     "who": "toby",
+     "seed": 0,
+     "at": [
+      1.35,
+      0.95,
+      -1.7999999999999998
+     ],
+     "face": -14,
+     "act": "situp",
+     "mood": "tired"
+    },
+    {
+     "id": "p4",
+     "who": "toby",
+     "seed": 0,
+     "at": [
+      -1.35,
+      0.95,
+      -4.6
+     ],
+     "face": 14,
+     "act": "situp",
+     "mood": "tired"
+    },
+    {
+     "id": "p5",
+     "who": "toby",
+     "seed": 0,
+     "at": [
+      1.35,
+      0.95,
+      -4.6
+     ],
+     "face": -14,
+     "act": "situp",
+     "mood": "tired"
+    },
+    {
+     "id": "p6",
+     "who": "toby",
+     "seed": 0,
+     "at": [
+      -1.35,
+      0.95,
+      -7.399999999999999
+     ],
+     "face": 14,
+     "act": "situp",
+     "mood": "tired"
+    },
+    {
+     "id": "p7",
+     "who": "toby",
+     "seed": 0,
+     "at": [
+      1.35,
+      0.95,
+      -7.399999999999999
+     ],
+     "face": -14,
+     "act": "situp",
+     "mood": "tired"
+    },
+    {
+     "id": "p8",
+     "who": "toby",
+     "seed": 0,
+     "at": [
+      -1.35,
+      0.95,
+      -10.2
+     ],
+     "face": 14,
+     "act": "situp",
+     "mood": "tired"
+    },
+    {
+     "id": "p9",
+     "who": "toby",
+     "seed": 0,
+     "at": [
+      1.35,
+      0.95,
+      -10.2
+     ],
+     "face": -14,
+     "act": "situp",
+     "mood": "tired"
+    },
+    {
+     "id": "p10",
+     "who": "toby",
+     "seed": 0,
+     "at": [
+      -1.35,
+      0.95,
+      -13.0
+     ],
+     "face": 14,
+     "act": "situp",
+     "mood": "tired"
+    },
+    {
+     "id": "p11",
+     "who": "toby",
+     "seed": 0,
+     "at": [
+      1.35,
+      0.95,
+      -13.0
+     ],
+     "face": -14,
+     "act": "situp",
+     "mood": "tired"
+    }
+   ]
+  },
+  {
+   "set": "ward",
+   "light": "wardwarm",
+   "music": "calm",
+   "say": "for somebody to stay.",
+   "cam": {
+    "at": [
+     0.7,
+     2.5,
+     4.8
+    ],
+    "look": [
+     1.35,
+     2.15,
+     1
+    ],
+    "to": [
+     0.9,
+     2.45,
+     3.9
+    ],
+    "lookTo": [
+     1.35,
+     2.2,
+     1
+    ],
+    "fov": 42
+   },
+   "focus": [
+    1.7,
+    1,
+    1
+   ],
+   "actors": [
+    {
+     "id": "p0",
+     "who": "toby",
+     "seed": 0,
+     "at": [
+      -1.35,
+      0.95,
+      1.0
+     ],
+     "face": 14,
+     "act": "situp",
+     "mood": "scared"
+    },
+    {
+     "id": "p1",
+     "who": "toby",
+     "seed": 0,
+     "at": [
+      1.35,
+      0.95,
+      1.0
+     ],
+     "face": -14,
+     "act": "situp",
+     "mood": "scared"
+    },
+    {
+     "id": "p2",
+     "who": "toby",
+     "seed": 0,
+     "at": [
+      -1.35,
+      0.95,
+      -1.7999999999999998
+     ],
+     "face": 14,
+     "act": "situp",
+     "mood": "scared"
+    },
+    {
+     "id": "p3",
+     "who": "toby",
+     "seed": 0,
+     "at": [
+      1.35,
+      0.95,
+      -1.7999999999999998
+     ],
+     "face": -14,
+     "act": "situp",
+     "mood": "scared"
+    }
+   ]
+  },
+  {
+   "set": "ward",
+   "light": "wardwarm",
+   "music": "calm",
+   "stool": [
+    0.05,
+    1.75
+   ],
+   "say": "So Ivy sat down and held his hand.",
+   "cam": {
+    "at": [
+     -0.3,
+     2.5,
+     6.6
+    ],
+    "look": [
+     -0.62,
+     1.8,
+     1.3
+    ],
+    "to": [
+     -0.45,
+     2.4,
+     6
+    ],
+    "lookTo": [
+     -0.62,
+     1.85,
+     1.3
+    ],
+    "fov": 46
+   },
+   "focus": [
+    -1,
+    1,
+    1
+   ],
+   "actors": [
+    {
+     "who": "ivy",
+     "at": [
+      0.05,
+      0.62,
+      1.75
+     ],
+     "face": -38,
+     "act": "seat",
+     "mood": "smile"
+    },
+    {
+     "id": "p1",
+     "who": "toby",
+     "seed": 0,
+     "at": [
+      1.35,
+      0.95,
+      1.0
+     ],
+     "face": -14,
+     "act": "situp",
+     "mood": "scared"
+    },
+    {
+     "id": "p2",
+     "who": "toby",
+     "seed": 0,
+     "at": [
+      -1.35,
+      0.95,
+      -1.7999999999999998
+     ],
+     "face": 14,
+     "act": "situp",
+     "mood": "scared"
+    },
+    {
+     "id": "p3",
+     "who": "toby",
+     "seed": 0,
+     "at": [
+      1.35,
+      0.95,
+      -1.7999999999999998
+     ],
+     "face": -14,
+     "act": "situp",
+     "mood": "scared"
+    },
+    {
+     "id": "p0",
+     "who": "toby",
+     "seed": 0,
+     "at": [
+      -1.35,
+      0.95,
+      1.0
+     ],
+     "face": 22,
+     "act": "situp",
+     "mood": "scared",
+     "then": [
+      [
+       0.55,
+       {
+        "mood": "smile"
+       }
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "set": "ward",
+   "light": "wardwarm",
+   "music": "magic",
+   "say": "One by one, the beds went empty.",
+   "cam": {
+    "at": [
+     0,
+     3.6,
+     8.6
+    ],
+    "look": [
+     0,
+     1.4,
+     -3
+    ],
+    "to": [
+     0,
+     3.2,
+     7.2
+    ],
+    "lookTo": [
+     0,
+     1.5,
+     -3
+    ],
+    "fov": 56
+   },
+   "focus": [
+    0,
+    1,
+    -1
+   ],
+   "sharp": 6,
+   "actors": [
+    {
+     "id": "p0",
+     "who": "toby",
+     "seed": 0,
+     "at": [
+      -1.35,
+      0.95,
+      1.0
+     ],
+     "face": 14,
+     "act": "situp",
+     "mood": "peace",
+     "then": [
+      [
+       0.8200000000000001,
+       {
+        "gone": true
+       }
+      ]
+     ]
+    },
+    {
+     "id": "p1",
+     "who": "toby",
+     "seed": 0,
+     "at": [
+      1.35,
+      0.95,
+      1.0
+     ],
+     "face": -14,
+     "act": "situp",
+     "mood": "peace",
+     "then": [
+      [
+       0.89,
+       {
+        "gone": true
+       }
+      ]
+     ]
+    },
+    {
+     "id": "p2",
+     "who": "toby",
+     "seed": 0,
+     "at": [
+      -1.35,
+      0.95,
+      -1.7999999999999998
+     ],
+     "face": 14,
+     "act": "situp",
+     "mood": "peace",
+     "then": [
+      [
+       0.68,
+       {
+        "gone": true
+       }
+      ]
+     ]
+    },
+    {
+     "id": "p3",
+     "who": "toby",
+     "seed": 0,
+     "at": [
+      1.35,
+      0.95,
+      -1.7999999999999998
+     ],
+     "face": -14,
+     "act": "situp",
+     "mood": "peace",
+     "then": [
+      [
+       0.7500000000000001,
+       {
+        "gone": true
+       }
+      ]
+     ]
+    },
+    {
+     "id": "p4",
+     "who": "toby",
+     "seed": 0,
+     "at": [
+      -1.35,
+      0.95,
+      -4.6
+     ],
+     "face": 14,
+     "act": "situp",
+     "mood": "peace",
+     "then": [
+      [
+       0.54,
+       {
+        "gone": true
+       }
+      ]
+     ]
+    },
+    {
+     "id": "p5",
+     "who": "toby",
+     "seed": 0,
+     "at": [
+      1.35,
+      0.95,
+      -4.6
+     ],
+     "face": -14,
+     "act": "situp",
+     "mood": "peace",
+     "then": [
+      [
+       0.6100000000000001,
+       {
+        "gone": true
+       }
+      ]
+     ]
+    },
+    {
+     "id": "p6",
+     "who": "toby",
+     "seed": 0,
+     "at": [
+      -1.35,
+      0.95,
+      -7.399999999999999
+     ],
+     "face": 14,
+     "act": "situp",
+     "mood": "peace",
+     "then": [
+      [
+       0.4,
+       {
+        "gone": true
+       }
+      ]
+     ]
+    },
+    {
+     "id": "p7",
+     "who": "toby",
+     "seed": 0,
+     "at": [
+      1.35,
+      0.95,
+      -7.399999999999999
+     ],
+     "face": -14,
+     "act": "situp",
+     "mood": "peace",
+     "then": [
+      [
+       0.47000000000000003,
+       {
+        "gone": true
+       }
+      ]
+     ]
+    },
+    {
+     "id": "p8",
+     "who": "toby",
+     "seed": 0,
+     "at": [
+      -1.35,
+      0.95,
+      -10.2
+     ],
+     "face": 14,
+     "act": "situp",
+     "mood": "peace",
+     "then": [
+      [
+       0.26,
+       {
+        "gone": true
+       }
+      ]
+     ]
+    },
+    {
+     "id": "p9",
+     "who": "toby",
+     "seed": 0,
+     "at": [
+      1.35,
+      0.95,
+      -10.2
+     ],
+     "face": -14,
+     "act": "situp",
+     "mood": "peace",
+     "then": [
+      [
+       0.33,
+       {
+        "gone": true
+       }
+      ]
+     ]
+    },
+    {
+     "id": "p10",
+     "who": "toby",
+     "seed": 0,
+     "at": [
+      -1.35,
+      0.95,
+      -13.0
+     ],
+     "face": 14,
+     "act": "situp",
+     "mood": "peace",
+     "then": [
+      [
+       0.12,
+       {
+        "gone": true
+       }
+      ]
+     ]
+    },
+    {
+     "id": "p11",
+     "who": "toby",
+     "seed": 0,
+     "at": [
+      1.35,
+      0.95,
+      -13.0
+     ],
+     "face": -14,
+     "act": "situp",
+     "mood": "peace",
+     "then": [
+      [
+       0.19,
+       {
+        "gone": true
+       }
+      ]
+     ]
+    }
+   ],
+   "fx": [
+    {
+     "kind": "vanish",
+     "at": [
+      -1.35,
+      0.9,
+      1.0
+     ],
+     "color": "#ffe9a0",
+     "n": 36,
+     "tall": 0.7,
+     "size": 0.32,
+     "from": 0.8200000000000001,
+     "till": 1
+    },
+    {
+     "kind": "vanish",
+     "at": [
+      1.35,
+      0.9,
+      1.0
+     ],
+     "color": "#ffe9a0",
+     "n": 36,
+     "tall": 0.7,
+     "size": 0.32,
+     "from": 0.89,
+     "till": 1
+    },
+    {
+     "kind": "vanish",
+     "at": [
+      -1.35,
+      0.9,
+      -1.7999999999999998
+     ],
+     "color": "#ffe9a0",
+     "n": 36,
+     "tall": 0.7,
+     "size": 0.32,
+     "from": 0.68,
+     "till": 0.98
+    },
+    {
+     "kind": "vanish",
+     "at": [
+      1.35,
+      0.9,
+      -1.7999999999999998
+     ],
+     "color": "#ffe9a0",
+     "n": 36,
+     "tall": 0.7,
+     "size": 0.32,
+     "from": 0.7500000000000001,
+     "till": 1
+    },
+    {
+     "kind": "vanish",
+     "at": [
+      -1.35,
+      0.9,
+      -4.6
+     ],
+     "color": "#ffe9a0",
+     "n": 36,
+     "tall": 0.7,
+     "size": 0.32,
+     "from": 0.54,
+     "till": 0.8400000000000001
+    },
+    {
+     "kind": "vanish",
+     "at": [
+      1.35,
+      0.9,
+      -4.6
+     ],
+     "color": "#ffe9a0",
+     "n": 36,
+     "tall": 0.7,
+     "size": 0.32,
+     "from": 0.6100000000000001,
+     "till": 0.91
+    },
+    {
+     "kind": "vanish",
+     "at": [
+      -1.35,
+      0.9,
+      -7.399999999999999
+     ],
+     "color": "#ffe9a0",
+     "n": 36,
+     "tall": 0.7,
+     "size": 0.32,
+     "from": 0.4,
+     "till": 0.7
+    },
+    {
+     "kind": "vanish",
+     "at": [
+      1.35,
+      0.9,
+      -7.399999999999999
+     ],
+     "color": "#ffe9a0",
+     "n": 36,
+     "tall": 0.7,
+     "size": 0.32,
+     "from": 0.47000000000000003,
+     "till": 0.77
+    },
+    {
+     "kind": "vanish",
+     "at": [
+      -1.35,
+      0.9,
+      -10.2
+     ],
+     "color": "#ffe9a0",
+     "n": 36,
+     "tall": 0.7,
+     "size": 0.32,
+     "from": 0.26,
+     "till": 0.56
+    },
+    {
+     "kind": "vanish",
+     "at": [
+      1.35,
+      0.9,
+      -10.2
+     ],
+     "color": "#ffe9a0",
+     "n": 36,
+     "tall": 0.7,
+     "size": 0.32,
+     "from": 0.33,
+     "till": 0.63
+    },
+    {
+     "kind": "vanish",
+     "at": [
+      -1.35,
+      0.9,
+      -13.0
+     ],
+     "color": "#ffe9a0",
+     "n": 36,
+     "tall": 0.7,
+     "size": 0.32,
+     "from": 0.12,
+     "till": 0.42
+    },
+    {
+     "kind": "vanish",
+     "at": [
+      1.35,
+      0.9,
+      -13.0
+     ],
+     "color": "#ffe9a0",
+     "n": 36,
+     "tall": 0.7,
+     "size": 0.32,
+     "from": 0.19,
+     "till": 0.49
+    }
+   ],
+   "sounds": [
+    [
+     0.2,
+     "poof",
+     0.5
+    ],
+    [
+     0.5,
+     "poof",
+     0.5
+    ],
+    [
+     0.8,
+     "poof",
+     0.5
+    ]
+   ]
+  },
+  {
+   "set": "clinic",
+   "light": "clinic",
+   "room": "404",
+   "music": "calm",
+   "say": "The bell stopped ringing.",
+   "cam": {
+    "at": [
+     0.2,
+     2.8,
+     -6
+    ],
+    "look": [
+     0.3,
+     3.5,
+     -12
+    ],
+    "to": [
+     0.1,
+     2.9,
+     -7
+    ],
+    "lookTo": [
+     0.35,
+     3.6,
+     -12
+    ],
+    "fov": 46
+   },
+   "focus": [
+    0,
+    2,
+    -10
+   ]
+  },
+  {
+   "set": "clinic",
+   "light": "clinicday",
+   "music": "calm",
+   "say": "The morning nurse found the corridor quiet,",
+   "cam": {
+    "at": [
+     0.7,
+     2.3,
+     5.9
+    ],
+    "look": [
+     0,
+     1.7,
+     1.5
+    ],
+    "to": [
+     0.4,
+     2.2,
+     4.1
+    ],
+    "lookTo": [
+     0,
+     1.8,
+     0
+    ],
+    "fov": 48
+   },
+   "actors": [
+    {
+     "who": "ruth",
+     "at": [
+      0,
+      1.5
+     ],
+     "to": [
+      0,
+      0
+     ],
+     "act": "walk",
+     "mood": "smile"
+    }
+   ],
+   "sounds": [
+    [
+     0,
+     "birds",
+     0.6
+    ]
+   ]
+  },
+  {
+   "set": "clinic",
+   "light": "clinicday",
+   "room": "405",
+   "music": "none",
+   "say": "and a new door, with a new number.",
+   "cam": {
+    "at": [
+     0.7,
+     2.4,
+     -2.6
+    ],
+    "look": [
+     0,
+     2.2,
+     -12
+    ],
+    "to": [
+     0.4,
+     2.4,
+     -4.4
+    ],
+    "lookTo": [
+     0,
+     2.4,
+     -12
+    ],
+    "fov": 52
+   },
+   "focus": [
+    0,
+    1,
+    -8
+   ],
+   "actors": [
+    {
+     "who": "ruth",
+     "at": [
+      -0.9,
+      -6.4
+     ],
+     "face": 180,
+     "act": "still",
+     "mood": "shock"
+    }
+   ]
+  },
+  {
+   "set": "clinic",
+   "light": "clinic",
+   "room": "405",
+   "music": "none",
+   "say": "405.",
+   "cam": {
+    "at": [
+     0.1,
+     3.6,
+     -8.4
+    ],
+    "look": [
+     0,
+     4.2,
+     -12
+    ],
+    "to": [
+     0,
+     3.8,
+     -9
+    ],
+    "lookTo": [
+     0,
+     4.35,
+     -12
+    ],
+    "fov": 44
+   },
+   "focus": [
+    0,
+    3,
+    -11
+   ],
+   "hold": 0.25,
+   "hits": [
+    0.05
+   ],
+   "sounds": [
+    [
+     0.02,
+     "boom",
+     0.8
+    ]
+   ]
+  },
+  {
+   "set": "ward",
+   "light": "ward",
+   "say": "And behind it, a patient",
+   "cam": {
+    "at": [
+     0.6,
+     2.9,
+     9
+    ],
+    "look": [
+     -0.5,
+     1.5,
+     -1
+    ],
+    "to": [
+     0,
+     2.7,
+     6.6
+    ],
+    "lookTo": [
+     -0.9,
+     1.7,
+     -1
+    ],
+    "fov": 52
+   },
+   "focus": [
+    -1,
+    1,
+    1
+   ],
+   "actors": [
+    {
+     "who": "ivy2",
+     "at": [
+      -1.35,
+      0.95,
+      1
+     ],
+     "face": 14,
+     "act": "situp",
+     "mood": "closed"
+    }
+   ],
+   "sounds": [
+    [
+     0.05,
+     "creak",
+     0.9
+    ],
+    [
+     0.5,
+     "bell",
+     0.35
+    ]
+   ]
+  },
+  {
+   "set": "ward",
+   "light": "ward",
+   "music": "none",
+   "say": "with Ivy's face.",
+   "cam": {
+    "at": [
+     -0.6,
+     2.5,
+     5.2
+    ],
+    "look": [
+     -1.35,
+     2.1,
+     1
+    ],
+    "to": [
+     -0.9,
+     2.45,
+     4.2
+    ],
+    "lookTo": [
+     -1.35,
+     2.15,
+     1
+    ],
+    "fov": 44
+   },
+   "focus": [
+    -1.7,
+    1,
+    1
+   ],
+   "actors": [
+    {
+     "who": "ivy2",
+     "at": [
+      -1.35,
+      0.95,
+      1
+     ],
+     "face": 14,
+     "act": "situp",
+     "mood": "closed"
+    }
+   ],
+   "sounds": [
+    [
+     0,
+     "heart",
+     0.8
+    ]
+   ]
+  },
+  {
+   "set": "ward",
+   "light": "wardred",
+   "music": "none",
+   "monster": true,
+   "say": "YOU ARE LATE, NURSE.",
+   "cam": {
+    "at": [
+     -0.9,
+     2.4,
+     4.4
+    ],
+    "look": [
+     -1.35,
+     2.2,
+     1
+    ],
+    "to": [
+     -1,
+     2.35,
+     3.3
+    ],
+    "lookTo": [
+     -1.35,
+     2.28,
+     1
+    ],
+    "fov": 42,
+    "ease": "in",
+    "shake": 0.5
+   },
+   "focus": [
+    -1.7,
+    1,
+    1
+   ],
+   "actors": [
+    {
+     "who": "ivy2",
+     "at": [
+      -1.35,
+      0.95,
+      1
+     ],
+     "face": 14,
+     "act": "situp",
+     "mood": "evil",
+     "eyes": "#ff0a0a",
+     "talk": true
+    }
+   ],
+   "hits": [
+    0.05
+   ],
+   "flash": true,
+   "sounds": [
+    [
+     0,
+     "sting",
+     0.9
+    ]
+   ]
+  },
+  {
+   "set": "void",
+   "eyes": "#ff2010",
+   "music": "none",
+   "hold": 0.9,
+   "sounds": [
+    [
+     0.05,
+     "boom"
+    ]
+   ]
+  }
+ ]
+}
