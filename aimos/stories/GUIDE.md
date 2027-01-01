@@ -32,7 +32,7 @@ One JSON file per story. Copy the shape of `boy_not_allowed_to_sleep.json`; the 
 - `talk: true` moves a person's mouth with the spoken words, `gaze: -1, 0 or 1` holds the eyes. Without `gaze` they glance around by themselves.
 - Hair is made of strands and cloth has a grain; new sets built with `Kit` or `std` get both light and grain for free.
 - Never name a shot field `start` or `end`: the planner fills those in.
-- Cast can have `nurse: true` (cap). Acts also: situp, seat, show.
+- Cast can have `nurse: true` (cap). Acts also: situp, seat, show, row.
 
 ## Places
 - `town`: street along z from 20 to -25, x -3 to 3. Hero's house window at [-6.2, 2.8, 3.65]. Square around [0, -35], crowd at z -28. Stage: [0, 1.46, -42.6]. Clock at [0, 13.9, -47], set it with `clock`. Mansion at x 40: garden [40, 2.75, 8], window [40, 7.35, 3.95], fence at z 12.2 (keep the camera in front of it at z below 12, or far away). `tentacles: true`.
@@ -45,6 +45,7 @@ One JSON file per story. Copy the shape of `boy_not_allowed_to_sleep.json`; the 
 - `bedroom`: 10 wide, wall at z -3.2 with a patch of moonlight at x 0.9 (light moonlit; moonface when the camera looks at +z). `party: true` swaps the moonlight for a cake table, flags and balloons (light party).
 - `clinic`: hospital corridor 6 wide from z 8 to the end wall at z -12, doors 398 to 403 on the sides. `room: "404"` or `"405"` shows the end door with that number (leave it out for a bare wall), `open: [from, to]`, `call: true` blinks the lamp, `signs: true` makes every side door 404. Light: clinic, clinicred, clinicday.
 - `ward`: two rows of six beds at x -1.35 and 1.35, z 1 down to -13; patients at [x, 0.95, z] with act situp, face 14 or -14. `stool: [x, z]` (a person on it at [x, 0.62, z] with act seat), `chart: [name, line, "old" or "red"]` shows a clipboard at [0, 2.2, 4]. Light: ward, wardred, wardwarm.
+- `shore`: sand from z 20 to -4, sea from there to -110, cottages at z 17, lighthouse at [4.3, 0, 8] (lamp 12 high). People watching the sea stand at [0, 0] and face 180, camera at z -3 to -7. `roll` (waves per beat, 0 is calm), `high`, `hole: [from, to]` with `holeAt`, `face: [from, to]` raises the sea face at `faceAt` (it speaks with `monster`), `boat: [x, z, turn]` with `row: true` (people in it: at [x, 0.1, z], `ride: true`), `lantern: [from, to]`, `beam: [[yaw, down], [yaw, down]]`, `dim`, `lamp: 0` or `[moment it breaks]`, `grin: true`. Light: sea (looking at the water), seaback, seabad, seaday (looking at the town). Sounds: wave, laugh.
 - `void`: black, optional `eyes`.
 New sets, props, creatures and acts go in `stage/story.js` (`SETS`, `Person.act`, new classes in `actor()`).
 

@@ -62,6 +62,12 @@ def _plain(word: str) -> str:
     return NUMBERS.get(word, word)
 
 
+def spelled(word: str) -> list[str]:
+    """The listener writes 212 where the story says two hundred and twelve."""
+    n = re.sub(r"[^\w]", "", word)
+    return [n[0], "hundred", "and", str(int(n[1:]))] if re.fullmatch(r"[1-9](0[1-9]|1\d|[2-9]0)", n) else [word]
+
+
 def match(script: list[str], heard: list[str]) -> list[int | None]:
     """For every script word, the place of the same word in what was heard."""
     out: list[int | None] = [None] * len(script)
@@ -100,8 +106,9 @@ def report(video: Path, captions: list[dict]) -> dict:
     raw = subprocess.run([producer.ffmpeg(), "-v", "error", "-i", str(video), "-ac", "1", "-ar", str(HEARING), "-f", "f32le", "-"], capture_output=True, check=True).stdout
     audio, words = np.frombuffer(raw, np.float32), [w for c in captions for w in c["words"]]
     heard = hear(audio)
-    pairs = match([w["text"] for w in words], [w for w, _ in heard])
-    gaps = [w["start"] - heard[j][1] for w, j in zip(words, pairs, strict=True) if j is not None]
+    parts = [(p, t, i == 0) for w, t in heard for i, p in enumerate(spelled(w))]
+    pairs = match([w["text"] for w in words], [p for p, *_ in parts])
+    gaps = [w["start"] - parts[j][1] for w, j in zip(words, pairs, strict=True) if j is not None and parts[j][2]]
     unclear = [i for i, j in enumerate(pairs) if j is None and not _again(audio, words, i)]
     return {
         "understood": f"{len(words) - len(unclear)} of {len(words)} words",

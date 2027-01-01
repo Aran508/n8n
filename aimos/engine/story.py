@@ -220,6 +220,16 @@ class Sounds:
         if name == "rumble":
             x = t(3)
             return (0.8 * noise(3, 22, 120) + 0.4 * noise(3, 100, 700) * np.abs(np.sin(2 * np.pi * 5 * x))) * np.sin(np.pi * x / 3) ** 0.7
+        if name == "wave":  # one wave that rolls in, breaks and runs back
+            x = t(2.4)
+            return 0.75 * noise(2.4, 90, 2600) * np.clip(x / 1.0, 0, 1) ** 2 * np.exp(-np.clip(x - 1.0, 0, None) * 2.2)
+        if name == "laugh":  # slow metal laughter
+            out = np.zeros(int(1.9 * RATE))
+            for i in range(6):
+                k, x = int(i * 0.24 * RATE), t(0.2)
+                b = np.tanh(3 * np.sin(2 * np.pi * (150 - 9 * i) * x)) * np.sin(np.pi * x / 0.2) + 0.5 * noise(0.2, 400, 2500) * np.sin(np.pi * x / 0.2)
+                out[k : k + len(b)] += 0.45 * b
+            return out
         if name == "sting":
             return sum(0.17 * np.tanh(3 * tone(f, 1.8, 1.8)) for f in (233, 247, 466, 494, 988))
         raise ValueError(f"Unknown sound: {name}")

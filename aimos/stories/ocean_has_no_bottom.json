@@ -1,0 +1,1954 @@
+{
+ "title": "The Ocean Has No Bottom 🌊 | In This Town",
+ "description": "Every night the ocean counts one wave for every person in town. Then Finn heard one wave too few... Would you row out there?\n\nAn original 3D animated story with our own characters. Made with AI tools; not affiliated with any game.\n\n#shorts #scarystory #animation #mystery #inthistown",
+ "tags": [
+  "in this town",
+  "scary story",
+  "ocean story",
+  "3d animation",
+  "blocky animation",
+  "animated story"
+ ],
+ "cast": {
+  "finn": {
+   "skin": 14129766,
+   "hair": 13136938,
+   "top": 15775020,
+   "hood": 14193692,
+   "legs": 2771562,
+   "shoes": 8010276,
+   "style": "messy",
+   "iris": "#2f9a7a",
+   "size": 1
+  },
+  "baker": {
+   "skin": 15909007,
+   "hair": 9252636,
+   "top": 16184042,
+   "legs": 9083048,
+   "shoes": 4863526,
+   "style": "short",
+   "moustache": true,
+   "size": 1.05
+  },
+  "anna": {
+   "skin": 14129766,
+   "hair": 7027229,
+   "top": 11557584,
+   "legs": 3813456,
+   "style": "long"
+  },
+  "omar": {
+   "skin": 10117691,
+   "hair": 1776422,
+   "top": 4168400,
+   "legs": 2898000,
+   "style": "short"
+  },
+  "lily": {
+   "skin": 16241580,
+   "hair": 14263361,
+   "top": 14708826,
+   "legs": 3820138,
+   "style": "bun"
+  },
+  "ben": {
+   "skin": 8079916,
+   "hair": 1776422,
+   "top": 5943408,
+   "legs": 3813440,
+   "style": "messy"
+  },
+  "rosa": {
+   "skin": 15909007,
+   "hair": 9252636,
+   "top": 15769792,
+   "legs": 5259360,
+   "style": "long"
+  },
+  "extra": {
+   "skin": 6262680,
+   "hair": 1191994,
+   "top": 2379868,
+   "legs": 1718854,
+   "shoes": 1057836,
+   "style": "long",
+   "size": 0.98
+  }
+ },
+ "shots": [
+  {
+   "set": "shore",
+   "light": "sea",
+   "face": [
+    0.5,
+    0.95
+   ],
+   "roll": 0,
+   "faceAt": [
+    3,
+    -32
+   ],
+   "faceSize": 1.15,
+   "faceLook": -0.5,
+   "say": "In this town, every night, the ocean COUNTS.",
+   "text": "THE OCEAN\nCOUNTS",
+   "cam": {
+    "at": [
+     0.6,
+     2.9,
+     6.6
+    ],
+    "look": [
+     0.2,
+     2.9,
+     -10
+    ],
+    "to": [
+     0.2,
+     2.7,
+     5.6
+    ],
+    "lookTo": [
+     0.2,
+     3.2,
+     -10
+    ],
+    "fov": 56
+   },
+   "focus": [
+    0,
+    1,
+    0
+   ],
+   "sharp": 6,
+   "blur": 0.5,
+   "moon": [
+    -60,
+    40,
+    -120
+   ],
+   "actors": [
+    {
+     "who": "finn",
+     "at": [
+      -0.62,
+      0.6
+     ],
+     "act": "still",
+     "mood": "shock",
+     "face": 14
+    }
+   ],
+   "sounds": [
+    [
+     0,
+     "boom"
+    ],
+    [
+     0.1,
+     "wave",
+     0.7
+    ]
+   ]
+  },
+  {
+   "set": "shore",
+   "light": "sea",
+   "high": 1.9,
+   "say": "One wave for every person.",
+   "cam": {
+    "at": [
+     0.4,
+     2.2,
+     2.5
+    ],
+    "look": [
+     0,
+     0.9,
+     -14
+    ],
+    "to": [
+     0,
+     1.7,
+     1
+    ],
+    "lookTo": [
+     0,
+     0.9,
+     -14
+    ],
+    "fov": 54
+   },
+   "focus": [
+    0,
+    0,
+    -8
+   ],
+   "sharp": 12,
+   "sounds": [
+    [
+     0,
+     "wave",
+     0.9
+    ]
+   ]
+  },
+  {
+   "set": "shore",
+   "light": "seaback",
+   "say": "And every night, the number is right.",
+   "cam": {
+    "at": [
+     -0.8,
+     2.7,
+     -7.6
+    ],
+    "look": [
+     0,
+     1.6,
+     1
+    ],
+    "to": [
+     0.6,
+     2.6,
+     -6.8
+    ],
+    "lookTo": [
+     0,
+     1.7,
+     1
+    ],
+    "fov": 50
+   },
+   "focus": [
+    0,
+    1,
+    1
+   ],
+   "crowd": {
+    "n": 12,
+    "across": 4,
+    "at": [
+     0,
+     1.5
+    ],
+    "gap": 1.35,
+    "deep": 1.5,
+    "face": 180,
+    "vary": 22,
+    "seed": 40,
+    "size": 0.92,
+    "act": "idle",
+    "mood": [
+     "smile",
+     "calm"
+    ]
+   },
+   "music": "calm"
+  },
+  {
+   "set": "shore",
+   "light": "seaback",
+   "say": "Two hundred and twelve people.",
+   "text": "212\nPEOPLE",
+   "music": "calm",
+   "cam": {
+    "at": [
+     0,
+     4.6,
+     -9
+    ],
+    "look": [
+     0,
+     2.2,
+     3
+    ],
+    "to": [
+     0,
+     5.2,
+     -10.5
+    ],
+    "lookTo": [
+     0,
+     2.4,
+     3
+    ],
+    "fov": 54
+   },
+   "focus": [
+    0,
+    1,
+    4
+   ],
+   "sharp": 12,
+   "crowd": {
+    "n": 40,
+    "across": 8,
+    "at": [
+     -0.5,
+     -0.5
+    ],
+    "gap": 1.3,
+    "deep": -1.5,
+    "face": 180,
+    "vary": 22,
+    "seed": 40,
+    "size": 0.92,
+    "act": "idle",
+    "mood": [
+     "smile",
+     "calm"
+    ]
+   }
+  },
+  {
+   "set": "shore",
+   "light": "sea",
+   "high": 1.7,
+   "roll": 2,
+   "say": "Two hundred and twelve waves.",
+   "text": "212\nWAVES",
+   "music": "calm",
+   "cam": {
+    "at": [
+     0,
+     4.6,
+     3
+    ],
+    "look": [
+     0,
+     0,
+     -16
+    ],
+    "to": [
+     0,
+     3.9,
+     1.5
+    ],
+    "lookTo": [
+     0,
+     0,
+     -16
+    ],
+    "fov": 54
+   },
+   "focus": [
+    0,
+    0,
+    -10
+   ],
+   "sharp": 16,
+   "sounds": [
+    [
+     0,
+     "wave",
+     0.7
+    ]
+   ]
+  },
+  {
+   "set": "shore",
+   "light": "seaback",
+   "say": "Until the night Finn heard",
+   "cam": {
+    "at": [
+     0.6,
+     2.2,
+     -3.9
+    ],
+    "look": [
+     0,
+     1.85,
+     0
+    ],
+    "to": [
+     0.2,
+     2.1,
+     -3.1
+    ],
+    "lookTo": [
+     0,
+     1.95,
+     0
+    ],
+    "fov": 44
+   },
+   "focus": [
+    0,
+    1,
+    0
+   ],
+   "actors": [
+    {
+     "who": "finn",
+     "at": [
+      0,
+      0
+     ],
+     "act": "still",
+     "mood": "calm",
+     "face": 180,
+     "gaze": 1
+    }
+   ],
+   "sounds": [
+    [
+     0,
+     "wave",
+     0.5
+    ]
+   ]
+  },
+  {
+   "set": "shore",
+   "light": "seaback",
+   "roll": 0,
+   "music": "none",
+   "say": "one wave too FEW.",
+   "text": "211",
+   "cam": {
+    "at": [
+     0.2,
+     2.1,
+     -3.3
+    ],
+    "look": [
+     0,
+     1.95,
+     0
+    ],
+    "to": [
+     0,
+     2.1,
+     -2.6
+    ],
+    "lookTo": [
+     0,
+     2,
+     0
+    ],
+    "fov": 44
+   },
+   "focus": [
+    0,
+    1,
+    0
+   ],
+   "actors": [
+    {
+     "who": "finn",
+     "at": [
+      0,
+      0
+     ],
+     "act": "still",
+     "mood": "shock",
+     "face": 180
+    }
+   ],
+   "hits": [
+    0.5
+   ],
+   "sounds": [
+    [
+     "FEW",
+     "hit"
+    ]
+   ]
+  },
+  {
+   "set": "shore",
+   "light": "seaday",
+   "say": "The next morning, the baker was gone.",
+   "cam": {
+    "at": [
+     0.7,
+     2.4,
+     -5.8
+    ],
+    "look": [
+     0,
+     1.5,
+     0
+    ],
+    "to": [
+     0.2,
+     2.2,
+     -4.9
+    ],
+    "lookTo": [
+     0,
+     1.45,
+     0
+    ],
+    "fov": 50
+   },
+   "focus": [
+    0,
+    1,
+    0
+   ],
+   "actors": [
+    {
+     "who": "baker",
+     "at": [
+      0,
+      0
+     ],
+     "face": 180,
+     "act": "still",
+     "headless": true
+    },
+    {
+     "who": "anna",
+     "at": [
+      -1.35,
+      1.5
+     ],
+     "face": 168,
+     "act": "horror",
+     "mood": "shock"
+    },
+    {
+     "who": "omar",
+     "at": [
+      1.35,
+      1.6
+     ],
+     "face": 192,
+     "act": "tremble",
+     "mood": "scared"
+    }
+   ],
+   "sounds": [
+    [
+     "baker",
+     "sting",
+     0.45
+    ]
+   ]
+  },
+  {
+   "set": "shore",
+   "light": "seaback",
+   "say": "The next night, two waves too few.",
+   "text": "210",
+   "cam": {
+    "at": [
+     -0.9,
+     2.3,
+     -4
+    ],
+    "look": [
+     0,
+     1.8,
+     0
+    ],
+    "to": [
+     -0.4,
+     2.2,
+     -3.2
+    ],
+    "lookTo": [
+     0,
+     1.9,
+     0
+    ],
+    "fov": 46
+   },
+   "focus": [
+    0,
+    1,
+    0
+   ],
+   "actors": [
+    {
+     "who": "finn",
+     "at": [
+      0,
+      0
+     ],
+     "act": "tremble",
+     "mood": "scared",
+     "face": 190
+    }
+   ],
+   "sounds": [
+    [
+     0,
+     "heart",
+     0.6
+    ]
+   ]
+  },
+  {
+   "set": "shore",
+   "light": "seaback",
+   "boat": [
+    0,
+    -20,
+    0
+   ],
+   "row": true,
+   "roll": 0,
+   "say": "So Finn took his boat out",
+   "cam": {
+    "at": [
+     2.2,
+     3.0,
+     -26
+    ],
+    "look": [
+     0,
+     1.4,
+     -20
+    ],
+    "to": [
+     1.1,
+     2.5,
+     -24.8
+    ],
+    "lookTo": [
+     0,
+     1.5,
+     -20
+    ],
+    "fov": 50
+   },
+   "focus": [
+    0,
+    1,
+    -20
+   ],
+   "actors": [
+    {
+     "who": "finn",
+     "at": [
+      0,
+      0.1,
+      -20
+     ],
+     "ride": true,
+     "act": "row",
+     "mood": "brave",
+     "face": 180
+    }
+   ],
+   "lantern": [
+    [
+     -0.72,
+     1.25,
+     -20.9
+    ]
+   ],
+   "sounds": [
+    [
+     0,
+     "wave",
+     0.7
+    ]
+   ]
+  },
+  {
+   "set": "shore",
+   "light": "seaback",
+   "boat": [
+    0,
+    -20,
+    0
+   ],
+   "roll": 0,
+   "say": "and shouted into the dark, what do you want?",
+   "cam": {
+    "at": [
+     0.7,
+     2.6,
+     -24.6
+    ],
+    "look": [
+     0,
+     2.2,
+     -20
+    ],
+    "to": [
+     0.2,
+     2.5,
+     -23.6
+    ],
+    "lookTo": [
+     0,
+     2.35,
+     -20
+    ],
+    "fov": 46,
+    "shake": 0.3
+   },
+   "focus": [
+    0,
+    1,
+    -20
+   ],
+   "actors": [
+    {
+     "who": "finn",
+     "at": [
+      0,
+      0.1,
+      -20
+     ],
+     "ride": true,
+     "act": "cheer",
+     "mood": "brave",
+     "face": 180,
+     "talk": true
+    }
+   ]
+  },
+  {
+   "set": "shore",
+   "light": "sea",
+   "boat": [
+    0,
+    -16.6,
+    0
+   ],
+   "roll": 0,
+   "hole": [
+    0,
+    0.75
+   ],
+   "say": "The water opened.",
+   "cam": {
+    "at": [
+     0.4,
+     9,
+     -10
+    ],
+    "look": [
+     0,
+     0,
+     -23
+    ],
+    "to": [
+     0,
+     10,
+     -11
+    ],
+    "lookTo": [
+     0,
+     -1,
+     -25
+    ],
+    "fov": 56,
+    "shake": 0.8
+   },
+   "focus": [
+    0,
+    0,
+    -22
+   ],
+   "sharp": 16,
+   "actors": [
+    {
+     "who": "finn",
+     "at": [
+      0,
+      0.1,
+      -16.6
+     ],
+     "ride": true,
+     "face": 180,
+     "act": "still"
+    }
+   ],
+   "sounds": [
+    [
+     0,
+     "rumble",
+     1
+    ]
+   ]
+  },
+  {
+   "set": "shore",
+   "light": "sea",
+   "boat": [
+    0,
+    -16.6,
+    0
+   ],
+   "roll": 0,
+   "hole": [
+    0.8,
+    1
+   ],
+   "say": "There was no bottom.",
+   "music": "none",
+   "cam": {
+    "at": [
+     0,
+     12,
+     -17.5
+    ],
+    "look": [
+     0,
+     -4,
+     -27
+    ],
+    "to": [
+     0,
+     8.5,
+     -20.5
+    ],
+    "lookTo": [
+     0,
+     -8,
+     -27.5
+    ],
+    "fov": 56,
+    "ease": "in"
+   },
+   "focus": [
+    0,
+    0,
+    -24
+   ],
+   "sharp": 14,
+   "actors": [
+    {
+     "who": "finn",
+     "at": [
+      0,
+      0.1,
+      -16.6
+     ],
+     "ride": true,
+     "face": 180,
+     "act": "still"
+    }
+   ],
+   "sounds": [
+    [
+     0,
+     "heart",
+     0.8
+    ]
+   ]
+  },
+  {
+   "set": "shore",
+   "light": "sea",
+   "boat": [
+    -1.5,
+    -20,
+    -8
+   ],
+   "roll": 0,
+   "faceAt": [
+    1.6,
+    -42
+   ],
+   "face": [
+    0.1,
+    1
+   ],
+   "say": "Only a face, as big as the town.",
+   "cam": {
+    "at": [
+     0.5,
+     4.2,
+     -11.6
+    ],
+    "look": [
+     0,
+     2.6,
+     -30
+    ],
+    "to": [
+     0.3,
+     3.8,
+     -12.6
+    ],
+    "lookTo": [
+     0,
+     3.3,
+     -34
+    ],
+    "fov": 60,
+    "shake": 0.6
+   },
+   "focus": [
+    0,
+    1,
+    -21
+   ],
+   "sharp": 14,
+   "blur": 0.5,
+   "moon": [
+    -60,
+    46,
+    -120
+   ],
+   "actors": [
+    {
+     "who": "finn",
+     "at": [
+      -1.5,
+      0.1,
+      -20
+     ],
+     "ride": true,
+     "face": 180,
+     "act": "horror"
+    }
+   ],
+   "sounds": [
+    [
+     0,
+     "rumble",
+     0.9
+    ],
+    [
+     "face",
+     "boom",
+     0.7
+    ]
+   ]
+  },
+  {
+   "set": "shore",
+   "light": "sea",
+   "monster": true,
+   "music": "none",
+   "roll": 0,
+   "face": [
+    1,
+    1
+   ],
+   "faceAt": [
+    0,
+    -44
+   ],
+   "moon": [
+    30,
+    46,
+    -120
+   ],
+   "say": "I AM NOT TAKING THEM.",
+   "cam": {
+    "at": [
+     1.2,
+     4.5,
+     -20
+    ],
+    "look": [
+     0,
+     4.6,
+     -42
+    ],
+    "to": [
+     0.4,
+     4.4,
+     -24
+    ],
+    "lookTo": [
+     0,
+     4.5,
+     -42
+    ],
+    "fov": 50
+   },
+   "focus": [
+    0,
+    4,
+    -40
+   ],
+   "sharp": 20
+  },
+  {
+   "set": "shore",
+   "light": "sea",
+   "monster": true,
+   "music": "none",
+   "roll": 0,
+   "face": [
+    1,
+    1
+   ],
+   "faceAt": [
+    1.6,
+    -42
+   ],
+   "boat": [
+    -1.5,
+    -20,
+    -8
+   ],
+   "moon": [
+    -60,
+    46,
+    -120
+   ],
+   "say": "I AM COUNTING WHO IS LEFT.",
+   "cam": {
+    "at": [
+     -0.2,
+     4,
+     -12.4
+    ],
+    "look": [
+     0.1,
+     2.9,
+     -30
+    ],
+    "to": [
+     0.3,
+     3.7,
+     -13.6
+    ],
+    "lookTo": [
+     0.2,
+     3.4,
+     -34
+    ],
+    "fov": 56
+   },
+   "focus": [
+    0,
+    1,
+    -21
+   ],
+   "sharp": 16,
+   "blur": 0.5,
+   "actors": [
+    {
+     "who": "finn",
+     "at": [
+      -1.5,
+      0.1,
+      -20
+     ],
+     "ride": true,
+     "face": 180,
+     "act": "still"
+    }
+   ]
+  },
+  {
+   "set": "shore",
+   "light": "seabad",
+   "boat": [
+    0,
+    -20,
+    0
+   ],
+   "roll": 0,
+   "grin": true,
+   "say": "Then something laughed behind him, on the beach.",
+   "cam": {
+    "at": [
+     0.6,
+     2.7,
+     -24.8
+    ],
+    "look": [
+     0.2,
+     2.15,
+     -20
+    ],
+    "to": [
+     0.1,
+     2.7,
+     -24
+    ],
+    "lookTo": [
+     0.3,
+     2.15,
+     -20
+    ],
+    "fov": 56
+   },
+   "focus": [
+    0,
+    1,
+    -20
+   ],
+   "blur": 0.5,
+   "actors": [
+    {
+     "who": "finn",
+     "at": [
+      0,
+      0.1,
+      -20
+     ],
+     "ride": true,
+     "act": "still",
+     "mood": "calm",
+     "face": 180,
+     "then": [
+      [
+       0.3,
+       {
+        "mood": "shock",
+        "gaze": 1
+       }
+      ]
+     ]
+    }
+   ],
+   "sounds": [
+    [
+     "laughed",
+     "laugh",
+     0.8
+    ]
+   ]
+  },
+  {
+   "set": "shore",
+   "light": "seabad",
+   "grin": true,
+   "roll": 0,
+   "beam": [
+    [
+     180,
+     6
+    ],
+    [
+     120,
+     8
+    ]
+   ],
+   "say": "The lighthouse was turning its light",
+   "cam": {
+    "at": [
+     1.2,
+     3.4,
+     -5.5
+    ],
+    "look": [
+     4,
+     8.2,
+     8
+    ],
+    "to": [
+     1.9,
+     3.2,
+     -3.5
+    ],
+    "lookTo": [
+     4.1,
+     8.8,
+     8
+    ],
+    "fov": 54
+   },
+   "focus": [
+    4,
+    7,
+    6
+   ],
+   "sharp": 14,
+   "sounds": [
+    [
+     0,
+     "creak",
+     0.9
+    ]
+   ]
+  },
+  {
+   "set": "shore",
+   "light": "seabad",
+   "grin": true,
+   "roll": 0,
+   "beam": [
+    [
+     100,
+     14
+    ],
+    [
+     -28,
+     34
+    ]
+   ],
+   "say": "towards the houses.",
+   "cam": {
+    "at": [
+     -1.5,
+     6.2,
+     -9
+    ],
+    "look": [
+     1,
+     5,
+     10
+    ],
+    "to": [
+     -1.5,
+     5.4,
+     -7.5
+    ],
+    "lookTo": [
+     0.6,
+     5,
+     10
+    ],
+    "fov": 58
+   },
+   "focus": [
+    0,
+    2,
+    10
+   ],
+   "sharp": 20,
+   "sounds": [
+    [
+     0,
+     "whoosh",
+     0.8
+    ]
+   ]
+  },
+  {
+   "set": "shore",
+   "light": "seabad",
+   "roll": 0,
+   "dim": 0.4,
+   "beam": [
+    [
+     -168,
+     58
+    ],
+    [
+     -122,
+     60
+    ]
+   ],
+   "say": "Whoever it touched disappeared.",
+   "cam": {
+    "at": [
+     -0.5,
+     2.7,
+     -6
+    ],
+    "look": [
+     0,
+     1.7,
+     1
+    ],
+    "to": [
+     0.2,
+     2.6,
+     -5.2
+    ],
+    "lookTo": [
+     0,
+     1.8,
+     1
+    ],
+    "fov": 52
+   },
+   "focus": [
+    0,
+    1,
+    1
+   ],
+   "flash": true,
+   "actors": [
+    {
+     "who": "anna",
+     "id": "v0",
+     "at": [
+      1.3,
+      0.2
+     ],
+     "face": 180,
+     "act": "horror",
+     "mood": "shock",
+     "then": [
+      [
+       0.3,
+       {
+        "gone": true
+       }
+      ]
+     ]
+    },
+    {
+     "who": "omar",
+     "id": "v1",
+     "at": [
+      0,
+      0.8
+     ],
+     "face": 180,
+     "act": "horror",
+     "mood": "shock",
+     "then": [
+      [
+       0.5,
+       {
+        "gone": true
+       }
+      ]
+     ]
+    },
+    {
+     "who": "lily",
+     "id": "v2",
+     "at": [
+      -1.3,
+      0.2
+     ],
+     "face": 180,
+     "act": "horror",
+     "mood": "shock",
+     "then": [
+      [
+       0.7,
+       {
+        "gone": true
+       }
+      ]
+     ]
+    },
+    {
+     "who": "ben",
+     "id": "v3",
+     "at": [
+      0.7,
+      2.4
+     ],
+     "face": 180,
+     "act": "horror",
+     "mood": "shock",
+     "then": [
+      [
+       0.38,
+       {
+        "gone": true
+       }
+      ]
+     ]
+    },
+    {
+     "who": "rosa",
+     "id": "v4",
+     "at": [
+      -0.7,
+      2.4
+     ],
+     "face": 180,
+     "act": "horror",
+     "mood": "shock",
+     "then": [
+      [
+       0.6,
+       {
+        "gone": true
+       }
+      ]
+     ]
+    }
+   ],
+   "fx": [
+    {
+     "kind": "vanish",
+     "at": [
+      1.3,
+      0,
+      0.2
+     ],
+     "color": "#fff0a0",
+     "n": 70,
+     "size": 0.4,
+     "from": 0.3,
+     "till": 0.6499999999999999
+    },
+    {
+     "kind": "vanish",
+     "at": [
+      0,
+      0,
+      0.8
+     ],
+     "color": "#fff0a0",
+     "n": 70,
+     "size": 0.4,
+     "from": 0.5,
+     "till": 0.85
+    },
+    {
+     "kind": "vanish",
+     "at": [
+      -1.3,
+      0,
+      0.2
+     ],
+     "color": "#fff0a0",
+     "n": 70,
+     "size": 0.4,
+     "from": 0.7,
+     "till": 1
+    },
+    {
+     "kind": "vanish",
+     "at": [
+      0.7,
+      0,
+      2.4
+     ],
+     "color": "#fff0a0",
+     "n": 70,
+     "size": 0.4,
+     "from": 0.38,
+     "till": 0.73
+    },
+    {
+     "kind": "vanish",
+     "at": [
+      -0.7,
+      0,
+      2.4
+     ],
+     "color": "#fff0a0",
+     "n": 70,
+     "size": 0.4,
+     "from": 0.6,
+     "till": 0.95
+    }
+   ],
+   "sounds": [
+    [
+     0.3,
+     "poof",
+     0.5
+    ],
+    [
+     0.5,
+     "poof",
+     0.5
+    ],
+    [
+     0.7,
+     "poof",
+     0.5
+    ]
+   ]
+  },
+  {
+   "set": "shore",
+   "light": "seaback",
+   "music": "chase",
+   "roll": 0,
+   "boat": [
+    0,
+    -9,
+    0
+   ],
+   "lantern": [
+    [
+     0.5,
+     3.4,
+     -9.4
+    ],
+    [
+     4,
+     11.5,
+     6.5
+    ]
+   ],
+   "say": "Finn threw his lantern,",
+   "cam": {
+    "at": [
+     1.1,
+     2.8,
+     -13.8
+    ],
+    "look": [
+     0.1,
+     2.1,
+     -9
+    ],
+    "to": [
+     0.7,
+     2.7,
+     -13.4
+    ],
+    "lookTo": [
+     0.3,
+     2.3,
+     -9
+    ],
+    "fov": 54
+   },
+   "focus": [
+    0,
+    1,
+    -9
+   ],
+   "actors": [
+    {
+     "who": "finn",
+     "at": [
+      0,
+      0.1,
+      -9
+     ],
+     "ride": true,
+     "face": 180,
+     "turn": 150,
+     "act": "raise",
+     "mood": "brave"
+    }
+   ],
+   "sounds": [
+    [
+     0.1,
+     "whoosh",
+     0.9
+    ]
+   ]
+  },
+  {
+   "set": "shore",
+   "light": "seabad",
+   "music": "none",
+   "grin": true,
+   "roll": 0,
+   "beam": [
+    [
+     160,
+     10
+    ],
+    [
+     200,
+     16
+    ]
+   ],
+   "lamp": [
+    0.45
+   ],
+   "lantern": [
+    [
+     0,
+     9,
+     -5
+    ],
+    [
+     4.3,
+     11.9,
+     6.8
+    ]
+   ],
+   "lanternGone": 0.45,
+   "say": "and the lighthouse went dark.",
+   "seaEase": "line",
+   "cam": {
+    "at": [
+     1.4,
+     3.2,
+     -5
+    ],
+    "look": [
+     4.1,
+     9.2,
+     8
+    ],
+    "to": [
+     1.2,
+     3.2,
+     -5.6
+    ],
+    "lookTo": [
+     4.1,
+     9,
+     8
+    ],
+    "fov": 56
+   },
+   "focus": [
+    4,
+    8,
+    6
+   ],
+   "sharp": 14,
+   "hits": [
+    0.45
+   ],
+   "fx": [
+    {
+     "kind": "burst",
+     "at": [
+      4.3,
+      12,
+      6.6
+     ],
+     "n": 90,
+     "color": "#ffd060",
+     "size": 0.5,
+     "from": 0.45,
+     "till": 1
+    }
+   ],
+   "sounds": [
+    [
+     0.45,
+     "glass",
+     1.1
+    ],
+    [
+     0.45,
+     "hit",
+     0.8
+    ]
+   ]
+  },
+  {
+   "set": "shore",
+   "light": "seaday",
+   "music": "magic",
+   "say": "The sea gently carried everyone home.",
+   "cam": {
+    "at": [
+     0.9,
+     2.8,
+     -6.8
+    ],
+    "look": [
+     0,
+     1.6,
+     0
+    ],
+    "to": [
+     -0.6,
+     2.6,
+     -5.6
+    ],
+    "lookTo": [
+     0,
+     1.7,
+     0
+    ],
+    "fov": 50
+   },
+   "focus": [
+    0,
+    1,
+    0
+   ],
+   "actors": [
+    {
+     "who": "baker",
+     "at": [
+      1.1,
+      -0.2
+     ],
+     "face": 188,
+     "act": "cheer",
+     "mood": "happy"
+    },
+    {
+     "who": "finn",
+     "at": [
+      -0.7,
+      -0.5
+     ],
+     "act": "cheer",
+     "mood": "happy",
+     "face": 172
+    }
+   ],
+   "crowd": {
+    "n": 8,
+    "across": 4,
+    "at": [
+     0,
+     1.5
+    ],
+    "gap": 1.35,
+    "deep": -1.5,
+    "face": 180,
+    "vary": 20,
+    "seed": 40,
+    "size": 0.92,
+    "act": "cheer",
+    "mood": [
+     "happy",
+     "smile"
+    ]
+   },
+   "sounds": [
+    [
+     0,
+     "birds",
+     0.6
+    ],
+    [
+     0.1,
+     "wave",
+     0.5
+    ]
+   ]
+  },
+  {
+   "set": "shore",
+   "light": "seaback",
+   "music": "calm",
+   "say": "That night, Finn counted the waves and smiled.",
+   "cam": {
+    "at": [
+     0.8,
+     2.3,
+     -4.4
+    ],
+    "look": [
+     0,
+     1.8,
+     0
+    ],
+    "to": [
+     0.3,
+     2.2,
+     -3.6
+    ],
+    "lookTo": [
+     0,
+     1.85,
+     0
+    ],
+    "fov": 46
+   },
+   "focus": [
+    0,
+    1,
+    0
+   ],
+   "actors": [
+    {
+     "who": "finn",
+     "at": [
+      0,
+      0
+     ],
+     "act": "still",
+     "mood": "smile",
+     "face": 180
+    }
+   ],
+   "sounds": [
+    [
+     0,
+     "wave",
+     0.5
+    ]
+   ]
+  },
+  {
+   "set": "shore",
+   "light": "sea",
+   "music": "calm",
+   "high": 1.7,
+   "say": "Two hundred and twelve.",
+   "text": "212",
+   "cam": {
+    "at": [
+     0,
+     2.6,
+     2
+    ],
+    "look": [
+     0,
+     0.6,
+     -14
+    ],
+    "to": [
+     0,
+     2.3,
+     1.2
+    ],
+    "lookTo": [
+     0,
+     0.6,
+     -14
+    ],
+    "fov": 54
+   },
+   "focus": [
+    0,
+    0,
+    -8
+   ],
+   "sharp": 12,
+   "sounds": [
+    [
+     0,
+     "wave",
+     0.6
+    ]
+   ]
+  },
+  {
+   "set": "shore",
+   "light": "seaback",
+   "music": "none",
+   "roll": 0,
+   "say": "Two hundred and THIRTEEN.",
+   "text": "213",
+   "cam": {
+    "at": [
+     0.5,
+     2.3,
+     -4.7
+    ],
+    "look": [
+     0.25,
+     1.9,
+     0
+    ],
+    "to": [
+     0.35,
+     2.25,
+     -4.1
+    ],
+    "lookTo": [
+     0.25,
+     1.95,
+     0
+    ],
+    "fov": 46
+   },
+   "focus": [
+    0,
+    1,
+    0
+   ],
+   "sharp": 4.6,
+   "actors": [
+    {
+     "who": "finn",
+     "at": [
+      -0.35,
+      0
+     ],
+     "act": "still",
+     "mood": "smile",
+     "face": 180,
+     "then": [
+      [
+       0.45,
+       {
+        "mood": "shock"
+       }
+      ]
+     ]
+    },
+    {
+     "who": "extra",
+     "at": [
+      0.95,
+      1.7
+     ],
+     "face": 188,
+     "act": "still",
+     "mood": "calm",
+     "eyes": "#20e0ff",
+     "gone": true,
+     "then": [
+      [
+       0.45,
+       {
+        "gone": false
+       }
+      ]
+     ]
+    }
+   ],
+   "hits": [
+    0.45
+   ],
+   "sounds": [
+    [
+     "THIRTEEN",
+     "sting",
+     0.8
+    ]
+   ]
+  },
+  {
+   "set": "shore",
+   "light": "seabad",
+   "music": "none",
+   "roll": 0,
+   "monster": true,
+   "say": "SOMEBODY CAME BACK WITH YOU.",
+   "cam": {
+    "at": [
+     0.75,
+     2.3,
+     -2.9
+    ],
+    "look": [
+     0.9,
+     1.95,
+     1.2
+    ],
+    "to": [
+     0.9,
+     2.25,
+     -1.4
+    ],
+    "lookTo": [
+     0.95,
+     2,
+     1.2
+    ],
+    "fov": 44,
+    "ease": "in",
+    "shake": 0.4
+   },
+   "focus": [
+    0.9,
+    1,
+    1
+   ],
+   "actors": [
+    {
+     "who": "extra",
+     "at": [
+      0.95,
+      1.2
+     ],
+     "face": 182,
+     "act": "still",
+     "mood": "evil",
+     "eyes": "#20e0ff",
+     "then": [
+      [
+       0.55,
+       {
+        "mood": "grin",
+        "eyes": "#20e0ff"
+       }
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "set": "void",
+   "eyes": "#20e0ff",
+   "music": "none",
+   "hold": 0.9,
+   "sounds": [
+    [
+     0.05,
+     "boom"
+    ]
+   ]
+  }
+ ]
+}
