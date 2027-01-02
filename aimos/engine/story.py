@@ -230,6 +230,8 @@ class Sounds:
                 b = np.tanh(3 * np.sin(2 * np.pi * (150 - 9 * i) * x)) * np.sin(np.pi * x / 0.2) + 0.5 * noise(0.2, 400, 2500) * np.sin(np.pi * x / 0.2)
                 out[k : k + len(b)] += 0.45 * b
             return out
+        if name == "ding":  # the lift has arrived
+            return 0.4 * tone(1319, 1.4, 4) + 0.15 * tone(2638, 1.4, 6)
         if name == "sting":
             return sum(0.17 * np.tanh(3 * tone(f, 1.8, 1.8)) for f in (233, 247, 466, 494, 988))
         raise ValueError(f"Unknown sound: {name}")

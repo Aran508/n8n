@@ -65,6 +65,8 @@ def _plain(word: str) -> str:
 def spelled(word: str) -> list[str]:
     """The listener writes 212 where the story says two hundred and twelve."""
     n = re.sub(r"[^\w]", "", word)
+    if n in ("13", "100"):
+        return {"13": ["thirteen"], "100": ["a", "hundred"]}[n]
     return [n[0], "hundred", "and", str(int(n[1:]))] if re.fullmatch(r"[1-9](0[1-9]|1\d|[2-9]0)", n) else [word]
 
 

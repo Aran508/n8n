@@ -1,0 +1,1743 @@
+{
+ "title": "Never Press Floor 13 🛗 | In This Town",
+ "description": "No elevator in this town has a floor 13. Until midnight. Zoe pressed it for a joke... Would you press it, yes or no?\n\nAn original 3D animated story with our own characters. Made with AI tools; not affiliated with any game.\n\n#shorts #scarystory #animation #mystery #inthistown",
+ "tags": [
+  "in this town",
+  "scary story",
+  "elevator story",
+  "3d animation",
+  "blocky animation",
+  "animated story"
+ ],
+ "cast": {
+  "zoe": {
+   "skin": 13208156,
+   "hair": 2366000,
+   "top": 16734880,
+   "hood": 13121656,
+   "legs": 3820152,
+   "shoes": 16052468,
+   "style": "long",
+   "iris": "#3a8a5a",
+   "size": 1
+  },
+  "zoe2": {
+   "skin": 13208156,
+   "hair": 2366000,
+   "top": 14201028,
+   "hood": 11042968,
+   "legs": 6976656,
+   "shoes": 13683920,
+   "style": "long",
+   "iris": "#3a8a5a",
+   "size": 1
+  },
+  "mum": {
+   "skin": 13208156,
+   "hair": 2366000,
+   "top": 5945466,
+   "legs": 3820122,
+   "shoes": 5913130,
+   "style": "bun",
+   "size": 1.08
+  },
+  "dad": {
+   "skin": 12089932,
+   "hair": 1840152,
+   "top": 9067056,
+   "legs": 2896968,
+   "shoes": 2760740,
+   "style": "short",
+   "stripe": 14725216,
+   "size": 1.14
+  }
+ },
+ "shots": [
+  {
+   "set": "lift",
+   "light": "liftred",
+   "floor": "13",
+   "doors": [
+    0.1,
+    1
+   ],
+   "doorFast": 2.2,
+   "music": "dread",
+   "say": "In this town, no elevator has a floor THIRTEEN.",
+   "cam": {
+    "at": [
+     0.4,
+     2.6,
+     9.2
+    ],
+    "look": [
+     0.1,
+     2.5,
+     1
+    ],
+    "to": [
+     0.1,
+     2.5,
+     7.7
+    ],
+    "lookTo": [
+     0.1,
+     2.5,
+     1
+    ],
+    "fov": 50
+   },
+   "focus": [
+    0,
+    1,
+    2
+   ],
+   "blur": 0.3,
+   "actors": [
+    {
+     "who": "zoe",
+     "at": [
+      -0.45,
+      3
+     ],
+     "act": "idle",
+     "mood": "calm",
+     "face": 8,
+     "then": [
+      [
+       0.5,
+       {
+        "mood": "shock"
+       }
+      ]
+     ]
+    },
+    {
+     "who": "dad",
+     "id": "hang",
+     "at": [
+      0.72,
+      4.4,
+      1
+     ],
+     "act": "idle",
+     "flip": true,
+     "faceless": true
+    }
+   ],
+   "sounds": [
+    [
+     0,
+     "boom"
+    ],
+    [
+     0.3,
+     "creak",
+     0.6
+    ]
+   ],
+   "hits": [
+    0.35
+   ]
+  },
+  {
+   "set": "lift",
+   "light": "lift",
+   "panel": "pop",
+   "pop": 0.55,
+   "say": "Until midnight.",
+   "cam": {
+    "at": [
+     0.3,
+     2.2,
+     6.2
+    ],
+    "look": [
+     0,
+     2.3,
+     0
+    ],
+    "to": [
+     0,
+     2.7,
+     4.2
+    ],
+    "lookTo": [
+     0,
+     2.9,
+     0
+    ],
+    "fov": 46
+   },
+   "blur": 0,
+   "sounds": [
+    [
+     0.1,
+     "gong",
+     0.6
+    ],
+    [
+     0.55,
+     "ding",
+     0.8
+    ]
+   ],
+   "hits": [
+    0.55
+   ]
+  },
+  {
+   "set": "lift",
+   "light": "lift",
+   "panel": "thirteen",
+   "press": 0.55,
+   "say": "Zoe pressed it for a joke.",
+   "cam": {
+    "at": [
+     0.4,
+     2.7,
+     4.6
+    ],
+    "look": [
+     0.1,
+     2.8,
+     0
+    ],
+    "to": [
+     0.2,
+     2.9,
+     3.6
+    ],
+    "lookTo": [
+     0,
+     3.1,
+     0
+    ],
+    "fov": 46
+   },
+   "blur": 0,
+   "sounds": [
+    [
+     0.5,
+     "hit",
+     0.5
+    ]
+   ]
+  },
+  {
+   "set": "lift",
+   "light": "lift",
+   "floor": "13",
+   "room": true,
+   "doors": [
+    0,
+    1
+   ],
+   "doorFast": 1.4,
+   "say": "The doors opened",
+   "cam": {
+    "at": [
+     0.9,
+     2.9,
+     -3.2
+    ],
+    "look": [
+     0,
+     2.5,
+     4
+    ],
+    "to": [
+     0.6,
+     2.8,
+     -2.6
+    ],
+    "lookTo": [
+     0,
+     2.7,
+     4
+    ],
+    "fov": 56
+   },
+   "focus": [
+    0,
+    1,
+    1
+   ],
+   "sharp": 6,
+   "actors": [
+    {
+     "who": "zoe",
+     "at": [
+      -0.3,
+      0.7
+     ],
+     "act": "idle",
+     "mood": "calm",
+     "face": -12
+    }
+   ],
+   "sounds": [
+    [
+     0,
+     "ding",
+     0.8
+    ]
+   ]
+  },
+  {
+   "set": "lift",
+   "light": "lift",
+   "floor": "13",
+   "front": false,
+   "say": "into her own bedroom.",
+   "cam": {
+    "at": [
+     0.3,
+     2.3,
+     4
+    ],
+    "look": [
+     0,
+     2,
+     0
+    ],
+    "to": [
+     0.1,
+     2.2,
+     3.3
+    ],
+    "lookTo": [
+     0,
+     2.05,
+     0
+    ],
+    "fov": 46
+   },
+   "focus": [
+    0,
+    1,
+    0
+   ],
+   "actors": [
+    {
+     "who": "zoe",
+     "at": [
+      0,
+      0.2
+     ],
+     "act": "idle",
+     "mood": "smile",
+     "then": [
+      [
+       0.55,
+       {
+        "mood": "shock",
+        "gaze": 0
+       }
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "set": "lift",
+   "light": "wrong",
+   "front": false,
+   "room": true,
+   "say": "But everything was upside DOWN.",
+   "text": "UPSIDE DOWN",
+   "cam": {
+    "at": [
+     0,
+     2.6,
+     -0.4
+    ],
+    "look": [
+     0,
+     3.9,
+     9
+    ],
+    "to": [
+     0,
+     3,
+     1.6
+    ],
+    "lookTo": [
+     0,
+     4.1,
+     9
+    ],
+    "fov": 64,
+    "rollTo": -7
+   },
+   "focus": [
+    0,
+    2,
+    7
+   ],
+   "sharp": 8,
+   "sounds": [
+    [
+     "DOWN",
+     "morph",
+     0.7
+    ]
+   ]
+  },
+  {
+   "set": "lift",
+   "light": "wrong",
+   "front": false,
+   "room": true,
+   "say": "On the ceiling sat a family, eating dinner.",
+   "cam": {
+    "at": [
+     0.5,
+     3.2,
+     -0.9
+    ],
+    "look": [
+     0,
+     4.9,
+     6.8
+    ],
+    "to": [
+     0.1,
+     3.8,
+     -0.1
+    ],
+    "lookTo": [
+     0,
+     5.1,
+     6.8
+    ],
+    "fov": 54
+   },
+   "focus": [
+    0,
+    5,
+    6
+   ],
+   "actors": [
+    {
+     "who": "mum",
+     "id": "mumu",
+     "at": [
+      1.2,
+      6.66,
+      7.0
+     ],
+     "act": "seat",
+     "face": 180,
+     "flip": true,
+     "faceless": true
+    },
+    {
+     "who": "dad",
+     "id": "dadu",
+     "at": [
+      -1.2,
+      6.66,
+      7.0
+     ],
+     "act": "seat",
+     "face": 180,
+     "flip": true,
+     "faceless": true
+    }
+   ]
+  },
+  {
+   "set": "lift",
+   "light": "wrong",
+   "front": false,
+   "room": true,
+   "say": "They had her mum's voice.",
+   "cam": {
+    "at": [
+     1.5,
+     4.9,
+     3.7
+    ],
+    "look": [
+     1.2,
+     5.1,
+     7
+    ],
+    "to": [
+     1.3,
+     4.9,
+     3.9
+    ],
+    "lookTo": [
+     1.2,
+     5.1,
+     7
+    ],
+    "fov": 46
+   },
+   "focus": [
+    1,
+    5,
+    6
+   ],
+   "actors": [
+    {
+     "who": "mum",
+     "id": "mumu",
+     "at": [
+      1.2,
+      6.66,
+      7.0
+     ],
+     "act": "seat",
+     "face": 180,
+     "flip": true,
+     "faceless": true
+    },
+    {
+     "who": "dad",
+     "id": "dadu",
+     "at": [
+      -1.2,
+      6.66,
+      7.0
+     ],
+     "act": "seat",
+     "face": 180,
+     "flip": true,
+     "faceless": true
+    }
+   ]
+  },
+  {
+   "set": "lift",
+   "light": "wrong",
+   "front": false,
+   "room": true,
+   "say": "Her dad's coat.",
+   "cam": {
+    "at": [
+     -1.5,
+     4.9,
+     3.7
+    ],
+    "look": [
+     -1.2,
+     5.2,
+     7
+    ],
+    "to": [
+     -1.3,
+     4.9,
+     3.9
+    ],
+    "lookTo": [
+     -1.2,
+     5.2,
+     7
+    ],
+    "fov": 46
+   },
+   "focus": [
+    -1,
+    5,
+    6
+   ],
+   "actors": [
+    {
+     "who": "mum",
+     "id": "mumu",
+     "at": [
+      1.2,
+      6.66,
+      7.0
+     ],
+     "act": "seat",
+     "face": 180,
+     "flip": true,
+     "faceless": true
+    },
+    {
+     "who": "dad",
+     "id": "dadu",
+     "at": [
+      -1.2,
+      6.66,
+      7.0
+     ],
+     "act": "seat",
+     "face": 180,
+     "flip": true,
+     "faceless": true
+    }
+   ]
+  },
+  {
+   "set": "lift",
+   "light": "wrong",
+   "front": false,
+   "room": true,
+   "music": "none",
+   "say": "And no FACES.",
+   "pause": 0.15,
+   "cam": {
+    "at": [
+     0,
+     4.3,
+     -0.4
+    ],
+    "look": [
+     0,
+     4.9,
+     7
+    ],
+    "to": [
+     0,
+     4.4,
+     0.7
+    ],
+    "lookTo": [
+     0,
+     4.95,
+     7
+    ],
+    "fov": 50,
+    "ease": "in"
+   },
+   "focus": [
+    0,
+    5,
+    6
+   ],
+   "actors": [
+    {
+     "who": "mum",
+     "id": "mumu",
+     "at": [
+      1.2,
+      6.66,
+      7.0
+     ],
+     "act": "seat",
+     "face": 180,
+     "flip": true,
+     "faceless": true
+    },
+    {
+     "who": "dad",
+     "id": "dadu",
+     "at": [
+      -1.2,
+      6.66,
+      7.0
+     ],
+     "act": "seat",
+     "face": 180,
+     "flip": true,
+     "faceless": true
+    }
+   ],
+   "hits": [
+    0.45
+   ],
+   "sounds": [
+    [
+     0.45,
+     "sting",
+     0.8
+    ]
+   ]
+  },
+  {
+   "set": "lift",
+   "light": "wrong",
+   "front": false,
+   "room": true,
+   "monster": true,
+   "music": "none",
+   "say": "SIT DOWN, ZOE. YOUR FOOD IS COLD.",
+   "cam": {
+    "at": [
+     0.7,
+     4.4,
+     1.6
+    ],
+    "look": [
+     0.5,
+     4.9,
+     7
+    ],
+    "to": [
+     1.1,
+     4.5,
+     3.5
+    ],
+    "lookTo": [
+     1.1,
+     4.9,
+     7
+    ],
+    "fov": 48,
+    "rollTo": 6
+   },
+   "focus": [
+    1,
+    5,
+    6
+   ],
+   "actors": [
+    {
+     "who": "mum",
+     "id": "mumu",
+     "at": [
+      1.2,
+      6.66,
+      7.0
+     ],
+     "act": "seat",
+     "face": 180,
+     "flip": true,
+     "faceless": true,
+     "then": [
+      [
+       0.42,
+       {
+        "act": "warn"
+       }
+      ]
+     ]
+    },
+    {
+     "who": "dad",
+     "id": "dadu",
+     "at": [
+      -1.2,
+      6.66,
+      7.0
+     ],
+     "act": "seat",
+     "face": 180,
+     "flip": true,
+     "faceless": true
+    }
+   ]
+  },
+  {
+   "set": "lift",
+   "light": "wrong",
+   "front": false,
+   "room": true,
+   "music": "chase",
+   "say": "She ran back,",
+   "cam": {
+    "at": [
+     0.5,
+     2.5,
+     1.6
+    ],
+    "look": [
+     0,
+     1.9,
+     6
+    ],
+    "to": [
+     0.3,
+     2.4,
+     -1
+    ],
+    "lookTo": [
+     0,
+     1.9,
+     3
+    ],
+    "fov": 52,
+    "ease": "line",
+    "shake": 0.5
+   },
+   "focus": [
+    0,
+    1,
+    4
+   ],
+   "actors": [
+    {
+     "who": "zoe",
+     "at": [
+      0,
+      6.2
+     ],
+     "act": "run",
+     "mood": "scared",
+     "to": [
+      0,
+      1.6
+     ],
+     "face": 180
+    }
+   ]
+  },
+  {
+   "set": "lift",
+   "light": "liftred",
+   "panel": "all",
+   "music": "chase",
+   "say": "but the lift now had a hundred buttons.",
+   "cam": {
+    "at": [
+     0.5,
+     1.9,
+     3
+    ],
+    "look": [
+     0.2,
+     1.8,
+     0
+    ],
+    "to": [
+     0,
+     2.3,
+     5.6
+    ],
+    "lookTo": [
+     0,
+     2.2,
+     0
+    ],
+    "fov": 48,
+    "ease": "out"
+   },
+   "blur": 0,
+   "sounds": [
+    [
+     0.1,
+     "ticks",
+     0.6
+    ]
+   ]
+  },
+  {
+   "set": "lift",
+   "light": "liftred",
+   "panel": "all",
+   "music": "chase",
+   "say": "All of them said THIRTEEN.",
+   "cam": {
+    "at": [
+     -0.3,
+     2.9,
+     3.2
+    ],
+    "look": [
+     -0.2,
+     2.9,
+     0
+    ],
+    "to": [
+     0.3,
+     1.6,
+     2.6
+    ],
+    "lookTo": [
+     0.2,
+     1.6,
+     0
+    ],
+    "fov": 46,
+    "roll": -5,
+    "rollTo": 5
+   },
+   "blur": 0,
+   "hits": [
+    0.6
+   ]
+  },
+  {
+   "set": "lift",
+   "light": "liftred",
+   "front": false,
+   "music": "none",
+   "say": "Then something knocked behind the mirror.",
+   "pause": 0.1,
+   "cam": {
+    "at": [
+     0.5,
+     2.4,
+     4.2
+    ],
+    "look": [
+     0.1,
+     2,
+     0
+    ],
+    "to": [
+     0.3,
+     2.4,
+     3.4
+    ],
+    "lookTo": [
+     0,
+     2.1,
+     -0.6
+    ],
+    "fov": 50
+   },
+   "focus": [
+    0,
+    1,
+    0
+   ],
+   "actors": [
+    {
+     "who": "zoe",
+     "at": [
+      -0.2,
+      0.1
+     ],
+     "act": "idle",
+     "mood": "scared",
+     "then": [
+      [
+       0.35,
+       {
+        "mood": "shock",
+        "gaze": 1
+       }
+      ],
+      [
+       0.7,
+       {
+        "face": 0,
+        "turn": 155
+       }
+      ]
+     ]
+    }
+   ],
+   "sounds": [
+    [
+     "knocked",
+     "knock",
+     1
+    ],
+    [
+     "behind",
+     "knock",
+     0.9
+    ]
+   ]
+  },
+  {
+   "set": "lift",
+   "light": "lift",
+   "front": false,
+   "glass": true,
+   "music": "none",
+   "say": "It was Zoe. The REAL one.",
+   "cam": {
+    "at": [
+     0.2,
+     2.3,
+     2
+    ],
+    "look": [
+     0,
+     2,
+     -2.6
+    ],
+    "to": [
+     0,
+     2.2,
+     0.9
+    ],
+    "lookTo": [
+     0,
+     2.05,
+     -2.6
+    ],
+    "fov": 48
+   },
+   "focus": [
+    0,
+    1,
+    -2
+   ],
+   "actors": [
+    {
+     "who": "zoe2",
+     "at": [
+      0,
+      -2.7
+     ],
+     "act": "pound",
+     "mood": "scared"
+    }
+   ],
+   "sounds": [
+    [
+     0.3,
+     "knock",
+     0.7
+    ]
+   ],
+   "hits": [
+    0.1
+   ]
+  },
+  {
+   "set": "lift",
+   "light": "lift",
+   "front": false,
+   "glass": true,
+   "music": "calm",
+   "say": "She had pressed that button a year ago.",
+   "cam": {
+    "at": [
+     0.5,
+     2.2,
+     0.7
+    ],
+    "look": [
+     0.1,
+     2,
+     -2.7
+    ],
+    "to": [
+     0.2,
+     2.1,
+     0.1
+    ],
+    "lookTo": [
+     0.05,
+     2.05,
+     -2.7
+    ],
+    "fov": 48
+   },
+   "focus": [
+    0,
+    1,
+    -2
+   ],
+   "actors": [
+    {
+     "who": "zoe2",
+     "at": [
+      0,
+      -2.8
+     ],
+     "act": "still",
+     "mood": "tired",
+     "gaze": 0
+    }
+   ]
+  },
+  {
+   "set": "lift",
+   "light": "liftred",
+   "front": false,
+   "music": "dread",
+   "say": "So who was standing in the lift?",
+   "cam": {
+    "at": [
+     0,
+     2.4,
+     3.9
+    ],
+    "look": [
+     0,
+     2.05,
+     0
+    ],
+    "to": [
+     0,
+     2.25,
+     2.7
+    ],
+    "lookTo": [
+     0,
+     2.05,
+     0
+    ],
+    "fov": 46,
+    "ease": "in"
+   },
+   "focus": [
+    0,
+    1,
+    0
+   ],
+   "actors": [
+    {
+     "who": "zoe",
+     "at": [
+      0,
+      0
+     ],
+     "act": "still",
+     "mood": "shock",
+     "gaze": 0
+    }
+   ],
+   "sounds": [
+    [
+     0.2,
+     "heart",
+     0.7
+    ]
+   ]
+  },
+  {
+   "set": "lift",
+   "light": "liftred",
+   "front": false,
+   "music": "dread",
+   "say": "She remembered nothing before today.",
+   "cam": {
+    "at": [
+     0.5,
+     2.3,
+     3
+    ],
+    "look": [
+     0,
+     2,
+     0
+    ],
+    "to": [
+     -0.3,
+     2.3,
+     2.7
+    ],
+    "lookTo": [
+     0,
+     2.05,
+     0
+    ],
+    "fov": 46
+   },
+   "focus": [
+    0,
+    1,
+    0
+   ],
+   "actors": [
+    {
+     "who": "zoe",
+     "at": [
+      0,
+      0
+     ],
+     "act": "tremble",
+     "mood": "scared",
+     "then": [
+      [
+       0.55,
+       {
+        "faceless": true
+       }
+      ],
+      [
+       0.68,
+       {
+        "faceless": false
+       }
+      ],
+      [
+       0.8,
+       {
+        "faceless": true
+       }
+      ],
+      [
+       0.88,
+       {
+        "faceless": false
+       }
+      ]
+     ]
+    }
+   ],
+   "sounds": [
+    [
+     0.55,
+     "morph",
+     0.5
+    ]
+   ]
+  },
+  {
+   "set": "lift",
+   "light": "lift",
+   "front": false,
+   "glass": true,
+   "music": "calm",
+   "say": "The two girls looked at each other.",
+   "cam": {
+    "at": [
+     1.7,
+     2.7,
+     2.8
+    ],
+    "look": [
+     0.05,
+     1.9,
+     -1.4
+    ],
+    "to": [
+     1.4,
+     2.6,
+     2.3
+    ],
+    "lookTo": [
+     0.1,
+     1.9,
+     -1.4
+    ],
+    "fov": 52
+   },
+   "focus": [
+    0,
+    1,
+    -1
+   ],
+   "sharp": 4,
+   "actors": [
+    {
+     "who": "zoe",
+     "at": [
+      -0.55,
+      -0.5
+     ],
+     "act": "idle",
+     "mood": "calm",
+     "face": 165
+    },
+    {
+     "who": "zoe2",
+     "at": [
+      0.35,
+      -2.6
+     ],
+     "act": "idle",
+     "mood": "scared",
+     "face": -8,
+     "gaze": 0
+    }
+   ]
+  },
+  {
+   "set": "lift",
+   "light": "lift",
+   "front": false,
+   "glass": true,
+   "music": "magic",
+   "say": "Then she smiled, pulled the real Zoe out,",
+   "cam": {
+    "at": [
+     0.3,
+     2.5,
+     4.9
+    ],
+    "look": [
+     0,
+     1.9,
+     -0.4
+    ],
+    "to": [
+     0,
+     2.4,
+     4.2
+    ],
+    "lookTo": [
+     0,
+     1.9,
+     -0.2
+    ],
+    "fov": 52
+   },
+   "focus": [
+    0,
+    1,
+    0
+   ],
+   "actors": [
+    {
+     "who": "zoe",
+     "at": [
+      -0.62,
+      0.2
+     ],
+     "act": "pull",
+     "mood": "smile",
+     "face": 35
+    },
+    {
+     "who": "zoe2",
+     "at": [
+      0.5,
+      0.12,
+      -2.6
+     ],
+     "act": "idle",
+     "mood": "shock",
+     "to": [
+      0.62,
+      0.12,
+      0.5
+     ],
+     "ease": "io",
+     "then": [
+      [
+       0.8,
+       {
+        "mood": "happy"
+       }
+      ]
+     ]
+    }
+   ],
+   "fx": [
+    {
+     "kind": "burst",
+     "at": [
+      0.4,
+      2,
+      -1.9
+     ],
+     "color": "#a8e8ff",
+     "n": 70,
+     "size": 0.22,
+     "from": 0.35
+    }
+   ],
+   "sounds": [
+    [
+     "pulled",
+     "glass",
+     0.5
+    ]
+   ]
+  },
+  {
+   "set": "lift",
+   "light": "lift",
+   "front": false,
+   "glass": true,
+   "music": "calm",
+   "say": "and stayed behind.",
+   "cam": {
+    "at": [
+     0.2,
+     2.3,
+     1.5
+    ],
+    "look": [
+     0,
+     2,
+     -2.6
+    ],
+    "to": [
+     0,
+     2.2,
+     2
+    ],
+    "lookTo": [
+     0,
+     2,
+     -2.6
+    ],
+    "fov": 48
+   },
+   "focus": [
+    0,
+    1,
+    -2
+   ],
+   "actors": [
+    {
+     "who": "zoe",
+     "at": [
+      0,
+      -2.7
+     ],
+     "act": "raise",
+     "mood": "smile",
+     "gaze": 0
+    }
+   ]
+  },
+  {
+   "set": "lift",
+   "light": "lift",
+   "floor": "13",
+   "doors": [
+    1,
+    0
+   ],
+   "say": "The doors closed.",
+   "cam": {
+    "at": [
+     0.2,
+     2.6,
+     7
+    ],
+    "look": [
+     0,
+     2.3,
+     2
+    ],
+    "to": [
+     0,
+     2.6,
+     6.3
+    ],
+    "lookTo": [
+     0,
+     2.5,
+     2
+    ],
+    "fov": 50
+   },
+   "focus": [
+    0,
+    1,
+    1
+   ],
+   "actors": [
+    {
+     "who": "zoe",
+     "at": [
+      0,
+      0.3
+     ],
+     "act": "idle",
+     "mood": "smile",
+     "gaze": 0
+    }
+   ],
+   "sounds": [
+    [
+     0.7,
+     "hit",
+     0.6
+    ]
+   ]
+  },
+  {
+   "set": "cottage",
+   "light": "lamp",
+   "music": "calm",
+   "say": "The family got their daughter back.",
+   "cam": {
+    "at": [
+     0.4,
+     2.7,
+     7
+    ],
+    "look": [
+     0,
+     1.75,
+     0.2
+    ],
+    "to": [
+     0.1,
+     2.6,
+     6.3
+    ],
+    "lookTo": [
+     0,
+     1.8,
+     0.2
+    ],
+    "fov": 50
+   },
+   "focus": [
+    0,
+    1,
+    0
+   ],
+   "actors": [
+    {
+     "who": "mum",
+     "at": [
+      -0.72,
+      -0.1
+     ],
+     "act": "hug",
+     "mood": "happy",
+     "face": 22
+    },
+    {
+     "who": "dad",
+     "at": [
+      0.78,
+      -0.1
+     ],
+     "act": "hug",
+     "mood": "happy",
+     "face": -22
+    },
+    {
+     "who": "zoe2",
+     "at": [
+      0,
+      0.75
+     ],
+     "act": "idle",
+     "mood": "happy",
+     "size": 0.88
+    }
+   ],
+   "sounds": [
+    [
+     0,
+     "birds",
+     0.3
+    ]
+   ]
+  },
+  {
+   "set": "lift",
+   "light": "wrong",
+   "front": false,
+   "room": true,
+   "music": "dread",
+   "say": "And on floor thirteen, one empty chair was finally full.",
+   "cam": {
+    "at": [
+     0.4,
+     3.8,
+     -0.6
+    ],
+    "look": [
+     0,
+     4.95,
+     6.9
+    ],
+    "to": [
+     0,
+     4.3,
+     1.9
+    ],
+    "lookTo": [
+     0,
+     4.95,
+     6.9
+    ],
+    "fov": 50
+   },
+   "focus": [
+    0,
+    5,
+    6
+   ],
+   "actors": [
+    {
+     "who": "mum",
+     "id": "mumu",
+     "at": [
+      1.2,
+      6.66,
+      7.0
+     ],
+     "act": "seat",
+     "face": 180,
+     "flip": true,
+     "faceless": true
+    },
+    {
+     "who": "dad",
+     "id": "dadu",
+     "at": [
+      -1.2,
+      6.66,
+      7.0
+     ],
+     "act": "seat",
+     "face": 180,
+     "flip": true,
+     "faceless": true
+    },
+    {
+     "who": "zoe",
+     "id": "zoeu",
+     "at": [
+      0,
+      6.66,
+      6.9
+     ],
+     "act": "seat",
+     "face": 180,
+     "flip": true,
+     "mood": "smile",
+     "gaze": 0,
+     "then": [
+      [
+       0.72,
+       {
+        "faceless": true
+       }
+      ]
+     ]
+    }
+   ],
+   "sounds": [
+    [
+     0.72,
+     "morph",
+     0.8
+    ]
+   ]
+  },
+  {
+   "set": "lift",
+   "light": "lift",
+   "panel": "pop",
+   "pop": 0.72,
+   "music": "none",
+   "say": "But this morning, in YOUR building, there is a new button.",
+   "cam": {
+    "at": [
+     0.4,
+     2.1,
+     6
+    ],
+    "look": [
+     0,
+     2.2,
+     0
+    ],
+    "to": [
+     0,
+     2.9,
+     3.6
+    ],
+    "lookTo": [
+     0,
+     3.1,
+     0
+    ],
+    "fov": 46
+   },
+   "blur": 0,
+   "hits": [
+    0.72
+   ],
+   "sounds": [
+    [
+     0.72,
+     "ding",
+     0.9
+    ]
+   ]
+  },
+  {
+   "set": "lift",
+   "light": "liftred",
+   "floor": "13",
+   "doors": [
+    0,
+    1
+   ],
+   "doorFast": 2,
+   "music": "none",
+   "hold": 1.9,
+   "cam": {
+    "at": [
+     0.2,
+     2.5,
+     8
+    ],
+    "look": [
+     0,
+     2.5,
+     1
+    ],
+    "to": [
+     0,
+     2.35,
+     4.6
+    ],
+    "lookTo": [
+     0,
+     2.2,
+     0.6
+    ],
+    "fov": 50,
+    "ease": "in",
+    "shake": 0.3
+   },
+   "focus": [
+    0,
+    1,
+    1
+   ],
+   "blur": 0.4,
+   "actors": [
+    {
+     "who": "zoe",
+     "at": [
+      0,
+      0.9
+     ],
+     "act": "still",
+     "mood": "calm",
+     "faceless": true,
+     "then": [
+      [
+       0.55,
+       {
+        "act": "raise"
+       }
+      ]
+     ]
+    },
+    {
+     "who": "mum",
+     "id": "mumh",
+     "at": [
+      -1.12,
+      4.4,
+      0.3
+     ],
+     "act": "idle",
+     "flip": true,
+     "faceless": true
+    },
+    {
+     "who": "dad",
+     "id": "hang",
+     "at": [
+      1.12,
+      4.4,
+      0.3
+     ],
+     "act": "idle",
+     "flip": true,
+     "faceless": true
+    }
+   ],
+   "sounds": [
+    [
+     0,
+     "ding",
+     0.9
+    ],
+    [
+     0.3,
+     "growl",
+     0.8
+    ],
+    [
+     0.62,
+     "boom",
+     1
+    ]
+   ],
+   "hits": [
+    0.62
+   ]
+  }
+ ]
+}
