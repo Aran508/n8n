@@ -1,0 +1,2758 @@
+{
+ "title": "The Town Without Shadows 🌑 | In This Town",
+ "description": "Nobody in this town has a shadow. Then one morning Theo woke up with two... Would you follow the second one?\n\nAn original 3D animated story with our own characters. Made with AI tools; not affiliated with any game.\n\n#shorts #scarystory #animation #mystery #inthistown",
+ "tags": [
+  "in this town",
+  "scary story",
+  "shadow story",
+  "3d animation",
+  "blocky animation",
+  "animated story"
+ ],
+ "cast": {
+  "theo": {
+   "skin": 14129766,
+   "hair": 3809304,
+   "top": 15233098,
+   "hood": 11553324,
+   "legs": 2900056,
+   "shoes": 15788256,
+   "style": "messy",
+   "iris": "#6a4a2a",
+   "size": 1
+  },
+  "bro": {
+   "skin": 14129766,
+   "hair": 3809304,
+   "top": 4885184,
+   "hood": 2908304,
+   "legs": 3816008,
+   "shoes": 14735568,
+   "style": "messy",
+   "iris": "#6a4a2a",
+   "size": 1
+  },
+  "mum": {
+   "skin": 14129766,
+   "hair": 3809304,
+   "top": 12606074,
+   "legs": 4864602,
+   "shoes": 5913130,
+   "style": "long",
+   "size": 1.12
+  }
+ },
+ "shots": [
+  {
+   "set": "plaza",
+   "light": "noon",
+   "shadows": false,
+   "music": "dread",
+   "say": "In this town, nobody has a SHADOW.",
+   "text": "NOBODY HAS\nA SHADOW",
+   "cam": {
+    "at": [
+     0.5,
+     2.9,
+     7.2
+    ],
+    "look": [
+     0,
+     2.1,
+     0
+    ],
+    "to": [
+     0.1,
+     2.6,
+     5.6
+    ],
+    "lookTo": [
+     0,
+     2.1,
+     0
+    ],
+    "fov": 52
+   },
+   "focus": [
+    0,
+    1,
+    0
+   ],
+   "blur": 0.6,
+   "actors": [
+    {
+     "who": "theo",
+     "at": [
+      -0.42,
+      1.2
+     ],
+     "act": "still",
+     "mood": "calm",
+     "then": [
+      [
+       0.5,
+       {
+        "mood": "shock",
+        "gaze": 1
+       }
+      ]
+     ]
+    },
+    {
+     "kind": "dark",
+     "id": "d1",
+     "seed": 1,
+     "at": [
+      0.82,
+      0.15,
+      0.2
+     ],
+     "act": "idle",
+     "eyes": "#ffffff",
+     "size": 1.12
+    }
+   ],
+   "sounds": [
+    [
+     0,
+     "boom"
+    ],
+    [
+     0.45,
+     "morph",
+     0.7
+    ]
+   ],
+   "hits": [
+    0.5
+   ]
+  },
+  {
+   "set": "plaza",
+   "light": "noon",
+   "shadows": false,
+   "cover": [
+    1,
+    1
+   ],
+   "say": "They sold them, long ago,",
+   "cam": {
+    "at": [
+     0,
+     4.6,
+     5.6
+    ],
+    "look": [
+     0,
+     1.2,
+     -3
+    ],
+    "to": [
+     0,
+     4.2,
+     4.8
+    ],
+    "lookTo": [
+     0,
+     1.2,
+     -3
+    ],
+    "fov": 54
+   },
+   "focus": [
+    0,
+    1,
+    -2
+   ],
+   "sharp": 8,
+   "actors": [
+    {
+     "kind": "dark",
+     "id": "d20",
+     "seed": 20,
+     "at": [
+      -2,
+      0.3,
+      1
+     ],
+     "act": "fly",
+     "to": [
+      0,
+      1.2,
+      -3
+     ],
+     "ease": "in",
+     "then": [
+      [
+       0.8,
+       {
+        "gone": true
+       }
+      ]
+     ],
+     "plain": true,
+     "size": 0.85
+    },
+    {
+     "kind": "dark",
+     "id": "d21",
+     "seed": 21,
+     "at": [
+      1.9,
+      0.3,
+      0.8
+     ],
+     "act": "fly",
+     "to": [
+      0,
+      1.2,
+      -3
+     ],
+     "ease": "in",
+     "then": [
+      [
+       0.9,
+       {
+        "gone": true
+       }
+      ]
+     ],
+     "plain": true,
+     "size": 0.85
+    },
+    {
+     "kind": "dark",
+     "id": "d22",
+     "seed": 22,
+     "at": [
+      -0.7,
+      0.3,
+      1.9
+     ],
+     "act": "fly",
+     "to": [
+      0,
+      1.2,
+      -3
+     ],
+     "ease": "in",
+     "then": [
+      [
+       0.97,
+       {
+        "gone": true
+       }
+      ]
+     ],
+     "plain": true,
+     "size": 0.85
+    },
+    {
+     "kind": "dark",
+     "id": "d23",
+     "seed": 23,
+     "at": [
+      1,
+      0.3,
+      2.2
+     ],
+     "act": "fly",
+     "to": [
+      0,
+      1.2,
+      -3
+     ],
+     "ease": "in",
+     "then": [
+      [
+       0.99,
+       {
+        "gone": true
+       }
+      ]
+     ],
+     "plain": true,
+     "size": 0.85
+    },
+    {
+     "kind": "dark",
+     "id": "d24",
+     "seed": 24,
+     "at": [
+      -2.6,
+      0.3,
+      -1.4
+     ],
+     "act": "fly",
+     "to": [
+      0,
+      1.2,
+      -3
+     ],
+     "ease": "in",
+     "then": [
+      [
+       0.7,
+       {
+        "gone": true
+       }
+      ]
+     ],
+     "plain": true,
+     "size": 0.85
+    }
+   ],
+   "sounds": [
+    [
+     0,
+     "whisper",
+     0.9
+    ]
+   ]
+  },
+  {
+   "set": "plaza",
+   "light": "noon",
+   "shadows": false,
+   "say": "for a sun that never sets.",
+   "cam": {
+    "at": [
+     0,
+     3,
+     4
+    ],
+    "look": [
+     0,
+     6,
+     -14
+    ],
+    "to": [
+     0,
+     3,
+     4
+    ],
+    "lookTo": [
+     0,
+     10.5,
+     -14
+    ],
+    "fov": 54
+   },
+   "focus": [
+    0,
+    2,
+    -6
+   ],
+   "sharp": 20,
+   "moon": [
+    0,
+    78,
+    -120
+   ],
+   "moonSize": 1.1,
+   "sounds": [
+    [
+     0.2,
+     "gong",
+     0.5
+    ]
+   ]
+  },
+  {
+   "set": "plaza",
+   "light": "noon",
+   "shadows": false,
+   "say": "Then one morning, Theo woke up with TWO.",
+   "cam": {
+    "at": [
+     0.4,
+     4.5,
+     6
+    ],
+    "look": [
+     0,
+     1.15,
+     0.5
+    ],
+    "to": [
+     0,
+     4.9,
+     5.4
+    ],
+    "lookTo": [
+     0,
+     1.1,
+     0.5
+    ],
+    "fov": 52
+   },
+   "focus": [
+    0,
+    0,
+    0
+   ],
+   "actors": [
+    {
+     "who": "theo",
+     "at": [
+      0,
+      -0.6
+     ],
+     "act": "still",
+     "mood": "calm",
+     "then": [
+      [
+       0.55,
+       {
+        "mood": "shock"
+       }
+      ]
+     ]
+    },
+    {
+     "kind": "dark",
+     "id": "d1",
+     "seed": 1,
+     "at": [
+      0,
+      0.17200000000000001,
+      -0.55
+     ],
+     "act": "idle",
+     "lay": true,
+     "face": 152
+    },
+    {
+     "kind": "dark",
+     "id": "d2",
+     "seed": 2,
+     "at": [
+      0,
+      0.17400000000000002,
+      -0.55
+     ],
+     "act": "idle",
+     "lay": true,
+     "face": 208
+    }
+   ],
+   "hits": [
+    0.6
+   ],
+   "sounds": [
+    [
+     "TWO",
+     "sting",
+     0.6
+    ]
+   ]
+  },
+  {
+   "set": "plaza",
+   "light": "noon",
+   "shadows": false,
+   "say": "The first one moved like him.",
+   "cam": {
+    "at": [
+     -0.5,
+     4.6,
+     5
+    ],
+    "look": [
+     -0.35,
+     1,
+     0.5
+    ],
+    "to": [
+     -0.6,
+     4.5,
+     4.6
+    ],
+    "lookTo": [
+     -0.35,
+     1,
+     0.5
+    ],
+    "fov": 50
+   },
+   "focus": [
+    0,
+    0,
+    0
+   ],
+   "actors": [
+    {
+     "who": "theo",
+     "at": [
+      0,
+      -0.6
+     ],
+     "act": "raise",
+     "mood": "smile"
+    },
+    {
+     "kind": "dark",
+     "id": "d1",
+     "seed": 1,
+     "at": [
+      0,
+      0.17200000000000001,
+      -0.55
+     ],
+     "act": "raise",
+     "lay": true,
+     "face": 205
+    },
+    {
+     "kind": "dark",
+     "id": "d2",
+     "seed": 2,
+     "at": [
+      0,
+      0.17400000000000002,
+      -0.55
+     ],
+     "act": "idle",
+     "lay": true,
+     "face": 152
+    }
+   ]
+  },
+  {
+   "set": "plaza",
+   "light": "noon",
+   "shadows": false,
+   "say": "The second one did not.",
+   "cam": {
+    "at": [
+     0.6,
+     4.4,
+     5.4
+    ],
+    "look": [
+     0.2,
+     1.15,
+     0.5
+    ],
+    "to": [
+     0.5,
+     4.1,
+     4.8
+    ],
+    "lookTo": [
+     0.25,
+     1.1,
+     0.6
+    ],
+    "fov": 52
+   },
+   "focus": [
+    0,
+    0,
+    0
+   ],
+   "actors": [
+    {
+     "who": "theo",
+     "at": [
+      0,
+      -0.6
+     ],
+     "act": "still",
+     "mood": "shock"
+    },
+    {
+     "kind": "dark",
+     "id": "d1",
+     "seed": 1,
+     "at": [
+      0,
+      0.17200000000000001,
+      -0.55
+     ],
+     "act": "idle",
+     "lay": true,
+     "face": 205
+    },
+    {
+     "kind": "dark",
+     "id": "d2",
+     "seed": 2,
+     "at": [
+      0,
+      0.17400000000000002,
+      -0.55
+     ],
+     "act": "wave",
+     "lay": true,
+     "face": 152,
+     "eyes": "#ffffff"
+    }
+   ],
+   "sounds": [
+    [
+     0.05,
+     "morph",
+     0.7
+    ]
+   ]
+  },
+  {
+   "set": "plaza",
+   "light": "noon",
+   "shadows": false,
+   "say": "Instead, it pointed at the well in the square.",
+   "cam": {
+    "at": [
+     1.1,
+     4.9,
+     7.2
+    ],
+    "look": [
+     -0.1,
+     1.1,
+     -0.6
+    ],
+    "to": [
+     0.8,
+     4.5,
+     6.3
+    ],
+    "lookTo": [
+     -0.1,
+     1.1,
+     -1
+    ],
+    "fov": 54
+   },
+   "focus": [
+    0,
+    0,
+    -1
+   ],
+   "sharp": 6.5,
+   "actors": [
+    {
+     "who": "theo",
+     "at": [
+      -0.95,
+      1.9
+     ],
+     "act": "still",
+     "mood": "shock",
+     "face": 40
+    },
+    {
+     "kind": "dark",
+     "id": "d2",
+     "seed": 2,
+     "at": [
+      -0.8,
+      0.17400000000000002,
+      1.75
+     ],
+     "act": "point",
+     "lay": true,
+     "face": -16,
+     "eyes": "#ffffff"
+    }
+   ],
+   "sounds": [
+    [
+     "pointed",
+     "whisper",
+     0.9
+    ]
+   ]
+  },
+  {
+   "set": "plaza",
+   "light": "noon",
+   "shadows": false,
+   "music": "chase",
+   "say": "People screamed and closed their doors.",
+   "cam": {
+    "at": [
+     0.5,
+     2.7,
+     6.6
+    ],
+    "look": [
+     0,
+     1.7,
+     0
+    ],
+    "to": [
+     -0.4,
+     2.6,
+     5.7
+    ],
+    "lookTo": [
+     0,
+     1.8,
+     0
+    ],
+    "fov": 52,
+    "shake": 0.5
+   },
+   "focus": [
+    0,
+    1,
+    0
+   ],
+   "crowd": {
+    "n": 9,
+    "across": 3,
+    "at": [
+     0,
+     -0.5
+    ],
+    "gap": 1.5,
+    "deep": -1.5,
+    "vary": 20,
+    "seed": 60,
+    "size": 0.95,
+    "act": "horror",
+    "mood": [
+     "shock",
+     "scared"
+    ]
+   },
+   "sounds": [
+    [
+     0,
+     "hit",
+     0.8
+    ],
+    [
+     0.75,
+     "knock",
+     0.9
+    ]
+   ]
+  },
+  {
+   "set": "bedroom",
+   "light": "drawn",
+   "say": "That night, the second shadow sat on his bed.",
+   "cam": {
+    "at": [
+     -0.9,
+     3,
+     6.6
+    ],
+    "look": [
+     -2.5,
+     1.7,
+     0
+    ],
+    "to": [
+     -1.5,
+     2.8,
+     5.6
+    ],
+    "lookTo": [
+     -2.6,
+     1.75,
+     0
+    ],
+    "fov": 50
+   },
+   "focus": [
+    -2,
+    1,
+    0
+   ],
+   "actors": [
+    {
+     "kind": "dark",
+     "id": "d2",
+     "seed": 2,
+     "at": [
+      -3.5,
+      1.42,
+      0.3
+     ],
+     "act": "sit",
+     "eyes": "#ffffff",
+     "face": 22
+    },
+    {
+     "who": "theo",
+     "at": [
+      -1.75,
+      0.5
+     ],
+     "act": "tremble",
+     "mood": "scared",
+     "face": -8
+    }
+   ],
+   "sounds": [
+    [
+     "sat",
+     "creak",
+     0.9
+    ]
+   ]
+  },
+  {
+   "set": "bedroom",
+   "light": "drawn",
+   "monster": true,
+   "music": "none",
+   "say": "I AM NOT YOURS. I AM YOUR BROTHER'S.",
+   "cam": {
+    "at": [
+     -2.5,
+     2.75,
+     3.5
+    ],
+    "look": [
+     -3.45,
+     2.45,
+     0.3
+    ],
+    "to": [
+     -2.9,
+     2.75,
+     2.6
+    ],
+    "lookTo": [
+     -3.45,
+     2.6,
+     0.3
+    ],
+    "fov": 46
+   },
+   "focus": [
+    -3,
+    1,
+    0
+   ],
+   "actors": [
+    {
+     "kind": "dark",
+     "id": "d2",
+     "seed": 2,
+     "at": [
+      -3.5,
+      1.42,
+      0.3
+     ],
+     "act": "sit",
+     "eyes": "#ffffff",
+     "talk": true,
+     "face": 18
+    }
+   ]
+  },
+  {
+   "set": "bedroom",
+   "light": "drawn",
+   "say": "But Theo never had a brother.",
+   "cam": {
+    "at": [
+     -0.7,
+     2.3,
+     3
+    ],
+    "look": [
+     -1.3,
+     1.9,
+     -0.4
+    ],
+    "to": [
+     -0.9,
+     2.25,
+     2.4
+    ],
+    "lookTo": [
+     -1.3,
+     1.95,
+     -0.4
+    ],
+    "fov": 46
+   },
+   "focus": [
+    -1,
+    1,
+    0
+   ],
+   "actors": [
+    {
+     "who": "theo",
+     "at": [
+      -1.3,
+      -0.4
+     ],
+     "act": "still",
+     "mood": "scared",
+     "face": 8
+    }
+   ]
+  },
+  {
+   "set": "cottage",
+   "light": "lamp",
+   "photo": true,
+   "music": "none",
+   "say": "Did he?",
+   "cam": {
+    "at": [
+     0.2,
+     2.3,
+     8
+    ],
+    "look": [
+     0,
+     2,
+     3
+    ],
+    "to": [
+     0.1,
+     2.2,
+     7.2
+    ],
+    "lookTo": [
+     0,
+     2,
+     3
+    ],
+    "fov": 46
+   },
+   "focus": [
+    0,
+    2,
+    3
+   ],
+   "hold": 0.35,
+   "sounds": [
+    [
+     0.1,
+     "heart",
+     0.8
+    ]
+   ]
+  },
+  {
+   "set": "pit",
+   "light": "pit",
+   "cover": [
+    0.55,
+    0.55
+   ],
+   "say": "He climbed down the well.",
+   "cam": {
+    "at": [
+     0.8,
+     3.4,
+     6.4
+    ],
+    "look": [
+     0,
+     3.2,
+     0
+    ],
+    "to": [
+     0.5,
+     2.4,
+     6
+    ],
+    "lookTo": [
+     0,
+     1.9,
+     0
+    ],
+    "fov": 50
+   },
+   "focus": [
+    0,
+    2,
+    0
+   ],
+   "actors": [
+    {
+     "who": "theo",
+     "at": [
+      0,
+      3.4,
+      0.35
+     ],
+     "act": "pull",
+     "mood": "scared",
+     "to": [
+      0,
+      0.2,
+      0.35
+     ]
+    }
+   ],
+   "sounds": [
+    [
+     0,
+     "creak",
+     0.7
+    ]
+   ]
+  },
+  {
+   "set": "pit",
+   "light": "pit",
+   "cover": [
+    0.4,
+    0.4
+   ],
+   "music": "none",
+   "say": "And there they were.",
+   "cam": {
+    "at": [
+     -0.1,
+     2.4,
+     5.2
+    ],
+    "look": [
+     0,
+     1.9,
+     0
+    ],
+    "to": [
+     0,
+     2.4,
+     4.9
+    ],
+    "lookTo": [
+     0,
+     2.1,
+     0
+    ],
+    "fov": 54
+   },
+   "focus": [
+    0,
+    1,
+    0
+   ],
+   "blur": 0.3,
+   "actors": [
+    {
+     "who": "theo",
+     "at": [
+      -0.45,
+      0.9
+     ],
+     "act": "still",
+     "mood": "calm",
+     "then": [
+      [
+       0.4,
+       {
+        "mood": "shock",
+        "gaze": 1
+       }
+      ]
+     ]
+    },
+    {
+     "kind": "dark",
+     "id": "d30",
+     "seed": 30,
+     "at": [
+      -3.03,
+      0.1,
+      -5.4
+     ],
+     "act": "idle",
+     "then": [
+      [
+       0.3,
+       {
+        "eyes": "#ffffff"
+       }
+      ]
+     ]
+    },
+    {
+     "kind": "dark",
+     "id": "d31",
+     "seed": 31,
+     "at": [
+      -1.37,
+      0.1,
+      -5.32
+     ],
+     "act": "idle",
+     "then": [
+      [
+       0.32,
+       {
+        "eyes": "#ffffff"
+       }
+      ]
+     ]
+    },
+    {
+     "kind": "dark",
+     "id": "d32",
+     "seed": 32,
+     "at": [
+      0.14,
+      0.1,
+      -5.33
+     ],
+     "act": "idle",
+     "then": [
+      [
+       0.33999999999999997,
+       {
+        "eyes": "#ffffff"
+       }
+      ]
+     ]
+    },
+    {
+     "kind": "dark",
+     "id": "d33",
+     "seed": 33,
+     "at": [
+      1.27,
+      0.1,
+      -5.51
+     ],
+     "act": "idle",
+     "then": [
+      [
+       0.36,
+       {
+        "eyes": "#ffffff"
+       }
+      ]
+     ]
+    },
+    {
+     "kind": "dark",
+     "id": "d34",
+     "seed": 34,
+     "at": [
+      3.37,
+      0.1,
+      -5.44
+     ],
+     "act": "idle",
+     "then": [
+      [
+       0.38,
+       {
+        "eyes": "#ffffff"
+       }
+      ]
+     ]
+    },
+    {
+     "kind": "dark",
+     "id": "d35",
+     "seed": 35,
+     "at": [
+      -2.86,
+      1.9,
+      -6.15
+     ],
+     "act": "idle",
+     "then": [
+      [
+       0.4,
+       {
+        "eyes": "#ffffff"
+       }
+      ]
+     ]
+    },
+    {
+     "kind": "dark",
+     "id": "d36",
+     "seed": 36,
+     "at": [
+      -1.57,
+      1.9,
+      -6.1
+     ],
+     "act": "idle",
+     "then": [
+      [
+       0.42,
+       {
+        "eyes": "#ffffff"
+       }
+      ]
+     ]
+    },
+    {
+     "kind": "dark",
+     "id": "d37",
+     "seed": 37,
+     "at": [
+      0.03,
+      1.9,
+      -5.97
+     ],
+     "act": "idle",
+     "then": [
+      [
+       0.44,
+       {
+        "eyes": "#ffffff"
+       }
+      ]
+     ]
+    },
+    {
+     "kind": "dark",
+     "id": "d38",
+     "seed": 38,
+     "at": [
+      1.26,
+      1.9,
+      -6.11
+     ],
+     "act": "idle",
+     "then": [
+      [
+       0.45999999999999996,
+       {
+        "eyes": "#ffffff"
+       }
+      ]
+     ]
+    },
+    {
+     "kind": "dark",
+     "id": "d39",
+     "seed": 39,
+     "at": [
+      2.97,
+      1.9,
+      -5.83
+     ],
+     "act": "idle",
+     "then": [
+      [
+       0.48,
+       {
+        "eyes": "#ffffff"
+       }
+      ]
+     ]
+    },
+    {
+     "kind": "dark",
+     "id": "d40",
+     "seed": 40,
+     "at": [
+      -2.94,
+      3.7,
+      -6.64
+     ],
+     "act": "idle",
+     "then": [
+      [
+       0.5,
+       {
+        "eyes": "#ffffff"
+       }
+      ]
+     ]
+    },
+    {
+     "kind": "dark",
+     "id": "d41",
+     "seed": 41,
+     "at": [
+      -1.37,
+      3.7,
+      -6.64
+     ],
+     "act": "idle",
+     "then": [
+      [
+       0.52,
+       {
+        "eyes": "#ffffff"
+       }
+      ]
+     ]
+    },
+    {
+     "kind": "dark",
+     "id": "d42",
+     "seed": 42,
+     "at": [
+      0.07,
+      3.7,
+      -6.65
+     ],
+     "act": "idle",
+     "then": [
+      [
+       0.54,
+       {
+        "eyes": "#ffffff"
+       }
+      ]
+     ]
+    },
+    {
+     "kind": "dark",
+     "id": "d43",
+     "seed": 43,
+     "at": [
+      1.25,
+      3.7,
+      -6.35
+     ],
+     "act": "idle",
+     "then": [
+      [
+       0.56,
+       {
+        "eyes": "#ffffff"
+       }
+      ]
+     ]
+    },
+    {
+     "kind": "dark",
+     "id": "d44",
+     "seed": 44,
+     "at": [
+      2.93,
+      3.7,
+      -6.61
+     ],
+     "act": "idle",
+     "then": [
+      [
+       0.5800000000000001,
+       {
+        "eyes": "#ffffff"
+       }
+      ]
+     ]
+    },
+    {
+     "kind": "dark",
+     "id": "d45",
+     "seed": 45,
+     "at": [
+      -2.81,
+      5.5,
+      -6.85
+     ],
+     "act": "idle",
+     "then": [
+      [
+       0.6,
+       {
+        "eyes": "#ffffff"
+       }
+      ]
+     ]
+    },
+    {
+     "kind": "dark",
+     "id": "d46",
+     "seed": 46,
+     "at": [
+      -1.68,
+      5.5,
+      -6.82
+     ],
+     "act": "idle",
+     "then": [
+      [
+       0.62,
+       {
+        "eyes": "#ffffff"
+       }
+      ]
+     ]
+    },
+    {
+     "kind": "dark",
+     "id": "d47",
+     "seed": 47,
+     "at": [
+      0.02,
+      5.5,
+      -6.93
+     ],
+     "act": "idle",
+     "then": [
+      [
+       0.64,
+       {
+        "eyes": "#ffffff"
+       }
+      ]
+     ]
+    },
+    {
+     "kind": "dark",
+     "id": "d48",
+     "seed": 48,
+     "at": [
+      1.37,
+      5.5,
+      -6.82
+     ],
+     "act": "idle",
+     "then": [
+      [
+       0.6599999999999999,
+       {
+        "eyes": "#ffffff"
+       }
+      ]
+     ]
+    },
+    {
+     "kind": "dark",
+     "id": "d49",
+     "seed": 49,
+     "at": [
+      3.21,
+      5.5,
+      -6.81
+     ],
+     "act": "idle",
+     "then": [
+      [
+       0.6799999999999999,
+       {
+        "eyes": "#ffffff"
+       }
+      ]
+     ]
+    }
+   ],
+   "sounds": [
+    [
+     0.3,
+     "morph",
+     0.8
+    ]
+   ]
+  },
+  {
+   "set": "pit",
+   "light": "pit",
+   "cover": [
+    0.4,
+    0.4
+   ],
+   "say": "Thousands of shadows,",
+   "cam": {
+    "at": [
+     0,
+     3.2,
+     5.2
+    ],
+    "look": [
+     0,
+     2.8,
+     -5
+    ],
+    "to": [
+     0,
+     3.4,
+     2.6
+    ],
+    "lookTo": [
+     0,
+     3.3,
+     -5
+    ],
+    "fov": 56
+   },
+   "focus": [
+    0,
+    1,
+    -3
+   ],
+   "sharp": 8,
+   "actors": [
+    {
+     "kind": "dark",
+     "id": "d30",
+     "seed": 30,
+     "at": [
+      -3.03,
+      0.1,
+      -5.4
+     ],
+     "act": "reach",
+     "eyes": "#ffffff"
+    },
+    {
+     "kind": "dark",
+     "id": "d31",
+     "seed": 31,
+     "at": [
+      -1.37,
+      0.1,
+      -5.32
+     ],
+     "act": "idle",
+     "eyes": "#ffffff"
+    },
+    {
+     "kind": "dark",
+     "id": "d32",
+     "seed": 32,
+     "at": [
+      0.14,
+      0.1,
+      -5.33
+     ],
+     "act": "idle",
+     "eyes": "#ffffff"
+    },
+    {
+     "kind": "dark",
+     "id": "d33",
+     "seed": 33,
+     "at": [
+      1.27,
+      0.1,
+      -5.51
+     ],
+     "act": "reach",
+     "eyes": "#ffffff"
+    },
+    {
+     "kind": "dark",
+     "id": "d34",
+     "seed": 34,
+     "at": [
+      3.37,
+      0.1,
+      -5.44
+     ],
+     "act": "idle",
+     "eyes": "#ffffff"
+    },
+    {
+     "kind": "dark",
+     "id": "d35",
+     "seed": 35,
+     "at": [
+      -2.86,
+      1.9,
+      -6.15
+     ],
+     "act": "idle",
+     "eyes": "#ffffff"
+    },
+    {
+     "kind": "dark",
+     "id": "d36",
+     "seed": 36,
+     "at": [
+      -1.57,
+      1.9,
+      -6.1
+     ],
+     "act": "reach",
+     "eyes": "#ffffff"
+    },
+    {
+     "kind": "dark",
+     "id": "d37",
+     "seed": 37,
+     "at": [
+      0.03,
+      1.9,
+      -5.97
+     ],
+     "act": "idle",
+     "eyes": "#ffffff"
+    },
+    {
+     "kind": "dark",
+     "id": "d38",
+     "seed": 38,
+     "at": [
+      1.26,
+      1.9,
+      -6.11
+     ],
+     "act": "idle",
+     "eyes": "#ffffff"
+    },
+    {
+     "kind": "dark",
+     "id": "d39",
+     "seed": 39,
+     "at": [
+      2.97,
+      1.9,
+      -5.83
+     ],
+     "act": "reach",
+     "eyes": "#ffffff"
+    },
+    {
+     "kind": "dark",
+     "id": "d40",
+     "seed": 40,
+     "at": [
+      -2.94,
+      3.7,
+      -6.64
+     ],
+     "act": "idle",
+     "eyes": "#ffffff"
+    },
+    {
+     "kind": "dark",
+     "id": "d41",
+     "seed": 41,
+     "at": [
+      -1.37,
+      3.7,
+      -6.64
+     ],
+     "act": "idle",
+     "eyes": "#ffffff"
+    },
+    {
+     "kind": "dark",
+     "id": "d42",
+     "seed": 42,
+     "at": [
+      0.07,
+      3.7,
+      -6.65
+     ],
+     "act": "reach",
+     "eyes": "#ffffff"
+    },
+    {
+     "kind": "dark",
+     "id": "d43",
+     "seed": 43,
+     "at": [
+      1.25,
+      3.7,
+      -6.35
+     ],
+     "act": "idle",
+     "eyes": "#ffffff"
+    },
+    {
+     "kind": "dark",
+     "id": "d44",
+     "seed": 44,
+     "at": [
+      2.93,
+      3.7,
+      -6.61
+     ],
+     "act": "idle",
+     "eyes": "#ffffff"
+    },
+    {
+     "kind": "dark",
+     "id": "d45",
+     "seed": 45,
+     "at": [
+      -2.81,
+      5.5,
+      -6.85
+     ],
+     "act": "reach",
+     "eyes": "#ffffff"
+    },
+    {
+     "kind": "dark",
+     "id": "d46",
+     "seed": 46,
+     "at": [
+      -1.68,
+      5.5,
+      -6.82
+     ],
+     "act": "idle",
+     "eyes": "#ffffff"
+    },
+    {
+     "kind": "dark",
+     "id": "d47",
+     "seed": 47,
+     "at": [
+      0.02,
+      5.5,
+      -6.93
+     ],
+     "act": "idle",
+     "eyes": "#ffffff"
+    },
+    {
+     "kind": "dark",
+     "id": "d48",
+     "seed": 48,
+     "at": [
+      1.37,
+      5.5,
+      -6.82
+     ],
+     "act": "reach",
+     "eyes": "#ffffff"
+    },
+    {
+     "kind": "dark",
+     "id": "d49",
+     "seed": 49,
+     "at": [
+      3.21,
+      5.5,
+      -6.81
+     ],
+     "act": "idle",
+     "eyes": "#ffffff"
+    }
+   ],
+   "sounds": [
+    [
+     0,
+     "whisper",
+     1
+    ]
+   ]
+  },
+  {
+   "set": "pit",
+   "light": "pit",
+   "cover": [
+    0.4,
+    0.4
+   ],
+   "names": true,
+   "music": "magic",
+   "say": "holding everything the town had forgotten.",
+   "cam": {
+    "at": [
+     0.3,
+     2.5,
+     5
+    ],
+    "look": [
+     0,
+     3,
+     -2
+    ],
+    "to": [
+     -0.1,
+     2.5,
+     4.4
+    ],
+    "lookTo": [
+     0,
+     3.3,
+     -2
+    ],
+    "fov": 54
+   },
+   "focus": [
+    0,
+    1,
+    -2
+   ],
+   "sharp": 6,
+   "actors": [
+    {
+     "kind": "dark",
+     "id": "d30",
+     "seed": 30,
+     "at": [
+      -1.7,
+      0.1,
+      -3.4
+     ],
+     "act": "reach",
+     "eyes": "#ffffff"
+    },
+    {
+     "kind": "dark",
+     "id": "d31",
+     "seed": 31,
+     "at": [
+      0,
+      0.1,
+      -3.4
+     ],
+     "act": "reach",
+     "eyes": "#ffffff"
+    },
+    {
+     "kind": "dark",
+     "id": "d32",
+     "seed": 32,
+     "at": [
+      1.7,
+      0.1,
+      -3.4
+     ],
+     "act": "reach",
+     "eyes": "#ffffff"
+    }
+   ]
+  },
+  {
+   "set": "pit",
+   "light": "pit",
+   "cover": [
+    0.4,
+    0.4
+   ],
+   "names": true,
+   "music": "magic",
+   "say": "Names. Songs. Children.",
+   "cam": {
+    "at": [
+     0.2,
+     2.3,
+     4.4
+    ],
+    "look": [
+     0,
+     2,
+     0.8
+    ],
+    "to": [
+     0,
+     2.3,
+     3.9
+    ],
+    "lookTo": [
+     0,
+     2.25,
+     0.8
+    ],
+    "fov": 48
+   },
+   "focus": [
+    0,
+    1,
+    1
+   ],
+   "blur": 0.7,
+   "actors": [
+    {
+     "who": "theo",
+     "at": [
+      0,
+      0.9
+     ],
+     "act": "still",
+     "mood": "peace",
+     "then": [
+      [
+       0.35,
+       {
+        "mood": "brave"
+       }
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "set": "pit",
+   "light": "pit",
+   "cover": [
+    0.4,
+    0.4
+   ],
+   "music": "chase",
+   "say": "Theo grabbed the rope",
+   "cam": {
+    "at": [
+     0.9,
+     2.6,
+     4.5
+    ],
+    "look": [
+     0,
+     2.2,
+     0.3
+    ],
+    "to": [
+     0.6,
+     2.5,
+     3.9
+    ],
+    "lookTo": [
+     0,
+     2.1,
+     0.3
+    ],
+    "fov": 50
+   },
+   "focus": [
+    0,
+    1,
+    0
+   ],
+   "actors": [
+    {
+     "who": "theo",
+     "at": [
+      0,
+      0.45
+     ],
+     "act": "pull",
+     "mood": "brave"
+    }
+   ],
+   "sounds": [
+    [
+     "grabbed",
+     "chain",
+     0.9
+    ]
+   ]
+  },
+  {
+   "set": "pit",
+   "light": "pit",
+   "cover": [
+    0.1,
+    1
+   ],
+   "music": "chase",
+   "say": "and pulled the cover off the well.",
+   "cam": {
+    "at": [
+     1.9,
+     0.7,
+     4.4
+    ],
+    "look": [
+     0,
+     8,
+     -0.6
+    ],
+    "to": [
+     1.5,
+     0.6,
+     3.8
+    ],
+    "lookTo": [
+     0,
+     9,
+     -0.6
+    ],
+    "fov": 62
+   },
+   "focus": [
+    0,
+    5,
+    0
+   ],
+   "sharp": 9,
+   "actors": [
+    {
+     "who": "theo",
+     "at": [
+      0,
+      0.45
+     ],
+     "act": "pull",
+     "mood": "brave"
+    }
+   ],
+   "sounds": [
+    [
+     0.3,
+     "rumble",
+     0.9
+    ],
+    [
+     0.55,
+     "hit",
+     0.9
+    ]
+   ],
+   "hits": [
+    0.55
+   ],
+   "flash": false
+  },
+  {
+   "set": "plaza",
+   "light": "dusk",
+   "cover": [
+    1,
+    1
+   ],
+   "music": "magic",
+   "say": "The shadows flew home.",
+   "cam": {
+    "at": [
+     0.3,
+     2.6,
+     6.4
+    ],
+    "look": [
+     0,
+     3.2,
+     -3
+    ],
+    "to": [
+     0,
+     2.8,
+     5.6
+    ],
+    "lookTo": [
+     0,
+     3.7,
+     -3
+    ],
+    "fov": 56
+   },
+   "focus": [
+    0,
+    2,
+    -2
+   ],
+   "sharp": 8,
+   "moon": [
+    16,
+    20,
+    -120
+   ],
+   "actors": [
+    {
+     "kind": "dark",
+     "id": "d50",
+     "seed": 50,
+     "at": [
+      0,
+      1,
+      -3
+     ],
+     "act": "fly",
+     "to": [
+      -2.6,
+      5.4,
+      -2
+     ],
+     "ease": "out",
+     "eyes": "#ffffff",
+     "plain": true,
+     "size": 0.95
+    },
+    {
+     "kind": "dark",
+     "id": "d51",
+     "seed": 51,
+     "at": [
+      0,
+      1,
+      -3
+     ],
+     "act": "fly",
+     "to": [
+      2.7,
+      6,
+      -2
+     ],
+     "ease": "out",
+     "eyes": "#ffffff",
+     "plain": true,
+     "size": 0.95
+    },
+    {
+     "kind": "dark",
+     "id": "d52",
+     "seed": 52,
+     "at": [
+      0,
+      1,
+      -3
+     ],
+     "act": "fly",
+     "to": [
+      -0.9,
+      7,
+      -3
+     ],
+     "ease": "out",
+     "eyes": "#ffffff",
+     "plain": true,
+     "size": 0.95
+    },
+    {
+     "kind": "dark",
+     "id": "d53",
+     "seed": 53,
+     "at": [
+      0,
+      1,
+      -3
+     ],
+     "act": "fly",
+     "to": [
+      1.1,
+      4.5,
+      -1
+     ],
+     "ease": "out",
+     "eyes": "#ffffff",
+     "plain": true,
+     "size": 0.95
+    },
+    {
+     "kind": "dark",
+     "id": "d54",
+     "seed": 54,
+     "at": [
+      0,
+      1,
+      -3
+     ],
+     "act": "fly",
+     "to": [
+      -1.9,
+      2.9,
+      0
+     ],
+     "ease": "out",
+     "eyes": "#ffffff",
+     "plain": true,
+     "size": 0.95
+    },
+    {
+     "kind": "dark",
+     "id": "d55",
+     "seed": 55,
+     "at": [
+      0,
+      1,
+      -3
+     ],
+     "act": "fly",
+     "to": [
+      2.2,
+      2.7,
+      0
+     ],
+     "ease": "out",
+     "eyes": "#ffffff",
+     "plain": true,
+     "size": 0.95
+    },
+    {
+     "kind": "dark",
+     "id": "d56",
+     "seed": 56,
+     "at": [
+      0,
+      1,
+      -3
+     ],
+     "act": "fly",
+     "to": [
+      0,
+      5.8,
+      -4
+     ],
+     "ease": "out",
+     "eyes": "#ffffff",
+     "plain": true,
+     "size": 0.95
+    },
+    {
+     "kind": "dark",
+     "id": "d57",
+     "seed": 57,
+     "at": [
+      0,
+      1,
+      -3
+     ],
+     "act": "fly",
+     "to": [
+      -3.2,
+      7.4,
+      -5
+     ],
+     "ease": "out",
+     "eyes": "#ffffff",
+     "plain": true,
+     "size": 0.95
+    },
+    {
+     "kind": "dark",
+     "id": "d58",
+     "seed": 58,
+     "at": [
+      0,
+      1,
+      -3
+     ],
+     "act": "fly",
+     "to": [
+      3.2,
+      7.6,
+      -5
+     ],
+     "ease": "out",
+     "eyes": "#ffffff",
+     "plain": true,
+     "size": 0.95
+    }
+   ],
+   "sounds": [
+    [
+     0,
+     "blast",
+     0.7
+    ]
+   ]
+  },
+  {
+   "set": "plaza",
+   "light": "dusk",
+   "cover": [
+    1,
+    1
+   ],
+   "music": "calm",
+   "say": "The sun finally went down.",
+   "cam": {
+    "at": [
+     0,
+     2.8,
+     7
+    ],
+    "look": [
+     0,
+     5,
+     -14
+    ],
+    "to": [
+     0,
+     2.8,
+     6.4
+    ],
+    "lookTo": [
+     0,
+     4.6,
+     -14
+    ],
+    "fov": 52
+   },
+   "focus": [
+    0,
+    2,
+    -4
+   ],
+   "sharp": 16,
+   "moon": [
+    6,
+    44,
+    -120
+   ],
+   "moonTo": [
+    6,
+    21,
+    -120
+   ],
+   "moonSize": 1.25,
+   "seaEase": "line",
+   "actors": [
+    {
+     "who": "theo",
+     "at": [
+      -0.7,
+      2.2
+     ],
+     "act": "still",
+     "mood": "calm",
+     "face": 180
+    }
+   ]
+  },
+  {
+   "set": "cottage",
+   "light": "lamp",
+   "music": "calm",
+   "say": "And a boy with Theo's smile stood at the door.",
+   "cam": {
+    "at": [
+     0.6,
+     2.4,
+     3
+    ],
+    "look": [
+     0,
+     1.9,
+     -3.4
+    ],
+    "to": [
+     0.2,
+     2.3,
+     0.4
+    ],
+    "lookTo": [
+     0,
+     1.9,
+     -3.4
+    ],
+    "fov": 48
+   },
+   "focus": [
+    0,
+    1,
+    -3
+   ],
+   "sharp": 4,
+   "actors": [
+    {
+     "who": "bro",
+     "at": [
+      0,
+      -3.3
+     ],
+     "act": "still",
+     "mood": "smile"
+    }
+   ],
+   "sounds": [
+    [
+     0.15,
+     "creak",
+     0.7
+    ]
+   ]
+  },
+  {
+   "set": "cottage",
+   "light": "lamp",
+   "music": "calm",
+   "say": "Mum cried and hugged them both.",
+   "cam": {
+    "at": [
+     0.4,
+     2.7,
+     7
+    ],
+    "look": [
+     0,
+     1.75,
+     0.2
+    ],
+    "to": [
+     0.1,
+     2.6,
+     6.3
+    ],
+    "lookTo": [
+     0,
+     1.8,
+     0.2
+    ],
+    "fov": 50
+   },
+   "focus": [
+    0,
+    1,
+    0
+   ],
+   "actors": [
+    {
+     "who": "mum",
+     "at": [
+      0,
+      0.1
+     ],
+     "act": "hug",
+     "mood": "happy",
+     "size": 1.25
+    },
+    {
+     "who": "theo",
+     "at": [
+      -0.98,
+      0.5
+     ],
+     "act": "still",
+     "mood": "happy",
+     "face": 24,
+     "size": 0.88
+    },
+    {
+     "who": "bro",
+     "at": [
+      0.98,
+      0.5
+     ],
+     "act": "still",
+     "mood": "smile",
+     "face": -24,
+     "size": 0.88
+    }
+   ],
+   "sounds": [
+    [
+     0,
+     "birds",
+     0.3
+    ]
+   ]
+  },
+  {
+   "set": "cottage",
+   "light": "lamp",
+   "shadows": false,
+   "music": "none",
+   "say": "But under the lamp, she had a shadow.",
+   "cam": {
+    "at": [
+     0.5,
+     5.2,
+     6.2
+    ],
+    "look": [
+     0,
+     0.9,
+     1.2
+    ],
+    "to": [
+     0.2,
+     5,
+     5.7
+    ],
+    "lookTo": [
+     0,
+     0.9,
+     1.2
+    ],
+    "fov": 50
+   },
+   "focus": [
+    0,
+    0,
+    1
+   ],
+   "actors": [
+    {
+     "who": "mum",
+     "at": [
+      0,
+      0
+     ],
+     "act": "still",
+     "mood": "smile"
+    },
+    {
+     "kind": "dark",
+     "id": "d11",
+     "seed": 11,
+     "at": [
+      0,
+      0.192,
+      0.05
+     ],
+     "act": "idle",
+     "lay": true,
+     "face": 180
+    }
+   ]
+  },
+  {
+   "set": "cottage",
+   "light": "lamp",
+   "shadows": false,
+   "music": "none",
+   "say": "Theo had a shadow.",
+   "cam": {
+    "at": [
+     -0.4,
+     4.9,
+     6
+    ],
+    "look": [
+     0,
+     0.85,
+     1.2
+    ],
+    "to": [
+     -0.2,
+     4.7,
+     5.5
+    ],
+    "lookTo": [
+     0,
+     0.85,
+     1.2
+    ],
+    "fov": 50
+   },
+   "focus": [
+    0,
+    0,
+    1
+   ],
+   "actors": [
+    {
+     "who": "theo",
+     "at": [
+      0,
+      0
+     ],
+     "act": "still",
+     "mood": "smile"
+    },
+    {
+     "kind": "dark",
+     "id": "d12",
+     "seed": 12,
+     "at": [
+      0,
+      0.194,
+      0.05
+     ],
+     "act": "idle",
+     "lay": true,
+     "face": 180
+    }
+   ]
+  },
+  {
+   "set": "cottage",
+   "light": "lamp",
+   "shadows": false,
+   "music": "none",
+   "say": "His brother had THREE.",
+   "cam": {
+    "at": [
+     0.4,
+     5.4,
+     6.9
+    ],
+    "look": [
+     0,
+     0.95,
+     1.1
+    ],
+    "to": [
+     0.1,
+     5.1,
+     6.2
+    ],
+    "lookTo": [
+     0,
+     0.95,
+     1.1
+    ],
+    "fov": 56
+   },
+   "focus": [
+    0,
+    0,
+    1
+   ],
+   "pause": 0.25,
+   "actors": [
+    {
+     "who": "bro",
+     "at": [
+      0,
+      -0.1
+     ],
+     "act": "still",
+     "mood": "smile"
+    },
+    {
+     "kind": "dark",
+     "id": "d13",
+     "seed": 13,
+     "at": [
+      0,
+      0.196,
+      0
+     ],
+     "act": "idle",
+     "lay": true,
+     "face": 180
+    },
+    {
+     "kind": "dark",
+     "id": "d14",
+     "seed": 14,
+     "at": [
+      0,
+      0.198,
+      0
+     ],
+     "act": "idle",
+     "lay": true,
+     "face": 146,
+     "then": [
+      [
+       0.5,
+       {
+        "act": "wave",
+        "eyes": "#ff2020"
+       }
+      ]
+     ]
+    },
+    {
+     "kind": "dark",
+     "id": "d15",
+     "seed": 15,
+     "at": [
+      0,
+      0.2,
+      0
+     ],
+     "act": "idle",
+     "lay": true,
+     "face": 214,
+     "then": [
+      [
+       0.5,
+       {
+        "act": "reach",
+        "eyes": "#ff2020"
+       }
+      ]
+     ]
+    }
+   ],
+   "hits": [
+    0.5
+   ],
+   "hold": 0.2,
+   "sounds": [
+    [
+     "THREE",
+     "sting",
+     0.9
+    ]
+   ]
+  },
+  {
+   "set": "cottage",
+   "light": "lamp",
+   "music": "none",
+   "hold": 1.3,
+   "cam": {
+    "at": [
+     0.3,
+     2.5,
+     5.8
+    ],
+    "look": [
+     0,
+     1.9,
+     0
+    ],
+    "to": [
+     0,
+     2.4,
+     5
+    ],
+    "lookTo": [
+     0,
+     2,
+     0
+    ],
+    "fov": 48,
+    "ease": "in",
+    "shake": 0.4
+   },
+   "focus": [
+    0,
+    1,
+    0
+   ],
+   "actors": [
+    {
+     "who": "bro",
+     "at": [
+      0,
+      0.2
+     ],
+     "act": "still",
+     "mood": "smile",
+     "then": [
+      [
+       0.45,
+       {
+        "mood": "grin",
+        "eyes": "#ff2020"
+       }
+      ]
+     ]
+    },
+    {
+     "kind": "dark",
+     "id": "d14",
+     "seed": 14,
+     "at": [
+      -0.98,
+      0.3,
+      -0.5
+     ],
+     "act": "reach",
+     "eyes": "#ff2020",
+     "size": 1.1
+    },
+    {
+     "kind": "dark",
+     "id": "d15",
+     "seed": 15,
+     "at": [
+      0.98,
+      0.3,
+      -0.5
+     ],
+     "act": "reach",
+     "eyes": "#ff2020",
+     "size": 1.1
+    }
+   ],
+   "hits": [
+    0.45
+   ],
+   "sounds": [
+    [
+     0,
+     "growl",
+     0.9
+    ],
+    [
+     0.45,
+     "hit",
+     0.9
+    ]
+   ]
+  },
+  {
+   "set": "void",
+   "eyes": "#ff2010",
+   "music": "none",
+   "hold": 0.8,
+   "sounds": [
+    [
+     0.05,
+     "boom"
+    ]
+   ]
+  }
+ ]
+}
